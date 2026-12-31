@@ -69,6 +69,7 @@ model Poem {
   createdAt       DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
   revisions       PoemRevision[]
+  collectionLinks PoemCollection[]
 
   @@index([status, visibility, publishedAt])
   @@index([status, scheduledAt])
@@ -100,6 +101,18 @@ model Collection {
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  poemLinks   PoemCollection[]
+}
+
+model PoemCollection {
+  poemId       String
+  collectionId String
+  sortOrder    Int        @default(0)
+  poem         Poem       @relation(fields: [poemId], references: [id], onDelete: Cascade)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([poemId, collectionId])
+  @@index([collectionId, sortOrder])
 }
 
 model SiteSetting {

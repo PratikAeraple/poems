@@ -20,7 +20,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
     expect(size.scroll, `public horizontal overflow at ${width}px`).toBeLessThanOrEqual(size.viewport + 1);
     if ([390, 768, 1440, 2560].includes(width)) {
       await mkdir("artifacts/visual", { recursive: true });
-      await page.screenshot({ path: `artifacts/visual/public-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-public-${width}.png`, fullPage: true });
     }
   }
   await expect.poll(() => cssFailures).toEqual([]);
@@ -43,7 +43,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);
   await mkdir("artifacts/visual", { recursive: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.screenshot({ path: "artifacts/visual/admin-1440.png", fullPage: true });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-1440.png`, fullPage: true });
   await expect(page.locator(".admin-sidebar")).toBeVisible();
   await expect(page.locator(".mobile-admin-nav")).toBeHidden();
   for (const width of [390, 768, 1024, 1440, 1920, 2560]) {
@@ -53,13 +53,31 @@ test("administrator authentication, responsive shell and draft publishing workfl
     if (width < 640) { await expect(page.locator(".admin-sidebar")).toBeHidden(); await expect(page.locator(".mobile-admin-nav")).toBeVisible(); }
     if (width >= 1280) { await expect(page.locator(".admin-sidebar")).toBeVisible(); await expect(page.locator(".mobile-admin-nav")).toBeHidden(); }
   }
+  await page.goto("/admin/collections");
+  await page.getByLabel("Name", { exact: true }).fill("A test collection");
+  await page.getByLabel("Web address").fill("a-test-collection");
+  await page.getByLabel("Description").fill("A synthetic collection used in CI.");
+  await page.getByRole("button", { name: "Create collection" }).click();
+  await expect(page.getByRole("heading", { name: "A test collection" })).toBeVisible();
   await page.goto("/admin/poems/new");
   await page.getByLabel("Title").fill("A private test draft");
   await page.getByLabel("Web address").fill("a-private-test-draft");
   await page.getByLabel("Writing", { exact: true }).fill("Synthetic text only.\n\nNot a real poem.");
+  await page.getByLabel("A test collection").check();
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByRole("heading", { name: "A private test draft" })).toBeVisible();
   await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
   await expect(page.getByText("draft", { exact: true }).first()).toBeVisible();
+  const draftUrl = page.url();
+  const poemId = draftUrl.split("/").at(-1);
+  await page.goto(`/admin/poems/${poemId}/edit`);
+  await page.getByRole("button", { name: "Save and publish" }).click();
+  await page.goto("/collections/a-test-collection");
+  await expect(page.getByRole("heading", { name: "A test collection" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "A private test draft" })).toBeVisible();
+  await page.goto("/admin/collections");
+  await page.getByRole("button", { name: "Hide" }).click();
+  await page.goto("/collections/a-test-collection");
+  await expect(page.getByRole("heading", { name: "That page is not here." })).toBeVisible();
   expect(appErrors).toEqual([]);
 });

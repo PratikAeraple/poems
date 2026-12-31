@@ -24,7 +24,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:test-only-not-production@127.0.0.1:5432/poems_test?schema=public
-      POEMS_TOTP_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMA==
+      POEMS_TOTP_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
       POEMS_TEST_MODE: "1"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -40,7 +40,7 @@ jobs:
       - run: npx prisma migrate deploy
       - run: npm audit --audit-level=high
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx tsx scripts/seed-e2e.ts
       - run: npm run test:e2e
       - name: Validate Compose configuration

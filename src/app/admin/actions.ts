@@ -69,22 +69,31 @@ const poemSchema = z.object({
   language: z.enum(["en", "hi", "mr", "ur", "hinglish", "other"]),
   writingType: z.enum(["poem", "shayari", "thought", "letter", "story", "quote", "other"]),
   excerpt: z.string().max(320).optional(),
+  collectionIds: z.array(z.string().min(1).max(32)).max(40),
   intent: z.enum(["draft", "publish"]),
 });
+
+function parsePoemForm(formData: FormData) {
+  return poemSchema.safeParse({
+    ...Object.fromEntries(formData.entries()),
+    collectionIds: [...new Set(formData.getAll("collectionIds").map(String))],
+  });
+}
 
 export async function savePoemAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
-  const parsed = poemSchema.safeParse(Object.fromEntries(formData.entries()));
+  const parsed = parsePoemForm(formData);
   if (!parsed.success) redirect("/admin/poems/new?error=invalid");
   const data = parsed.data;
+  if (data.collectionIds.length && await db.collection.count({ where: { id: { in: data.collectionIds } } }) !== data.collectionIds.length) redirect("/admin/poems/new?error=collection");
   const prior = await db.poem.findUnique({ where: { slug: data.slug } });
   if (prior) redirect("/admin/poems/new?error=slug");
   const status = data.intent === "publish" ? "PUBLISHED" : "DRAFT";
   const publishedAt = status === "PUBLISHED" ? new Date() : null;
   const digest = createHash("sha256").update(`${data.title}\0${data.content}`).digest("hex");
   const poem = await db.$transaction(async (tx) => {
-    const created = await tx.poem.create({ data: { title: data.title, slug: data.slug, content: data.content, language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt } });
+    const created = await tx.poem.create({ data: { title: data.title, slug: data.slug, content: data.content, language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt, collectionLinks: { create: data.collectionIds.map((collectionId) => ({ collectionId })) } } });
     await tx.poemRevision.create({ data: { poemId: created.id, adminId: admin.id, version: 1, title: data.title, content: data.content, sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.publish" : "poem.create_draft", resource: "poem", resourceId: created.id } });
     return created;
@@ -97,9 +106,10 @@ export async function updatePoemAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const parsed = poemSchema.safeParse(Object.fromEntries(formData.entries()));
+  const parsed = parsePoemForm(formData);
   if (!parsed.success || !id) redirect(`/admin/poems/${encodeURIComponent(id)}/edit?error=invalid`);
   const data = parsed.data;
+  if (data.collectionIds.length && await db.collection.count({ where: { id: { in: data.collectionIds } } }) !== data.collectionIds.length) redirect(`/admin/poems/${id}/edit?error=collection`);
   const existing = await db.poem.findUnique({ where: { id } });
   if (!existing) redirect("/admin/poems?error=missing");
   const collision = await db.poem.findFirst({ where: { slug: data.slug, NOT: { id } } });
@@ -108,6 +118,8 @@ export async function updatePoemAction(formData: FormData) {
   const digest = createHash("sha256").update(`${data.title}\0${data.content}`).digest("hex");
   await db.$transaction(async (tx) => {
     const updated = await tx.poem.update({ where: { id }, data: { title: data.title, slug: data.slug, content: data.content, language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt: status === "PUBLISHED" ? existing.publishedAt ?? new Date() : null } });
+    await tx.poemCollection.deleteMany({ where: { poemId: id } });
+    if (data.collectionIds.length) await tx.poemCollection.createMany({ data: data.collectionIds.map((collectionId) => ({ poemId: id, collectionId })) });
     const latest = await tx.poemRevision.findFirst({ where: { poemId: id }, orderBy: { version: "desc" } });
     if (latest?.sha256 !== digest) await tx.poemRevision.create({ data: { poemId: id, adminId: admin.id, version: (latest?.version ?? 0) + 1, title: data.title, content: data.content, sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.update_published" : "poem.update_draft", resource: "poem", resourceId: id } });
@@ -115,6 +127,55 @@ export async function updatePoemAction(formData: FormData) {
   });
   revalidatePath("/"); revalidatePath("/poems"); revalidatePath(`/poems/${existing.slug}`); revalidatePath(`/poems/${data.slug}`);
   redirect(`/admin/poems/${id}`);
+}
+
+const collectionSchema = z.object({ title: z.string().trim().min(1).max(120), slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), description: z.string().trim().max(2000) });
+
+export async function createCollectionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const parsed = collectionSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) redirect("/admin/collections?error=invalid");
+  try {
+    const collection = await db.$transaction(async (tx) => {
+      const created = await tx.collection.create({ data: parsed.data });
+      await tx.auditEvent.create({ data: { adminId: admin.id, action: "collection.create", resource: "collection", resourceId: created.id } });
+      return created;
+    });
+    revalidatePath("/collections");
+    redirect(`/admin/collections?created=${encodeURIComponent(collection.slug)}`);
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    redirect("/admin/collections?error=slug");
+  }
+}
+
+export async function setCollectionVisibilityAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const visible = formData.get("visible") === "true";
+  if (!id) redirect("/admin/collections");
+  await db.$transaction([
+    db.collection.update({ where: { id }, data: { isVisible: visible } }),
+    db.auditEvent.create({ data: { adminId: admin.id, action: visible ? "collection.show" : "collection.hide", resource: "collection", resourceId: id } }),
+  ]);
+  revalidatePath("/collections");
+  redirect("/admin/collections");
+}
+
+export async function deleteCollectionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) redirect("/admin/collections");
+  await db.$transaction(async (tx) => {
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "collection.delete", resource: "collection", resourceId: id } });
+    await tx.collection.delete({ where: { id } });
+  });
+  revalidatePath("/collections");
+  revalidatePath("/admin/collections");
+  redirect("/admin/collections");
 }
 
 export async function setPoemStatusAction(formData: FormData) {
