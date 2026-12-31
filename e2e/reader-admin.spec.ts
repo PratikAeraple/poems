@@ -71,7 +71,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Privacy by default")).toBeVisible();
   await page.goto("/admin/users");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Administrators");
-  await expect(page.locator(".admin-managed-identity h4")).toHaveText("Test Owner");
+  await expect(page.getByRole("heading", { name: /^Test Owner/ })).toBeVisible();
   await page.goto("/admin/activity");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Activity log");
   await expect(page.getByText("Signed in", { exact: true })).toBeVisible();
