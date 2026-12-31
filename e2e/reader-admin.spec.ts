@@ -1,0 +1,65 @@
+import { expect, test } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import * as OTPAuth from "otpauth";
+
+test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
+  const appErrors: string[] = [];
+  page.on("pageerror", (error) => appErrors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") appErrors.push(message.text()); });
+  const cssFailures: string[] = [];
+  page.on("response", (response) => { if (response.url().includes("/_next/static/css/") && response.status() >= 400) cssFailures.push(`${response.status()} ${response.url()}`); });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: /some things are easier to write than to say/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
+  await page.goto("/poems/test-poem-synthetic");
+  await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
+  for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
+    await page.waitForTimeout(70);
+    const size = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    expect(size.scroll, `public horizontal overflow at ${width}px`).toBeLessThanOrEqual(size.viewport + 1);
+    if ([390, 768, 1440, 2560].includes(width)) {
+      await mkdir("artifacts/visual", { recursive: true });
+      await page.screenshot({ path: `artifacts/visual/public-${width}.png`, fullPage: true });
+    }
+  }
+  await expect.poll(() => cssFailures).toEqual([]);
+  expect(appErrors).toEqual([]);
+});
+
+test("administrator authentication, responsive shell and draft publishing workflow", async ({ page }) => {
+  const appErrors: string[] = [];
+  page.on("pageerror", (error) => appErrors.push(error.message));
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("test-owner@example.invalid");
+  await page.getByLabel("Password").fill("not-a-production-password-123");
+  const totp = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP"), digits: 6, period: 30, algorithm: "SHA1" });
+  await page.getByLabel("Authenticator code").fill(totp.generate());
+  await page.getByRole("button", { name: "Sign in securely" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: /good evening, test/i })).toBeVisible();
+  await expect(page.getByText("Privacy by default")).toBeVisible();
+  const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
+  expect(navIconWidths.every((width) => width <= 24)).toBe(true);
+  await mkdir("artifacts/visual", { recursive: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({ path: "artifacts/visual/admin-1440.png", fullPage: true });
+  await expect(page.locator(".admin-sidebar")).toBeVisible();
+  await expect(page.locator(".mobile-admin-nav")).toBeHidden();
+  for (const width of [390, 768, 1024, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
+    const size = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    expect(size.scroll, `admin horizontal overflow at ${width}px`).toBeLessThanOrEqual(size.viewport + 1);
+    if (width < 640) { await expect(page.locator(".admin-sidebar")).toBeHidden(); await expect(page.locator(".mobile-admin-nav")).toBeVisible(); }
+    if (width >= 1280) { await expect(page.locator(".admin-sidebar")).toBeVisible(); await expect(page.locator(".mobile-admin-nav")).toBeHidden(); }
+  }
+  await page.goto("/admin/poems/new");
+  await page.getByLabel("Title").fill("A private test draft");
+  await page.getByLabel("Web address").fill("a-private-test-draft");
+  await page.getByLabel("Writing", { exact: true }).fill("Synthetic text only.\n\nNot a real poem.");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("heading", { name: "A private test draft" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
+  await expect(page.getByText("draft", { exact: true }).first()).toBeVisible();
+  expect(appErrors).toEqual([]);
+});

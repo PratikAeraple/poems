@@ -1,0 +1,41 @@
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { randomBytes } from "node:crypto";
+import { db } from "@/lib/db";
+import { hashToken } from "@/lib/crypto";
+
+export const sessionCookieName = "__Host-poems-session";
+const lifetimeMs = 1000 * 60 * 60 * 12;
+
+export async function requireSameOrigin() {
+  const requestHeaders = await headers();
+  const origin = requestHeaders.get("origin");
+  const host = requestHeaders.get("host");
+  if (!origin || !host) throw new Error("Request origin could not be verified");
+  const parsed = new URL(origin);
+  if (parsed.host !== host || parsed.protocol !== (process.env.NODE_ENV === "production" ? "https:" : parsed.protocol)) {
+    throw new Error("Cross-origin request rejected");
+  }
+}
+
+export async function currentAdmin() {
+  const cookieJar = await cookies();
+  const token = cookieJar.get(sessionCookieName)?.value;
+  if (!token || token.length < 40) return null;
+  const session = await db.adminSession.findUnique({ where: { tokenHash: hashToken(token) }, include: { admin: true } });
+  if (!session || session.revokedAt || session.expiresAt <= new Date() || !session.admin.isActive) return null;
+  return { id: session.admin.id, email: session.admin.email, displayName: session.admin.displayName };
+}
+
+export async function requireAdmin() {
+  const admin = await currentAdmin();
+  if (!admin) redirect("/admin/login");
+  return admin;
+}
+
+export async function createSession(adminId: string) {
+  const rawToken = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + lifetimeMs);
+  await db.adminSession.create({ data: { tokenHash: hashToken(rawToken), adminId, expiresAt } });
+  return { rawToken, expiresAt };
+}

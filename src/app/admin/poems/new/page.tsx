@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { savePoemAction } from "@/app/admin/actions";
+import { AdminShell } from "@/components/admin-shell";
+import { requireAdmin } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+export default async function NewPoem({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const admin = await requireAdmin();
+  const query = await searchParams;
+  return <AdminShell title="New writing" admin={admin}><div className="admin-page-title"><div><p className="eyebrow">Writing room</p><h2>Begin a new piece</h2><p>Your work is private until you publish it.</p></div><Link className="button secondary" href="/admin/poems">Cancel</Link></div>
+    {query.error ? <p className="form-error" role="alert">{query.error === "slug" ? "That web address is already in use." : "Please review the title, address, language, and writing."}</p> : null}
+    <section className="panel editor-panel"><form className="form-stack" action={savePoemAction}>
+      <div className="form-row"><div className="field"><label htmlFor="title">Title</label><input id="title" name="title" maxLength={180} required /></div><div className="field"><label htmlFor="slug">Web address</label><input id="slug" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="a-quiet-morning" required /><span className="field-hint">Lowercase letters, numbers, and hyphens.</span></div></div>
+      <div className="form-row"><div className="field"><label htmlFor="language">Language</label><select id="language" name="language" defaultValue="en"><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option><option value="ur">Urdu</option><option value="hinglish">Hinglish</option><option value="other">Other</option></select></div><div className="field"><label htmlFor="writingType">Writing type</label><select id="writingType" name="writingType" defaultValue="poem"><option value="poem">Poem</option><option value="shayari">Shayari</option><option value="thought">Thought</option><option value="letter">Letter</option><option value="story">Story</option><option value="quote">Quote</option><option value="other">Other</option></select></div></div>
+      <div className="field"><label htmlFor="content">Writing</label><textarea id="content" name="content" required maxLength={60000} dir="auto" spellCheck="true" aria-describedby="content-hint" /><span id="content-hint" className="field-hint">Line breaks and blank lines are preserved. Unicode and right-to-left writing are supported.</span></div>
+      <div className="field"><label htmlFor="excerpt">Short excerpt <span className="field-hint">(optional, up to 320 characters)</span></label><textarea id="excerpt" name="excerpt" maxLength={320} rows={3} /></div>
+      <div className="editor-actions"><button className="button secondary" name="intent" value="draft">Save draft</button><button className="button" name="intent" value="publish">Publish now</button></div>
+    </form></section>
+  </AdminShell>;
+}

@@ -1,0 +1,43 @@
+# Project instructions
+
+## Purpose and current state
+Poems is Pratik Aeraple's self-hosted literary publishing platform. Current product state and non-implemented phases are recorded in `PROJECT_STATUS.md`. Do not use fictional writing, simulated production readers, or fabricated analytics.
+
+## Stack and architecture
+- Next.js App Router, React, strict TypeScript, PostgreSQL, Prisma 6, Argon2id, TOTP, Docker Compose.
+- Public pages query only published, public, currently released poems.
+- `/admin` uses database-backed sessions and requires password plus TOTP. No public admin registration exists.
+- Production runtime is outside Git under `/opt/poems`; runtime env, media, DB files, and backups are never committed.
+- Docker application has no published host port and joins only the existing private Tunnel ingress network plus an internal PostgreSQL network.
+
+## Coding standards
+- Validate all inputs on the server with Zod; escape output through React and never render unsanitized HTML.
+- Keep admin checks inside every server action and protected route. Mutations must verify same-origin requests.
+- Use Argon2id for admin passwords, hash session tokens at rest, encrypt TOTP seeds with AES-256-GCM, and never log authentication material.
+- Preserve Unicode, RTL text, indentation, punctuation, stanza spacing, and original line breaks.
+- Public content is never used as an analytics fixture. Reader tracking stays disabled until a separate, consent-first implementation is complete.
+- Make status and feature availability honest. Avoid dead controls and placeholder metrics.
+- Keep dependencies pinned in `package-lock.json`; run audit, tests, lint, typecheck, and production build before release.
+
+## Database changes
+- Make migrations additive where practical and review generated SQL.
+- Never reset or seed a production database. The E2E seeder refuses any database except the explicitly named disposable `poems_test` database and requires `POEMS_TEST_MODE=1`.
+- Back up before production migrations and validate encrypted backup archives. A same-server snapshot is not an independent backup.
+
+## Commands
+- `npm run lint`
+- `npm run typecheck`
+- `npm run test:unit`
+- `npx prisma migrate deploy`
+- `npm run build`
+- `npm run test:e2e` (requires a disposable migrated test database and Playwright Chromium)
+- `npm audit --audit-level=high`
+
+## Deployment and security
+- Production Compose is published only to the named existing internal Tunnel network; do not add `ports`, host networking, a public database, broad Cloudflare access, or credentials to a workflow.
+- CI must not deploy or receive host credentials. Deployments are owner-run using the reviewed script until a restricted safe deployment mechanism is separately established.
+- Do not expose private poems, admin data, environment variables, database URLs, visitor data, or TOTP/session material in public metadata, logs, tests, screenshots, or Git.
+- Browser content deterrence is not complete protection against screenshots, OS-level capture, or extracting publicly delivered text.
+
+## Continuity
+Update `PROJECT_STATUS.md` and `CHANGELOG.md` when a phase changes. Do not claim an item is deployed or verified without production evidence.

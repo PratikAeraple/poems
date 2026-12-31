@@ -1,0 +1,84 @@
+name: poems
+services:
+  db:
+    image: postgres:17.7-bookworm
+    container_name: poems-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POEMS_APP_USER: ${POEMS_APP_USER:?set POEMS_APP_USER}
+      POEMS_APP_PASSWORD: ${POEMS_APP_PASSWORD:?set POEMS_APP_PASSWORD}
+      TZ: America/Toronto
+    volumes:
+      - /opt/poems/data/postgres:/var/lib/postgresql/data
+      - ./docker/postgres-init.sh:/docker-entrypoint-initdb.d/10-poems-app.sh:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: local
+      options: { max-size: 10m, max-file: "3" }
+    mem_limit: 1g
+    cpus: 1.5
+
+  migrate:
+    image: ${POEMS_IMAGE:?set immutable POEMS_IMAGE}
+    container_name: poems-migrate
+    restart: "no"
+    command: ["npm", "run", "db:deploy"]
+    env_file:
+      - /opt/poems/config/app.env
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [database]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    logging:
+      driver: local
+      options: { max-size: 5m, max-file: "2" }
+    mem_limit: 512m
+    cpus: 1
+
+  app:
+    image: ${POEMS_IMAGE:?set immutable POEMS_IMAGE}
+    container_name: poems-app
+    restart: unless-stopped
+    env_file:
+      - /opt/poems/config/app.env
+    depends_on:
+      db: { condition: service_healthy }
+    networks:
+      tunnel_ingress:
+        aliases: [poems-app]
+      database: {}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 35s
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    logging:
+      driver: local
+      options: { max-size: 10m, max-file: "3" }
+    mem_limit: 768m
+    cpus: 2
+
+networks:
+  tunnel_ingress:
+    external: true
+    name: brutehost-platform_tunnel_ingress
+  database:
+    internal: true

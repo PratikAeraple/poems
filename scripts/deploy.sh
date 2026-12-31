@@ -1,0 +1,75 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+ROOT=/opt/poems
+SOURCE=$(pwd -P)
+git_safe=(git -C "$SOURCE" -c "safe.directory=$SOURCE")
+REVISION=$("${git_safe[@]}" rev-parse HEAD)
+[[ -z $("${git_safe[@]}" status --porcelain) ]] || { echo 'Refusing a dirty deployment checkout.' >&2; exit 1; }
+[[ -f "$ROOT/config/compose.env" && -f "$ROOT/config/app.env" && -f "$ROOT/config/backup.key" ]] || { echo 'Host configuration is incomplete; run install-host.sh first.' >&2; exit 1; }
+[[ -L "$ROOT/current" && -d "$ROOT/current" ]] || { echo 'Expected /opt/poems/current release symlink is missing.' >&2; exit 1; }
+docker network inspect brutehost-platform_tunnel_ingress >/dev/null || { echo 'Existing private Tunnel ingress network is unavailable.' >&2; exit 1; }
+
+IMAGE="poems:$REVISION"
+RELEASE="$ROOT/releases/$REVISION"
+COMPOSE_ENV="$ROOT/config/compose.env"
+OLD_RELEASE=$(readlink -f "$ROOT/current")
+OLD_IMAGE=$(docker inspect --format '{{.Config.Image}}' poems-app 2>/dev/null || true)
+
+docker build --pull -t "$IMAGE" "$SOURCE"
+export POEMS_IMAGE="$IMAGE"
+docker compose --env-file "$COMPOSE_ENV" -f "$SOURCE/compose.yaml" config --quiet
+
+if [[ ! -d "$RELEASE" ]]; then
+  install -d -m 0755 "$RELEASE"
+  tar -C "$SOURCE" --exclude=.git --exclude=node_modules --exclude=.next --exclude=.env --exclude='.env.*' --exclude=playwright-report --exclude=test-results -cf - . | tar -C "$RELEASE" -xf -
+  chown -R root:root "$RELEASE"
+fi
+
+if docker container inspect poems-db >/dev/null 2>&1; then "$ROOT/current/scripts/backup-db.sh"; fi
+tmp_link="$ROOT/.current-$REVISION"
+rm -f "$tmp_link"
+ln -s "$RELEASE" "$tmp_link"
+mv -Tf "$tmp_link" "$ROOT/current"
+COMPOSE_FILE="$ROOT/current/compose.yaml"
+
+rollback_app() {
+  if [[ -n "$OLD_RELEASE" && -d "$OLD_RELEASE" ]]; then
+    rollback_link="$ROOT/.current-rollback"
+    rm -f "$rollback_link"
+    ln -s "$OLD_RELEASE" "$rollback_link"
+    mv -Tf "$rollback_link" "$ROOT/current"
+    if [[ -n "$OLD_IMAGE" ]]; then
+      POEMS_IMAGE="$OLD_IMAGE" docker compose --env-file "$COMPOSE_ENV" -f "$ROOT/current/compose.yaml" up -d --no-deps app || true
+    fi
+    echo 'Previous app release/image restored. Database migrations are additive; inspect migration history before retrying.' >&2
+  fi
+}
+
+docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" up -d db
+for _ in $(seq 1 30); do
+  health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' poems-db 2>/dev/null || true)
+  [[ "$health" == healthy ]] && break
+  sleep 2
+done
+[[ "$(docker inspect --format '{{.State.Health.Status}}' poems-db)" == healthy ]] || { rollback_app; echo 'Database did not become healthy.' >&2; exit 1; }
+
+if ! docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" run --rm migrate; then
+  rollback_app
+  echo 'Migration failed; previous application image remains available.' >&2
+  exit 1
+fi
+docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" up -d --no-deps app
+for _ in $(seq 1 30); do
+  health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' poems-app 2>/dev/null || true)
+  [[ "$health" == healthy ]] && break
+  sleep 2
+done
+if [[ "$(docker inspect --format '{{.State.Health.Status}}' poems-app 2>/dev/null || true)" != healthy ]]; then rollback_app; echo 'Application failed its internal DB-backed health check.' >&2; exit 1; fi
+
+"$ROOT/current/scripts/backup-db.sh"
+latest_backup=$(find "$ROOT/backups/daily" -maxdepth 1 -type f -name 'poems-*.dump.enc' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+[[ -n "$latest_backup" ]]
+"$ROOT/current/scripts/restore-db.sh" "$latest_backup"
+docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" ps
+printf 'Deployed source %s as %s; application health and isolated encrypted restore passed.\n' "$REVISION" "$IMAGE"

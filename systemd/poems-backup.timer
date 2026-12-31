@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted Poems database snapshot
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 America/Toronto
+Persistent=true
+RandomizedDelaySec=10m
+Unit=poems-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,64 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.7-bookworm
+        env:
+          POSTGRES_DB: poems_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-only-not-production
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d poems_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:test-only-not-production@127.0.0.1:5432/poems_test?schema=public
+      POEMS_TOTP_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMA==
+      POEMS_TEST_MODE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npx prisma migrate deploy
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx tsx scripts/seed-e2e.ts
+      - run: npm run test:e2e
+      - name: Validate Compose configuration
+        run: |
+          sudo install -d -m 0700 /opt/poems/config
+          sudo tee /opt/poems/config/app.env >/dev/null <<'EOF'
+          NODE_ENV=production
+          PUBLIC_BASE_URL=https://poems.brutehack.com
+          DATABASE_URL=postgresql://poems_app:fixture@poems-db:5432/poems?schema=public
+          POEMS_TOTP_ENCRYPTION_KEY=MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMA==
+          TZ=America/Toronto
+          EOF
+          POEMS_IMAGE=poems:ci docker compose --env-file .env.example -f compose.yaml config --quiet
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: poems-playwright-artifacts
+          path: artifacts/visual
+          if-no-files-found: ignore
+          retention-days: 7
+      - run: docker build --tag poems:ci .

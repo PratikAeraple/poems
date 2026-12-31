@@ -1,0 +1,24 @@
+[Unit]
+Description=Encrypted PostgreSQL snapshot for Poems
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+Environment=POEMS_COMPOSE_FILE=/opt/poems/current/compose.yaml
+Environment=POEMS_COMPOSE_ENV=/opt/poems/config/compose.env
+Environment=POEMS_BACKUP_DIR=/opt/poems/backups
+Environment=POEMS_BACKUP_KEY_FILE=/opt/poems/config/backup.key
+ExecStart=/opt/poems/current/scripts/backup-db.sh
+TimeoutStartSec=30min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/poems/backups
+ReadOnlyPaths=/opt/poems/config
+
+[Install]
+WantedBy=multi-user.target

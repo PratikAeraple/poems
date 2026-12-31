@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PoemStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+  TRASH
+}
+
+enum PoemVisibility {
+  PUBLIC
+  UNLISTED
+  PASSWORD
+  PRIVATE
+}
+
+model Admin {
+  id                String       @id @default(cuid())
+  email             String       @unique
+  displayName       String
+  passwordHash      String
+  totpSecretCipher  String
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
+  sessions          AdminSession[]
+  revisions         PoemRevision[]
+  auditEvents       AuditEvent[]
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  adminId   String
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  admin     Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, expiresAt])
+}
+
+model Poem {
+  id              String         @id @default(cuid())
+  title           String
+  slug            String         @unique
+  content         String         @db.Text
+  language        String         @default("en")
+  writingType     String         @default("poem")
+  status          PoemStatus     @default(DRAFT)
+  visibility      PoemVisibility @default(PUBLIC)
+  passwordHash    String?
+  excerpt         String?
+  seoTitle        String?
+  seoDescription  String?
+  indexable       Boolean        @default(true)
+  featured        Boolean        @default(false)
+  originalDate    DateTime?      @db.Date
+  publishedAt     DateTime?      @db.Timestamptz(3)
+  scheduledAt     DateTime?      @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
+  revisions       PoemRevision[]
+
+  @@index([status, visibility, publishedAt])
+  @@index([status, scheduledAt])
+  @@index([featured, publishedAt])
+}
+
+model PoemRevision {
+  id          String   @id @default(cuid())
+  poemId      String
+  adminId     String
+  version     Int
+  title       String
+  content     String   @db.Text
+  sha256      String   @db.Char(64)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  poem        Poem     @relation(fields: [poemId], references: [id], onDelete: Cascade)
+  admin       Admin    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@unique([poemId, version])
+  @@index([poemId, createdAt])
+}
+
+model Collection {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String   @default("") @db.Text
+  isVisible   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  resource   String
+  resourceId String?
+  details    Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([adminId, createdAt])
+}
+
+model LoginThrottle {
+  keyHash    String   @id @db.Char(64)
+  attempts   Int      @default(0)
+  windowFrom DateTime @db.Timestamptz(3)
+  blockedTo  DateTime? @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+}
