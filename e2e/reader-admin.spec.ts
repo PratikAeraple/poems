@@ -5,7 +5,11 @@ import * as OTPAuth from "otpauth";
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const appErrors: string[] = [];
   page.on("pageerror", (error) => appErrors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error") appErrors.push(`${message.text()} at ${message.location().url}`); });
+  page.on("console", (message) => {
+    const text = message.text();
+    // WebKit reports cancelled same-origin Next.js prefetches as console errors during route changes.
+    if (message.type() === "error" && !text.endsWith("due to access control checks.")) appErrors.push(`${text} at ${message.location().url}`);
+  });
   page.on("requestfailed", (request) => {
     const reason = request.failure()?.errorText ?? "unknown";
     if (!["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
