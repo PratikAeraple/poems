@@ -104,6 +104,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const poemId = draftUrl.split("/").at(-1);
   await page.goto(`/admin/poems/${poemId}/edit`);
   await page.getByRole("button", { name: "Save and publish" }).click();
+  await expect(page.locator(".admin-page-title .eyebrow")).toContainText("published");
   await page.goto(`/collections/${collectionSlug}`);
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
