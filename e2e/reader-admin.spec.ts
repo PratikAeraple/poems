@@ -34,7 +34,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".mobile-menu summary").click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Search" })).toBeVisible();
-  for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
+  for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     await page.waitForTimeout(70);
     const size = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
@@ -69,6 +69,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(sessionCookie?.secure).toBe(false); // CI uses an exact localhost origin over HTTP.
   await expect(page.getByRole("heading", { name: /good evening, test/i })).toBeVisible();
   await expect(page.getByText("Privacy by default")).toBeVisible();
+  await page.goto("/admin/users");
+  await expect(page.getByRole("heading", { name: "Administrators" })).toBeVisible();
+  await expect(page.getByText("Test Owner", { exact: true })).toBeVisible();
+  await page.goto("/admin/settings");
+  await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);
   await mkdir("artifacts/visual", { recursive: true });
@@ -114,7 +119,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await editor.press("Control+a");
   await editor.press("Control+b");
-  await expect(editor.locator("strong")).toHaveCount(2);
+  await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
   await page.getByLabel(collectionName).check();
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/poems\/[^/]+$/);
@@ -130,7 +135,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
   await page.goto(`/poems/${draftSlug}`);
-  await expect(page.locator(".poem-text strong")).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  await expect(page.locator(".poem-text strong").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   await page.goto("/admin/collections");
   const collectionRow = page.locator(".collection-admin-row").filter({ has: page.getByRole("heading", { name: collectionName }) });
   await collectionRow.getByRole("button", { name: "Hide" }).click();

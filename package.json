@@ -32,6 +32,7 @@
     "@fontsource/noto-serif-devanagari": "^6.0.1",
     "@fontsource/noto-serif-gurmukhi": "^6.0.1",
     "@prisma/client": "^6.19.3",
+    "@tiptap/core": "^3.35.4",
     "@tiptap/extension-color": "^3.35.4",
     "@tiptap/extension-font-family": "^3.35.4",
     "@tiptap/extension-highlight": "^3.35.4",

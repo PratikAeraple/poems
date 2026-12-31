@@ -24,6 +24,11 @@ test("editor default null attributes and list starts round-trip", () => {
   assert.equal(plainTextFromRich(document), "A line\n\n1. A list item");
 });
 
+test("font sizing is restricted to a bounded pixel range", () => {
+  assert.ok(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "large", marks: [{ type: "textStyle", attrs: { fontSize: "96px" } }] }] }] }));
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "unsafe", marks: [{ type: "textStyle", attrs: { fontSize: "2000px" } }] }] }] }), null);
+});
+
 test("unsupported nodes, unsafe styles, links, and excessive text are rejected", () => {
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "image", attrs: { src: "javascript:alert(1)" } }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);

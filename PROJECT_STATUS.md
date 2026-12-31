@@ -11,7 +11,7 @@ Phase 2 implementation in progress. This source update adds multi-administrator 
 - Additive `AdminRole` migration (`OWNER`, `DEVELOPER`) preserving current credentials and sessions. Admin list, role change, disable/restore, immediate session revocation on disable, last-active-owner guard serialized with a PostgreSQL advisory lock, and audit events.
 - Interactive CLI `admin:create` provisions an independent account only after TOTP enrollment code verification. Added list, disable, role, password-only reset, TOTP-only reset, combined reset, and session revocation. Sensitive operations identify an active operator for the audit event; no credentials are logged.
 - DB-backed editable site name, published author, tagline, introduction, biography, and copyright; public metadata, header, footer, About/Copyright pages, login label, and watermarks use configured Simran identity. Existing admin credentials are not touched.
-- Additive rich-content JSON columns on poems and revisions, keeping the existing plain-text content field for search and legacy content. Tiptap editor includes font family, paragraph/title/heading, bold/italic/underline/strike, color, alignment, quote, lists, undo/redo, clear-formatting, and word count. The server validates a restricted document schema and public rendering uses React allowlists rather than arbitrary HTML.
+- Additive rich-content JSON columns on poems and revisions, keeping the existing plain-text content field for search and legacy content. Tiptap editor includes font family/size, paragraph/title/heading, bold/italic/underline/strike, color, left/center/right/justified alignment, quote, lists, undo/redo, clear-formatting, and word count. The server validates a restricted document schema and public rendering uses React allowlists rather than arbitrary HTML.
 - Punjabi/Gurmukhi writing option plus existing English, Hindi, Marathi, Urdu, Hinglish, and other Unicode support; Noto Sans/Serif Devanagari, Noto Sans/Serif Gurmukhi, and Noto Nastaliq Urdu fonts are served from the application bundle.
 - Structured editor regression tests for legacy whitespace, Unicode/stanzas, rendering, unsupported nodes, unsafe styles, and size limits.
 
@@ -19,8 +19,8 @@ Phase 2 implementation in progress. This source update adds multi-administrator 
 
 - Prisma schema formatted and Prisma Client generated.
 - TypeScript and ESLint passed after the latest feature changes.
-- Unit tests: 10 passed, 0 failed, including rich-content validation and safe rendering.
-- Next production build passed before the final editor test/doc changes. Re-run after this commit.
+- Unit tests: 12 passed, 0 failed, including rich-content validation and safe rendering.
+- Next production build and dependency audit passed after the structured editor and self-hosted fonts were added.
 - Earlier public checks observed HTTPS 200 at `https://poems.brutehack.com`, `/api/healthz` `{"status":"ok"}`, and `/admin` redirecting to Cloudflare Access. These do not identify the current production revision or prove production database migration state.
 - Host Docker socket is inaccessible to this process and sudo requires interactive authentication. No production database, container, or files were changed.
 
