@@ -75,7 +75,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
       </div>
     </div>
     <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />
-    <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} required maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
+    <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
     <div id="writing-content" aria-labelledby="writing-label"><EditorContent editor={editor} /></div>
     <div className="writing-status"><span>{wordCount} words</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
   </div>;

@@ -4,7 +4,7 @@ import * as OTPAuth from "otpauth";
 
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const appErrors: string[] = [];
-  const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && message.includes("/_rsc=") && message.includes("access control checks");
+  const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && /[?&]_rsc=/.test(message) && message.includes("access control checks");
   page.on("pageerror", (error) => appErrors.push(error.message));
   page.on("console", (message) => {
     const text = message.text();
@@ -70,8 +70,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: /good evening, test/i })).toBeVisible();
   await expect(page.getByText("Privacy by default")).toBeVisible();
   await page.goto("/admin/users");
-  await expect(page.getByRole("heading", { name: "Administrators" })).toBeVisible();
-  await expect(page.getByText("Test Owner", { exact: true })).toBeVisible();
+  await expect(page.locator(".admin-page-title h2")).toHaveText("Administrators");
+  await expect(page.locator(".admin-managed-identity h4")).toHaveText("Test Owner");
+  await page.goto("/admin/activity");
+  await expect(page.locator(".admin-page-title h2")).toHaveText("Activity log");
+  await expect(page.getByText("Signed in", { exact: true })).toBeVisible();
   await page.goto("/admin/settings");
   await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
@@ -81,7 +84,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-1440.png`, fullPage: true });
   await expect(page.locator(".admin-sidebar")).toBeVisible();
   await expect(page.locator(".mobile-admin-nav")).toBeHidden();
-  for (const width of [390, 768, 1024, 1440, 1920, 2560]) {
+  for (const width of [375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     if (width === 390) await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-390.png`, fullPage: true });
     const size = await page.evaluate(() => {
