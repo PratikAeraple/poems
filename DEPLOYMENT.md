@@ -48,3 +48,5 @@ sudo systemctl status poems-backup.timer poems-backup.service
 ```
 
 No GitHub Actions job has server credentials or production deployment access. CI builds/tests only. Rollback procedure is documented in [Backups](BACKUP.md); schema migrations may require a coordinated reverse migration and are not automatically rolled back.
+
+Cloudflare Access is configured for the exact administrative path `poems.brutehack.com/admin*`, with the existing One-time PIN identity provider and an allow policy limited to the owner email. The public hostname and Tunnel route remain unpublished until the BruteHost origin is installed and verified healthy.
