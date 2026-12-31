@@ -18,6 +18,12 @@ test("rich poem rendering keeps the allowed formatting and text without acceptin
   assert.doesNotMatch(html, /<script>/);
 });
 
+test("editor default null attributes and list starts round-trip", () => {
+  const document = parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text: "A line", marks: [{ type: "textStyle", attrs: { color: null, fontFamily: null } }] }] }, { type: "orderedList", attrs: { start: 1 }, content: [{ type: "listItem", content: [{ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text: "A list item" }] }] }] }] });
+  assert.ok(document);
+  assert.equal(plainTextFromRich(document), "A line\n\n1. A list item");
+});
+
 test("unsupported nodes, unsafe styles, links, and excessive text are rejected", () => {
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "image", attrs: { src: "javascript:alert(1)" } }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);

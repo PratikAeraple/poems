@@ -15,8 +15,8 @@ function validMark(value: unknown): value is Mark {
   if (!marks.has(mark.type)) return false;
   const attrs = mark.attrs ?? {};
   if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) return false;
-  if (mark.type === "textStyle") return Object.entries(attrs).every(([key, entry]) => key === "color" ? typeof entry === "string" && safeColor.test(entry) : key === "fontFamily" ? typeof entry === "string" && safeFont.test(entry) : false);
-  if (mark.type === "highlight") return attrs.color === undefined || typeof attrs.color === "string" && safeColor.test(attrs.color);
+  if (mark.type === "textStyle") return Object.entries(attrs).every(([key, entry]) => key === "color" ? entry === null || typeof entry === "string" && safeColor.test(entry) : key === "fontFamily" ? entry === null || typeof entry === "string" && safeFont.test(entry) : false);
+  if (mark.type === "highlight") return attrs.color === undefined || attrs.color === null || typeof attrs.color === "string" && safeColor.test(attrs.color);
   return Object.keys(attrs).length === 0;
 }
 
@@ -37,7 +37,7 @@ export function parseRichDocument(value: unknown): RichDocument | null {
     if (!blockTypes.has(node.type) || (node.content && (!Array.isArray(node.content) || !node.content.every((child) => validate(child, depth + 1))))) return false;
     const attrs = node.attrs ?? {};
     if (!attrs || typeof attrs !== "object" || Array.isArray(attrs) || Object.keys(attrs).some((key) => !["level", "textAlign", "start"].includes(key))) return false;
-    if (attrs.textAlign !== undefined && !["left", "right", "center", "justify"].includes(String(attrs.textAlign))) return false;
+    if (attrs.textAlign !== undefined && attrs.textAlign !== null && !["left", "right", "center", "justify"].includes(String(attrs.textAlign))) return false;
     if (node.type === "heading" && ![1, 2, 3, 4, 5, 6].includes(Number(node.attrs?.level))) return false;
     if (node.type === "orderedList" && node.attrs?.start !== undefined && (!Number.isInteger(node.attrs.start) || Number(node.attrs.start) < 1 || Number(node.attrs.start) > 100_000)) return false;
     return true;
