@@ -47,6 +47,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "__Host-poems-session");
+  expect(sessionCookie?.httpOnly).toBe(true);
+  expect(sessionCookie?.sameSite).toBe("Strict");
+  expect(sessionCookie?.secure).toBe(false); // CI uses an exact localhost origin over HTTP.
   await expect(page.getByRole("heading", { name: /good evening, test/i })).toBeVisible();
   await expect(page.getByText("Privacy by default")).toBeVisible();
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));

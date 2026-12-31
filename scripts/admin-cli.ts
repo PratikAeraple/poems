@@ -68,6 +68,7 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : "Administrator operation failed");
+  if (error instanceof Error && error.name === "Error") console.error(error.message);
+  else console.error(`Administrator operation failed error_type=${error instanceof Error ? error.name.replace(/[^A-Za-z0-9]/g, "").slice(0, 40) || "Error" : "Unknown"}`);
   process.exitCode = 1;
 });

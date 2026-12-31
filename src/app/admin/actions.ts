@@ -9,7 +9,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession, requireAdmin, requireSameOrigin, sessionCookieName } from "@/lib/auth";
 import { decryptSecret, hashToken } from "@/lib/crypto";
-import { cookies } from "next/headers";
+import { sessionCookieSecure } from "@/lib/session-cookie";
+import { cookies, headers } from "next/headers";
 
 const loginSchema = z.object({ email: z.email().max(254), password: z.string().min(1).max(1024), code: z.string().regex(/^\d{6}$/) });
 
@@ -48,7 +49,8 @@ export async function loginAction(formData: FormData) {
   await db.loginThrottle.deleteMany({ where: { keyHash } });
   const session = await createSession(admin.id);
   const jar = await cookies();
-  jar.set(sessionCookieName, session.rawToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires: session.expiresAt });
+  const requestHost = (await headers()).get("host")?.toLowerCase();
+  jar.set(sessionCookieName, session.rawToken, { httpOnly: true, secure: sessionCookieSecure(process.env.NODE_ENV, process.env.POEMS_TEST_MODE, requestHost), sameSite: "strict", path: "/", expires: session.expiresAt });
   await db.auditEvent.create({ data: { adminId: admin.id, action: "admin.login", resource: "admin", resourceId: admin.id } });
   redirect("/admin");
 }

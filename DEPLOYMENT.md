@@ -13,7 +13,7 @@ cd /home/pratikaeraple/projects/poems
 sudo ./scripts/install-host.sh
 ```
 
-The script creates a versioned source copy under `/opt/poems/releases`, `/opt/poems/current`, private runtime config and an encrypted-backup key if absent, plus the daily systemd timer. It refuses dirty source, an existing release path, or an existing `/opt/poems/current`; it does not remove existing project data. It does not add Cloudflare DNS/Tunnel rules.
+The script creates a versioned source copy under `/opt/poems/releases`, `/opt/poems/current`, protected runtime config, an encrypted-backup key, and installs the daily systemd timer unit without enabling it yet. It refuses dirty source, an existing release path, or an existing `/opt/poems/current`; it does not remove existing project data. It does not add Cloudflare DNS/Tunnel rules.
 
 ## First deployment
 
@@ -22,7 +22,7 @@ cd /home/pratikaeraple/projects/poems
 sudo ./scripts/deploy.sh
 ```
 
-It builds an immutable source-tagged image, checks the existing Tunnel network, starts PostgreSQL, applies Prisma migrations, starts the app, and verifies the DB-backed internal health check. It creates/validates a local encrypted database snapshot. It never changes the Cloudflare route.
+It builds an immutable source-tagged image, checks the existing Tunnel network, starts PostgreSQL, applies Prisma migrations, starts the app and scheduler, and verifies both the DB-backed app health and worker heartbeat. It creates an encrypted database snapshot, restores it to an isolated temporary database, and only then enables the daily systemd timer. It never changes the Cloudflare route.
 
 Initialize the first administrator interactively in the app container:
 
@@ -42,7 +42,7 @@ sudo docker exec -it poems-app npm run admin:reset
 
 ```sh
 sudo docker compose --env-file /opt/poems/config/compose.env -f /opt/poems/current/compose.yaml ps
-sudo docker compose --env-file /opt/poems/config/compose.env -f /opt/poems/current/compose.yaml logs --tail=100 app db
+sudo docker compose --env-file /opt/poems/config/compose.env -f /opt/poems/current/compose.yaml logs --tail=100 app db scheduler
 sudo docker compose --env-file /opt/poems/config/compose.env -f /opt/poems/current/compose.yaml restart app
 sudo systemctl status poems-backup.timer poems-backup.service
 ```

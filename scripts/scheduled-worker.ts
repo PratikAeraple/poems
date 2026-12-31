@@ -32,6 +32,7 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? `Scheduled publication worker failed: ${error.message}` : "Scheduled publication worker failed");
+  const kind = error instanceof Error ? error.name.replace(/[^A-Za-z0-9]/g, "").slice(0, 40) || "Error" : "Unknown";
+  console.error(`Scheduled publication worker failed error_type=${kind}`);
   process.exitCode = 1;
 });
