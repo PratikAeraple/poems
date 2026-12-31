@@ -1,7 +1,7 @@
 # Project instructions
 
 ## Purpose and current state
-Poems is Pratik Aeraple's self-hosted literary publishing platform. Current product state and non-implemented phases are recorded in `PROJECT_STATUS.md`. Do not use fictional writing, simulated production readers, or fabricated analytics.
+Poems is Simran's self-hosted literary publishing platform. Pratik Aeraple is the developer and infrastructure maintainer. Current product state and non-implemented phases are recorded in `PROJECT_STATUS.md`. Do not use fictional writing, simulated production readers, or fabricated analytics.
 
 ## Stack and architecture
 - Next.js App Router, React, strict TypeScript, PostgreSQL, Prisma 6, Argon2id, TOTP, Docker Compose.
@@ -16,6 +16,9 @@ Poems is Pratik Aeraple's self-hosted literary publishing platform. Current prod
 - Use Argon2id for admin passwords, hash session tokens at rest, encrypt TOTP seeds with AES-256-GCM, and never log authentication material.
 - Preserve Unicode, RTL text, indentation, punctuation, stanza spacing, and original line breaks.
 - Public content is never used as an analytics fixture. Reader tracking stays disabled until a separate, consent-first implementation is complete.
+- Public author identity and default site branding are Simran. Do not change administrator identities or credentials as part of branding work. Branding settings are database-backed.
+- Rich writing is stored as validated Tiptap JSON plus a plain-text representation. Keep the renderer allowlisted, reject arbitrary HTML/URLs/styles, and preserve legacy line/stanza breaks when importing plain text.
+- Existing administrators become Owner only via the additive role default. Do not assume which account belongs to Simran without checking the production database. The Developer/Super Administrator account is created independently through the interactive CLI.
 - Make status and feature availability honest. Avoid dead controls and placeholder metrics.
 - Keep dependencies pinned in `package-lock.json`; run audit, tests, lint, typecheck, and production build before release.
 

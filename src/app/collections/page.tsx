@@ -3,9 +3,13 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { db } from "@/lib/db";
+import { getSiteBranding } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Collections", description: "Explore selected collections of writing by Pratik Aeraple." };
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getSiteBranding();
+  return { title: "Collections", description: `Explore selected collections of writing by ${branding.authorName}.` };
+}
 
 export default async function CollectionsPage() {
   const collections = await db.collection.findMany({ where: { isVisible: true, poemLinks: { some: { poem: { status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: new Date() } } } } }, include: { poemLinks: { where: { poem: { status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: new Date() } } } } }, orderBy: [{ sortOrder: "asc" }, { title: "asc" }] });

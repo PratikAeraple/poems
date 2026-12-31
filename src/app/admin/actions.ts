@@ -10,6 +10,9 @@ import { db } from "@/lib/db";
 import { createSession, requireAdmin, requireSameOrigin, sessionCookieName } from "@/lib/auth";
 import { decryptSecret, hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
+import { parseBranding } from "@/lib/branding";
+import { getSiteBranding } from "@/lib/branding";
+import { parseRichDocument, plainTextFromRich } from "@/lib/rich-content";
 import { cookies, headers } from "next/headers";
 
 const loginSchema = z.object({ email: z.email().max(254), password: z.string().min(1).max(1024), code: z.string().regex(/^\d{6}$/) });
@@ -28,7 +31,8 @@ export async function loginAction(formData: FormData) {
   if (admin?.isActive) {
     try {
       const passwordOk = await argon2.verify(admin.passwordHash, parsed.data.password);
-      const totp = new OTPAuth.TOTP({ issuer: "Words by Pratik", label: email, algorithm: "SHA1", digits: 6, period: 30, secret: decryptSecret(admin.totpSecretCipher) });
+      const branding = await getSiteBranding();
+      const totp = new OTPAuth.TOTP({ issuer: branding.siteName, label: email, algorithm: "SHA1", digits: 6, period: 30, secret: decryptSecret(admin.totpSecretCipher) });
       valid = passwordOk && totp.validate({ token: parsed.data.code, window: 1 }) !== null;
     } catch {
       valid = false;
@@ -68,7 +72,8 @@ const poemSchema = z.object({
   title: z.string().trim().min(1).max(180),
   slug: z.string().trim().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   content: z.string().min(1).max(60_000),
-  language: z.enum(["en", "hi", "mr", "ur", "hinglish", "other"]),
+  contentJson: z.string().max(200_000).optional(),
+  language: z.enum(["en", "hi", "mr", "pa", "ur", "hinglish", "other"]),
   writingType: z.enum(["poem", "shayari", "thought", "letter", "story", "quote", "other"]),
   excerpt: z.string().max(320).optional(),
   collectionIds: z.array(z.string().min(1).max(32)).max(40),
@@ -77,10 +82,20 @@ const poemSchema = z.object({
 });
 
 function parsePoemForm(formData: FormData) {
-  return poemSchema.safeParse({
+  const parsed = poemSchema.safeParse({
     ...Object.fromEntries(formData.entries()),
     collectionIds: [...new Set(formData.getAll("collectionIds").map(String))],
   });
+  if (!parsed.success || !parsed.data.contentJson) return parsed;
+  try {
+    const document = parseRichDocument(JSON.parse(parsed.data.contentJson));
+    if (!document) return { success: false as const };
+    const content = plainTextFromRich(document);
+    if (!content.trim() || content.length > 60_000) return { success: false as const };
+    return { success: true as const, data: { ...parsed.data, content, contentJson: JSON.stringify(document) }, document };
+  } catch {
+    return { success: false as const };
+  }
 }
 
 export async function savePoemAction(formData: FormData) {
@@ -89,6 +104,7 @@ export async function savePoemAction(formData: FormData) {
   const parsed = parsePoemForm(formData);
   if (!parsed.success) redirect("/admin/poems/new?error=invalid");
   const data = parsed.data;
+  const document = "document" in parsed ? parsed.document : null;
   const scheduledAt = data.intent === "schedule" ? new Date(data.scheduledAt ?? "") : null;
   if (data.intent === "schedule" && (!scheduledAt || Number.isNaN(scheduledAt.getTime()) || scheduledAt <= new Date())) redirect("/admin/poems/new?error=schedule");
   if (data.collectionIds.length && await db.collection.count({ where: { id: { in: data.collectionIds } } }) !== data.collectionIds.length) redirect("/admin/poems/new?error=collection");
@@ -96,10 +112,11 @@ export async function savePoemAction(formData: FormData) {
   if (prior) redirect("/admin/poems/new?error=slug");
   const status = data.intent === "publish" ? "PUBLISHED" : data.intent === "schedule" ? "SCHEDULED" : "DRAFT";
   const publishedAt = status === "PUBLISHED" ? new Date() : null;
-  const digest = createHash("sha256").update(`${data.title}\0${data.content}`).digest("hex");
+  const revisionContent = document ? JSON.stringify(document) : data.content;
+  const digest = createHash("sha256").update(`${data.title}\0${revisionContent}`).digest("hex");
   const poem = await db.$transaction(async (tx) => {
-    const created = await tx.poem.create({ data: { title: data.title, slug: data.slug, content: data.content, language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt, scheduledAt: status === "SCHEDULED" ? scheduledAt : null, collectionLinks: { create: data.collectionIds.map((collectionId) => ({ collectionId })) } } });
-    await tx.poemRevision.create({ data: { poemId: created.id, adminId: admin.id, version: 1, title: data.title, content: data.content, sha256: digest } });
+    const created = await tx.poem.create({ data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt, scheduledAt: status === "SCHEDULED" ? scheduledAt : null, collectionLinks: { create: data.collectionIds.map((collectionId) => ({ collectionId })) } } });
+    await tx.poemRevision.create({ data: { poemId: created.id, adminId: admin.id, version: 1, title: data.title, content: data.content, ...(document ? { contentJson: document as object } : {}), sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.publish" : status === "SCHEDULED" ? "poem.schedule" : "poem.create_draft", resource: "poem", resourceId: created.id } });
     return created;
   });
@@ -114,6 +131,7 @@ export async function updatePoemAction(formData: FormData) {
   const parsed = parsePoemForm(formData);
   if (!parsed.success || !id) redirect(`/admin/poems/${encodeURIComponent(id)}/edit?error=invalid`);
   const data = parsed.data;
+  const document = "document" in parsed ? parsed.document : null;
   const scheduledAt = data.intent === "schedule" ? new Date(data.scheduledAt ?? "") : null;
   if (data.intent === "schedule" && (!scheduledAt || Number.isNaN(scheduledAt.getTime()) || scheduledAt <= new Date())) redirect(`/admin/poems/${id}/edit?error=schedule`);
   if (data.collectionIds.length && await db.collection.count({ where: { id: { in: data.collectionIds } } }) !== data.collectionIds.length) redirect(`/admin/poems/${id}/edit?error=collection`);
@@ -122,13 +140,14 @@ export async function updatePoemAction(formData: FormData) {
   const collision = await db.poem.findFirst({ where: { slug: data.slug, NOT: { id } } });
   if (collision) redirect(`/admin/poems/${id}/edit?error=slug`);
   const status = data.intent === "publish" ? "PUBLISHED" : data.intent === "schedule" ? "SCHEDULED" : existing.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
-  const digest = createHash("sha256").update(`${data.title}\0${data.content}`).digest("hex");
+  const revisionContent = document ? JSON.stringify(document) : data.content;
+  const digest = createHash("sha256").update(`${data.title}\0${revisionContent}`).digest("hex");
   await db.$transaction(async (tx) => {
-    const updated = await tx.poem.update({ where: { id }, data: { title: data.title, slug: data.slug, content: data.content, language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt: status === "PUBLISHED" ? existing.publishedAt ?? new Date() : null, scheduledAt: status === "SCHEDULED" ? scheduledAt : null } });
+    const updated = await tx.poem.update({ where: { id }, data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt: status === "PUBLISHED" ? existing.publishedAt ?? new Date() : null, scheduledAt: status === "SCHEDULED" ? scheduledAt : null } });
     await tx.poemCollection.deleteMany({ where: { poemId: id } });
     if (data.collectionIds.length) await tx.poemCollection.createMany({ data: data.collectionIds.map((collectionId) => ({ poemId: id, collectionId })) });
     const latest = await tx.poemRevision.findFirst({ where: { poemId: id }, orderBy: { version: "desc" } });
-    if (latest?.sha256 !== digest) await tx.poemRevision.create({ data: { poemId: id, adminId: admin.id, version: (latest?.version ?? 0) + 1, title: data.title, content: data.content, sha256: digest } });
+    if (latest?.sha256 !== digest) await tx.poemRevision.create({ data: { poemId: id, adminId: admin.id, version: (latest?.version ?? 0) + 1, title: data.title, content: data.content, ...(document ? { contentJson: document as object } : {}), sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.update_published" : status === "SCHEDULED" ? "poem.reschedule" : "poem.update_draft", resource: "poem", resourceId: id } });
     return updated;
   });
@@ -183,6 +202,66 @@ export async function deleteCollectionAction(formData: FormData) {
   revalidatePath("/collections");
   revalidatePath("/admin/collections");
   redirect("/admin/collections");
+}
+
+export async function setAdminRoleAction(formData: FormData) {
+  await requireSameOrigin();
+  const actor = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const role = z.enum(["OWNER", "DEVELOPER"]).safeParse(formData.get("role"));
+  if (!id || !role.success) redirect("/admin/users?error=invalid");
+  if (actor.id === id) redirect("/admin/users?error=self");
+  const changed = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+    const target = await tx.admin.findUnique({ where: { id } });
+    if (!target) return "missing" as const;
+    if (target.isActive && target.role === "OWNER" && role.data !== "OWNER" && await tx.admin.count({ where: { role: "OWNER", isActive: true } }) <= 1) return "last-owner" as const;
+    await tx.admin.update({ where: { id }, data: { role: role.data } });
+    await tx.auditEvent.create({ data: { adminId: actor.id, action: "admin.role_change", resource: "admin", resourceId: id, details: { oldRole: target.role, newRole: role.data } } });
+    return "updated" as const;
+  });
+  if (changed !== "updated") redirect(`/admin/users?error=${changed}`);
+  revalidatePath("/admin/users");
+  redirect("/admin/users?updated=role");
+}
+
+export async function setAdminActiveAction(formData: FormData) {
+  await requireSameOrigin();
+  const actor = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const active = formData.get("active") === "true";
+  if (!id || !["true", "false"].includes(String(formData.get("active")))) redirect("/admin/users?error=invalid");
+  if (actor.id === id && !active) redirect("/admin/users?error=self");
+  const changed = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+    const target = await tx.admin.findUnique({ where: { id } });
+    if (!target) return "missing" as const;
+    if (!active && target.isActive && target.role === "OWNER" && await tx.admin.count({ where: { role: "OWNER", isActive: true } }) <= 1) return "last-owner" as const;
+    await tx.admin.update({ where: { id }, data: { isActive: active } });
+    if (!active) await tx.adminSession.updateMany({ where: { adminId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: actor.id, action: active ? "admin.restore" : "admin.disable", resource: "admin", resourceId: id } });
+    return "updated" as const;
+  });
+  if (changed !== "updated") redirect(`/admin/users?error=${changed}`);
+  revalidatePath("/admin/users");
+  redirect(`/admin/users?updated=${active ? "restored" : "disabled"}`);
+}
+
+export async function updateBrandingAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const parsed = parseBranding(Object.fromEntries(formData.entries()));
+  if (!parsed.success) redirect("/admin/settings?error=invalid");
+  await db.$transaction(async (tx) => {
+    await tx.siteSetting.upsert({ where: { key: "site-branding" }, create: { key: "site-branding", value: parsed.data }, update: { value: parsed.data } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "site.branding_update", resource: "site-setting", resourceId: "site-branding" } });
+  });
+  revalidatePath("/", "layout");
+  revalidatePath("/about");
+  revalidatePath("/copyright");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/manifest.webmanifest");
+  redirect("/admin/settings?saved=1");
 }
 
 export async function setPoemStatusAction(formData: FormData) {

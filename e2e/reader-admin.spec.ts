@@ -104,7 +104,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/poems/new");
   await page.getByLabel("Title").fill(draftTitle);
   await page.getByLabel("Web address").fill(draftSlug);
-  await page.getByLabel("Writing", { exact: true }).fill("Synthetic text only.\n\nNot a real poem.");
+  await page.getByLabel("Language").selectOption("pa");
+  const editor = page.locator(".writing-studio-content");
+  await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
+  await editor.press("Control+a");
+  await editor.press("Control+b");
+  await expect(editor.locator("strong")).toHaveCount(1);
   await page.getByLabel(collectionName).check();
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/poems\/[^/]+$/);
@@ -119,6 +124,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto(`/collections/${collectionSlug}`);
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
+  await page.goto(`/poems/${draftSlug}`);
+  await expect(page.locator(".poem-text strong")).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   await page.goto("/admin/collections");
   const collectionRow = page.locator(".collection-admin-row").filter({ has: page.getByRole("heading", { name: collectionName }) });
   await collectionRow.getByRole("button", { name: "Hide" }).click();

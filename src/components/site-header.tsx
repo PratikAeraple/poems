@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getSiteBranding } from "@/lib/branding";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const branding = await getSiteBranding();
   return <header className="site-header">
-    <Link className="brand" href="/">Words by Pratik<small>Pratik Aeraple</small></Link>
+    <Link className="brand" href="/">{branding.siteName}<small>{branding.authorName}</small></Link>
     <nav className="nav" aria-label="Main navigation">
       <Link href="/poems">Poems</Link><Link href="/collections">Collections</Link><Link href="/about">About</Link><Link href="/search">Search</Link>
     </nav>

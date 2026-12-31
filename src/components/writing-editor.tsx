@@ -1,0 +1,71 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Underline from "@tiptap/extension-underline";
+import { TextStyle } from "@tiptap/extension-text-style";
+import Color from "@tiptap/extension-color";
+import Highlight from "@tiptap/extension-highlight";
+import TextAlign from "@tiptap/extension-text-align";
+import FontFamily from "@tiptap/extension-font-family";
+import { legacyTextToRich, parseRichDocument, plainTextFromRich, type RichDocument } from "@/lib/rich-content";
+
+const fonts = ["Georgia", "Garamond", "Times New Roman", "Arial", "Courier New", "Inter", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
+
+export function WritingEditor({ initialText = "", initialDocument }: { initialText?: string; initialDocument?: unknown }) {
+  const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
+  const [wordCount, setWordCount] = useState(initialText.trim() ? initialText.trim().split(/\s+/u).length : 0);
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit, Underline, TextStyle, Color, Highlight.configure({ multicolor: true }), FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
+    content: initial,
+    editorProps: { attributes: { class: "writing-studio-content", spellcheck: "true", "aria-label": "Poem writing area" } },
+    onUpdate: ({ editor: current }) => {
+      const document = current.getJSON() as RichDocument;
+      const plain = plainTextFromRich(document);
+      const form = current.view.dom.closest("form");
+      const contentInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="content"]');
+      const jsonInput = form?.querySelector<HTMLInputElement>('input[name="contentJson"]');
+      if (contentInput) contentInput.value = plain;
+      if (jsonInput) jsonInput.value = JSON.stringify(document);
+      setWordCount(plain.trim() ? plain.trim().split(/\s+/u).length : 0);
+    },
+  });
+
+  const toggle = (action: (() => void) | undefined) => { if (action) { action(); editor?.view.focus(); } };
+  if (!editor) return <div className="field"><label htmlFor="content">Writing</label><textarea id="content" name="content" defaultValue={initialText} required maxLength={60_000} dir="auto" /></div>;
+
+  const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}>{label}</button>;
+  return <div className="field writing-studio"><label id="writing-label">Writing</label>
+    <div className="writing-toolbar" role="toolbar" aria-label="Writing format">
+      <div className="writing-tools-group" aria-label="Text style">
+        <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
+        <select aria-label="Paragraph style" value={editor.isActive("heading", { level: 1 }) ? "1" : editor.isActive("heading", { level: 2 }) ? "2" : "p"} onChange={(event) => event.target.value === "p" ? editor.chain().focus().setParagraph().run() : editor.chain().focus().toggleHeading({ level: Number(event.target.value) as 1 | 2 }).run()}><option value="p">Paragraph</option><option value="1">Title</option><option value="2">Heading</option></select>
+      </div>
+      <div className="writing-tools-group" aria-label="Formatting">
+        {button("Bold", editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), "Ctrl/⌘ B")}
+        {button("Italic", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "Ctrl/⌘ I")}
+        {button("Underline", editor.isActive("underline"), () => editor.chain().focus().toggleUnderline().run(), "Ctrl/⌘ U")}
+        {button("Strike", editor.isActive("strike"), () => editor.chain().focus().toggleStrike().run())}
+        <label className="writing-color" title="Text colour">Text colour<input aria-label="Text colour" type="color" value={editor.getAttributes("textStyle").color ?? "#262421"} onChange={(event) => editor.chain().focus().setColor(event.target.value).run()} /></label>
+      </div>
+      <div className="writing-tools-group" aria-label="Alignment and lists">
+        {button("Align left", editor.isActive({ textAlign: "left" }), () => editor.chain().focus().setTextAlign("left").run())}
+        {button("Centre", editor.isActive({ textAlign: "center" }), () => editor.chain().focus().setTextAlign("center").run())}
+        {button("Quote", editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run())}
+        {button("Bullets", editor.isActive("bulletList"), () => editor.chain().focus().toggleBulletList().run())}
+        {button("Numbered list", editor.isActive("orderedList"), () => editor.chain().focus().toggleOrderedList().run())}
+      </div>
+      <div className="writing-tools-group" aria-label="Editing">
+        {button("Undo", false, () => editor.chain().focus().undo().run(), "Ctrl/⌘ Z")}
+        {button("Redo", false, () => editor.chain().focus().redo().run(), "Ctrl/⌘ Shift Z")}
+        {button("Clear formatting", false, () => editor.chain().focus().unsetAllMarks().clearNodes().run())}
+      </div>
+    </div>
+    <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />
+    <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} required maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
+    <div id="writing-content" aria-labelledby="writing-label"><EditorContent editor={editor} /></div>
+    <div className="writing-status"><span>{wordCount} words</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
+  </div>;
+}
