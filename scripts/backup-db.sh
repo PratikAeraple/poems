@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-compose_file=${POEMS_COMPOSE_FILE:-/opt/poems/app/compose.yaml}
+compose_file=${POEMS_COMPOSE_FILE:-/opt/poems/current/compose.yaml}
 env_file=${POEMS_COMPOSE_ENV:-/opt/poems/config/compose.env}
 backup_dir=${POEMS_BACKUP_DIR:-/opt/poems/backups}
 key_file=${POEMS_BACKUP_KEY_FILE:-/opt/poems/config/backup.key}

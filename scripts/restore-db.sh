@@ -5,7 +5,7 @@ if [ "$#" -ne 1 ]; then echo "Usage: restore-db.sh /absolute/path/to/poems-UTC.d
 dump=$1
 case "$dump" in /*) ;; *) echo "Backup path must be absolute" >&2; exit 2;; esac
 test -f "$dump" && test -r "$dump" || { echo "Backup file is missing or unreadable" >&2; exit 2; }
-compose_file=${POEMS_COMPOSE_FILE:-/opt/poems/app/compose.yaml}
+compose_file=${POEMS_COMPOSE_FILE:-/opt/poems/current/compose.yaml}
 env_file=${POEMS_COMPOSE_ENV:-/opt/poems/config/compose.env}
 key_file=${POEMS_BACKUP_KEY_FILE:-/opt/poems/config/backup.key}
 tmp=$(mktemp /opt/poems/backups/.restore.XXXXXX)
