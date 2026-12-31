@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
   const nonce = randomBytes(18).toString("base64");
+  const loopbackBrowserTest = process.env.POEMS_TEST_MODE === "1"
+    && ["localhost", "127.0.0.1", "[::1]"].includes(request.nextUrl.hostname);
   const policy = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
@@ -14,7 +16,7 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
+    ...(loopbackBrowserTest ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("Content-Security-Policy", policy);

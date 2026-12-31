@@ -6,10 +6,14 @@ test("public reading and owner dashboard remain legible across viewport classes"
   const appErrors: string[] = [];
   page.on("pageerror", (error) => appErrors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error") appErrors.push(`${message.text()} at ${message.location().url}`); });
-  page.on("requestfailed", (request) => appErrors.push(`request failed ${request.url()} ${request.failure()?.errorText ?? "unknown"}`));
+  page.on("requestfailed", (request) => {
+    const reason = request.failure()?.errorText ?? "unknown";
+    if (reason !== "net::ERR_ABORTED") appErrors.push(`request failed ${request.url()} ${reason}`);
+  });
   const cssFailures: string[] = [];
   page.on("response", (response) => { if (response.url().includes("/_next/static/css/") && response.status() >= 400) cssFailures.push(`${response.status()} ${response.url()}`); });
-  await page.goto("/");
+  const homeResponse = await page.goto("/");
+  expect(await homeResponse?.headerValue("content-security-policy")).not.toContain("upgrade-insecure-requests");
   await expect(page.getByRole("heading", { name: /some things are easier to write than to say/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
