@@ -13,6 +13,13 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await page.goto("/search?q=Synthetic");
+  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await page.goto("/random");
+  await expect(page).toHaveURL(/\/poems\/test-poem-synthetic$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Search" })).toBeVisible();
   for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     await page.waitForTimeout(70);

@@ -7,7 +7,7 @@ A self-hosted literary publishing platform for original writing by Pratik Aerapl
 
 ## Current product slice
 
-- Editorial public homepage, poem archive, individual reading view, privacy and copyright pages.
+- Editorial public homepage, poem archive, title/content search, random published piece, individual reading view, privacy and copyright pages, responsive mobile navigation.
 - Empty-by-default publishing: no fictional poems or analytics are seeded in production.
 - Password + TOTP administrator login, Argon2id password hashing, opaque database-backed sessions, login throttling, same-origin mutations, encrypted TOTP secret.
 - Draft, publish, edit, archive, restore-to-draft, and move-to-trash flows; private draft previews; content revision history with SHA-256 checksums; owner-managed collections with public visibility controls.

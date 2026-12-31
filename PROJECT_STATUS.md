@@ -8,10 +8,10 @@ Initial application foundation and a usable secure writing/publishing slice. Thi
 
 ## Implemented in source
 
-- Next.js App Router/TypeScript app, responsive editorial home/archive/individual-poem pages, dark/light toggle, empty production state, Hindi/Marathi/Urdu language metadata and RTL poem rendering.
+- Next.js App Router/TypeScript app, responsive editorial home/archive/search/random/individual-poem and collection pages, dark/light toggle, mobile navigation, empty production state, Hindi/Marathi/Urdu language metadata and RTL poem rendering.
 - PostgreSQL and Prisma schema/migration for administrators, database sessions, poems, revisions, collections, site settings, audit events, and login throttles.
 - Password + TOTP login, Argon2id, AES-GCM encrypted TOTP seed, hashed session tokens, origin checks, 12-hour sessions, CLI-only first admin init/reset.
-- Draft creation/edit/publish, archive, restore-to-draft, move-to-trash, published-only public fetches, SEO metadata, sitemap, robots, basic copy/print deterrence, and collection creation/visibility/assignment/public pages.
+- Draft creation/edit/publish, archive, restore-to-draft, move-to-trash, published-only public fetches, SEO metadata, sitemap, robots, basic copy/print deterrence, collection creation/visibility/assignment/public pages, and public search limited to published public writing.
 - Isolated Compose source, non-root runtime, separate database network/least-privilege runtime role, protected host configuration template, immutable source-tag image deploy script, health check, local encrypted DB backup/restore and daily timer definitions.
 - GitHub CI source is configured for lint/typecheck/unit/migration/build/audit/Playwright/Docker image checks.
 

@@ -13,7 +13,10 @@ export async function requireSameOrigin() {
   const host = requestHeaders.get("host");
   if (!origin || !host) throw new Error("Request origin could not be verified");
   const parsed = new URL(origin);
-  if (parsed.host !== host || parsed.protocol !== (process.env.NODE_ENV === "production" ? "https:" : parsed.protocol)) {
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  const localHttpAllowed = parsed.protocol === "http:" && loopback && parsed.host.toLowerCase() === host.toLowerCase()
+    && (process.env.NODE_ENV !== "production" || process.env.POEMS_TEST_MODE === "1");
+  if (parsed.host.toLowerCase() !== host.toLowerCase() || (parsed.protocol !== "https:" && !localHttpAllowed)) {
     throw new Error("Cross-origin request rejected");
   }
 }
