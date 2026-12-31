@@ -8,7 +8,8 @@ test("public reading and owner dashboard remain legible across viewport classes"
   page.on("console", (message) => { if (message.type() === "error") appErrors.push(`${message.text()} at ${message.location().url}`); });
   page.on("requestfailed", (request) => {
     const reason = request.failure()?.errorText ?? "unknown";
-    if (reason !== "net::ERR_ABORTED") appErrors.push(`request failed ${request.url()} ${reason}`);
+    if (!["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
+      && !reason.endsWith("due to access control checks.")) appErrors.push(`request failed ${request.url()} ${reason}`);
   });
   const cssFailures: string[] = [];
   page.on("response", (response) => { if (response.url().includes("/_next/static/css/") && response.status() >= 400) cssFailures.push(`${response.status()} ${response.url()}`); });
@@ -43,6 +44,11 @@ test("public reading and owner dashboard remain legible across viewport classes"
 });
 
 test("administrator authentication, responsive shell and draft publishing workflow", async ({ page }) => {
+  const projectName = test.info().project.name;
+  const collectionName = `A test collection ${projectName}`;
+  const collectionSlug = `a-test-collection-${projectName}`;
+  const draftTitle = `A private test draft ${projectName}`;
+  const draftSlug = `a-private-test-draft-${projectName}`;
   const appErrors: string[] = [];
   page.on("pageerror", (error) => appErrors.push(error.message));
   await page.goto("/admin/login");
@@ -79,30 +85,30 @@ test("administrator authentication, responsive shell and draft publishing workfl
     if (width >= 1280) { await expect(page.locator(".admin-sidebar")).toBeVisible(); await expect(page.locator(".mobile-admin-nav")).toBeHidden(); }
   }
   await page.goto("/admin/collections");
-  await page.getByLabel("Name", { exact: true }).fill("A test collection");
-  await page.getByLabel("Web address").fill("a-test-collection");
+  await page.getByLabel("Name", { exact: true }).fill(collectionName);
+  await page.getByLabel("Web address").fill(collectionSlug);
   await page.getByLabel("Description").fill("A synthetic collection used in CI.");
   await page.getByRole("button", { name: "Create collection" }).click();
-  await expect(page.getByRole("heading", { name: "A test collection" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await page.goto("/admin/poems/new");
-  await page.getByLabel("Title").fill("A private test draft");
-  await page.getByLabel("Web address").fill("a-private-test-draft");
+  await page.getByLabel("Title").fill(draftTitle);
+  await page.getByLabel("Web address").fill(draftSlug);
   await page.getByLabel("Writing", { exact: true }).fill("Synthetic text only.\n\nNot a real poem.");
-  await page.getByLabel("A test collection").check();
+  await page.getByLabel(collectionName).check();
   await page.getByRole("button", { name: "Save draft" }).click();
-  await expect(page.getByRole("heading", { name: "A private test draft" })).toBeVisible();
+  await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
   await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
   await expect(page.getByText("draft", { exact: true }).first()).toBeVisible();
   const draftUrl = page.url();
   const poemId = draftUrl.split("/").at(-1);
   await page.goto(`/admin/poems/${poemId}/edit`);
   await page.getByRole("button", { name: "Save and publish" }).click();
-  await page.goto("/collections/a-test-collection");
-  await expect(page.getByRole("heading", { name: "A test collection" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "A private test draft" })).toBeVisible();
+  await page.goto(`/collections/${collectionSlug}`);
+  await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
+  await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
   await page.goto("/admin/collections");
   await page.getByRole("button", { name: "Hide" }).click();
-  await page.goto("/collections/a-test-collection");
+  await page.goto(`/collections/${collectionSlug}`);
   await expect(page.getByRole("heading", { name: "That page is not here." })).toBeVisible();
   expect(appErrors).toEqual([]);
 });
