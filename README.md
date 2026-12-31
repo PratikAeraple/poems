@@ -13,7 +13,7 @@ A self-hosted literary publishing platform for original writing by Pratik Aerapl
 - Draft, publish, edit, archive, restore-to-draft, and move-to-trash flows; private draft previews; content revision history with SHA-256 checksums.
 - English, Hindi, Marathi, Urdu, Hinglish and other-language fields; original whitespace is retained.
 - Responsive light/dark reader and admin shell, reduced-motion support, local assets, print notice and practical copy/context-menu deterrence for public poems.
-- PostgreSQL, isolated Docker Compose service networks, CI, local encrypted database snapshot scripts.
+- PostgreSQL, isolated Docker Compose service networks, CI, local encrypted database snapshot scripts; the daily timer is enabled only after the initial backup and isolated restore succeed.
 
 The platform is an incremental project. Collections management, scheduled publication worker, reader accounts, comments, guestbook, messaging, consent-based analytics, geographic databases, book/card exports, complete settings UI, and production deployment are not yet implemented. The site does not claim otherwise. Browser protections deter ordinary actions but cannot stop screenshots or guarantee non-extraction of public content.
 

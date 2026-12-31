@@ -42,6 +42,5 @@ if [[ ! -f "$ROOT/config/backup.key" ]]; then openssl rand -hex 32 > "$ROOT/conf
 install -m 0644 "$ROOT/current/systemd/poems-backup.service" /etc/systemd/system/poems-backup.service
 install -m 0644 "$ROOT/current/systemd/poems-backup.timer" /etc/systemd/system/poems-backup.timer
 systemctl daemon-reload
-systemctl enable --now poems-backup.timer
 echo "Prepared source $REVISION under $RELEASE. The Compose stack is not started by this installer."
 echo 'Generated credentials remain in /opt/poems/config with mode 0600; no values were printed.'

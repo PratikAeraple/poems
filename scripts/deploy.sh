@@ -71,5 +71,7 @@ if [[ "$(docker inspect --format '{{.State.Health.Status}}' poems-app 2>/dev/nul
 latest_backup=$(find "$ROOT/backups/daily" -maxdepth 1 -type f -name 'poems-*.dump.enc' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
 [[ -n "$latest_backup" ]]
 "$ROOT/current/scripts/restore-db.sh" "$latest_backup"
+systemctl enable --now poems-backup.timer
+systemctl list-timers --all poems-backup.timer
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" ps
 printf 'Deployed source %s as %s; application health and isolated encrypted restore passed.\n' "$REVISION" "$IMAGE"
