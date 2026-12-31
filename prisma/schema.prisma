@@ -22,18 +22,24 @@ enum PoemVisibility {
   PRIVATE
 }
 
+enum AdminRole {
+  OWNER
+  DEVELOPER
+}
+
 model Admin {
-  id                String       @id @default(cuid())
-  email             String       @unique
-  displayName       String
-  passwordHash      String
-  totpSecretCipher  String
-  isActive          Boolean      @default(true)
-  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
-  sessions          AdminSession[]
-  revisions         PoemRevision[]
-  auditEvents       AuditEvent[]
+  id               String         @id @default(cuid())
+  email            String         @unique
+  displayName      String
+  passwordHash     String
+  totpSecretCipher String
+  isActive         Boolean        @default(true)
+  role             AdminRole      @default(OWNER)
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
+  sessions         AdminSession[]
+  revisions        PoemRevision[]
+  auditEvents      AuditEvent[]
 }
 
 model AdminSession {
@@ -49,25 +55,26 @@ model AdminSession {
 }
 
 model Poem {
-  id              String         @id @default(cuid())
+  id              String           @id @default(cuid())
   title           String
-  slug            String         @unique
-  content         String         @db.Text
-  language        String         @default("en")
-  writingType     String         @default("poem")
-  status          PoemStatus     @default(DRAFT)
-  visibility      PoemVisibility @default(PUBLIC)
+  slug            String           @unique
+  content         String           @db.Text
+  contentJson     Json?
+  language        String           @default("en")
+  writingType     String           @default("poem")
+  status          PoemStatus       @default(DRAFT)
+  visibility      PoemVisibility   @default(PUBLIC)
   passwordHash    String?
   excerpt         String?
   seoTitle        String?
   seoDescription  String?
-  indexable       Boolean        @default(true)
-  featured        Boolean        @default(false)
-  originalDate    DateTime?      @db.Date
-  publishedAt     DateTime?      @db.Timestamptz(3)
-  scheduledAt     DateTime?      @db.Timestamptz(3)
-  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
+  indexable       Boolean          @default(true)
+  featured        Boolean          @default(false)
+  originalDate    DateTime?        @db.Date
+  publishedAt     DateTime?        @db.Timestamptz(3)
+  scheduledAt     DateTime?        @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
   revisions       PoemRevision[]
   collectionLinks PoemCollection[]
 
@@ -83,6 +90,7 @@ model PoemRevision {
   version     Int
   title       String
   content     String   @db.Text
+  contentJson Json?
   sha256      String   @db.Char(64)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   poem        Poem     @relation(fields: [poemId], references: [id], onDelete: Cascade)
@@ -93,14 +101,14 @@ model PoemRevision {
 }
 
 model Collection {
-  id          String   @id @default(cuid())
+  id          String           @id @default(cuid())
   title       String
-  slug        String   @unique
-  description String   @default("") @db.Text
-  isVisible   Boolean  @default(true)
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  slug        String           @unique
+  description String           @default("") @db.Text
+  isVisible   Boolean          @default(true)
+  sortOrder   Int              @default(0)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
   poemLinks   PoemCollection[]
 }
 
@@ -123,22 +131,24 @@ model SiteSetting {
 
 model AuditEvent {
   id         String   @id @default(cuid())
-  adminId    String
+  adminId    String?
+  actorKind  String   @default("ADMIN")
+  actorLabel String?
   action     String
   resource   String
   resourceId String?
   details    Json?
   createdAt  DateTime @default(now()) @db.Timestamptz(3)
-  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  admin      Admin?   @relation(fields: [adminId], references: [id], onDelete: Restrict)
 
   @@index([createdAt])
   @@index([adminId, createdAt])
 }
 
 model LoginThrottle {
-  keyHash    String   @id @db.Char(64)
-  attempts   Int      @default(0)
-  windowFrom DateTime @db.Timestamptz(3)
+  keyHash    String    @id @db.Char(64)
+  attempts   Int       @default(0)
+  windowFrom DateTime  @db.Timestamptz(3)
   blockedTo  DateTime? @db.Timestamptz(3)
-  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
 }

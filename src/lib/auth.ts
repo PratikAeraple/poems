@@ -28,7 +28,7 @@ export async function currentAdmin() {
   if (!token || token.length < 40) return null;
   const session = await db.adminSession.findUnique({ where: { tokenHash: hashToken(token) }, include: { admin: true } });
   if (!session || session.revokedAt || session.expiresAt <= new Date() || !session.admin.isActive) return null;
-  return { id: session.admin.id, email: session.admin.email, displayName: session.admin.displayName };
+  return { id: session.admin.id, email: session.admin.email, displayName: session.admin.displayName, role: session.admin.role };
 }
 
 export async function requireAdmin() {

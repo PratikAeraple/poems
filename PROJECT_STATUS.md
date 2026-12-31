@@ -1,52 +1,56 @@
 # Poems project status
 
-Updated: 2026-12-30 (America/Toronto)
+Updated: 2026-12-31 (America/Toronto)
 
 ## Current phase
 
-Initial application foundation and a usable secure writing/publishing slice. This is not the complete scope in the master request.
+Phase 2 implementation in progress. This source update adds multi-administrator foundations, Simran branding/settings, Punjabi/Gurmukhi language selection, and an allowlisted structured writing editor. It is not the complete master scope.
 
-## Implemented in source
+## Implemented in this source update
 
-- Next.js App Router/TypeScript app, responsive editorial home/archive/search/random/individual-poem and collection pages, dark/light toggle, mobile navigation, empty production state, Hindi/Marathi/Urdu language metadata and RTL poem rendering.
-- PostgreSQL and Prisma schema/migration for administrators, database sessions, poems, revisions, collections, site settings, audit events, and login throttles.
-- Password + TOTP login, Argon2id, AES-GCM encrypted TOTP seed, hashed session tokens, origin checks, 12-hour sessions, CLI-only first admin init/reset.
-- Draft creation/edit/publish/schedule, archive, restore-to-draft, move-to-trash, published-only public fetches, SEO metadata, sitemap, robots, basic copy/print deterrence, collection creation/visibility/assignment/public pages, public search limited to published public writing, and a health-checked scheduled-publication worker.
-- Isolated Compose source, non-root runtime, separate database network/least-privilege runtime role, protected host configuration template, immutable source-tag image deploy script, health check, local encrypted DB backup/restore and daily timer definitions.
-- GitHub CI source is configured for lint/typecheck/unit/migration/build/audit/Playwright/Docker image checks.
+- Additive `AdminRole` migration (`OWNER`, `DEVELOPER`) preserving current credentials and sessions. Admin list, role change, disable/restore, immediate session revocation on disable, last-active-owner guard serialized with a PostgreSQL advisory lock, and audit events.
+- Interactive CLI `admin:create` provisions an independent account only after TOTP enrollment code verification. Added list, disable, role, password-only reset, TOTP-only reset, combined reset, and session revocation. Sensitive operations identify an active operator for the audit event; no credentials are logged.
+- Added a paginated activity log with actor, action, resource category, Toronto timestamp, and recorded outcome. It does not display raw audit details, credentials, or private poem content.
+- DB-backed editable site name, published author, tagline, introduction, biography, and copyright; public metadata, header, footer, About/Copyright pages, login label, and watermarks use configured Simran identity. Existing admin credentials are not touched.
+- Additive rich-content JSON columns on poems and revisions, keeping the existing plain-text content field for search and legacy content. Tiptap editor includes font family/size, paragraph/title/heading, bold/italic/underline/strike, color, left/center/right/justified alignment, quote, lists, undo/redo, clear-formatting, and word count. The server validates a restricted document schema and public rendering uses React allowlists rather than arbitrary HTML.
+- Punjabi/Gurmukhi writing option plus existing English, Hindi, Marathi, Urdu, Hinglish, and other Unicode support; Noto Sans/Serif Devanagari, Noto Sans/Serif Gurmukhi, and Noto Nastaliq Urdu fonts are served from the application bundle.
+- Structured editor regression tests for legacy whitespace, Unicode/stanzas, rendering, unsupported nodes, unsafe styles, and size limits.
 
-## Verified locally so far
+## Verified in this workspace
 
-- Prisma Client generated and the initial migration SQL was generated from the schema.
-- Unit tests: 7 passed, including TOTP ciphertext tamper rejection, encrypted snapshot tamper rejection, production-secure cookie defaults, and Toronto wall-time scheduling.
-- Lint and TypeScript checks passed in the last run; Next.js production build passed with database URL build placeholders. No database was contacted by that build.
-- `npm audit`: 0 vulnerabilities after updating esbuild and pinning safe Prisma transitive overrides.
-- Latest source revision: `530a394dae53d7d13ca5e2af22b583095cbaa545` (`test: ignore cancelled WebKit prefetch warnings`). Local lint, typecheck, 7 unit tests, production build, dependency audit (0 findings), Compose validation, and `git diff --check` passed.
-- GitHub Actions passed on that revision: disposable PostgreSQL migration; 6 Playwright tests across Chromium, Firefox and WebKit; Compose configuration validation; and production Docker image build. CI run: `52901303096`.
-- Host Docker is installed but this session cannot access `/var/run/docker.sock`; non-interactive sudo reports that interactive authentication is required. No production container or database has been changed.
-- Source checkout began empty. No production poems, database, credentials, or route configuration exist in this repo.
+- Prisma schema formatted and Prisma Client generated.
+- TypeScript and ESLint passed after the latest feature changes.
+- Unit tests: 12 passed, 0 failed, including rich-content validation and safe rendering.
+- Next production build and dependency audit passed after the structured editor and self-hosted fonts were added.
+- Earlier public checks observed HTTPS 200 at `https://poems.brutehack.com`, `/api/healthz` `{"status":"ok"}`, and `/admin` redirecting to Cloudflare Access. These do not identify the current production revision or prove production database migration state.
+- Host Docker socket is inaccessible to this process and sudo requires interactive authentication. No production database, container, or files were changed.
+
+## Must be completed before production use of this update
+
+- Run CI on the pushed commit: fresh PostgreSQL migrations, browser workflow, production Docker image, Compose validation, dependency audit.
+- From BruteHost, run the reviewed deployment script. It makes and verifies a protected database backup before applying additive migrations, then checks app/scheduler health and isolated restore.
+- Confirm actual deployed migration, container revision/health, and both admin accounts in the production DB. Existing account identity must be checked before calling it Simran’s Owner account. Create Pratik’s separate Developer account using `admin:create`; no account was created from this session.
+- Test TOTP enrollment/account creation in the real interactive terminal, admin role screens, and production login for each account.
 
 ## Not implemented yet
 
-- Category/tag admin management, archive filters, automatic draft recovery, revision restore/compare, password-protected/unlisted/private poem flows, media upload/library.
-- Public comments, guestbook, contact/private messages, reader accounts.
-- Consent-first analytics, visitors/live analytics, geolocation, individual poem analytics, exports.
-- Full configurable content protection/settings, protection event telemetry, configured watermark UI, content card and book manuscript generators.
-- Automated host/Cloudflare deployment, public hostname Tunnel route/DNS, monitoring monitor registration. An exact `/admin*` Cloudflare Access application has been created for the owner using the existing One-time PIN provider; the route remains unpublished pending a healthy origin.
-- Independent/off-site backups; current design is same-host encrypted snapshots and needs a separate owner-controlled backup server/key copy.
+- Full premium writing studio scope: autosave/crash recovery, revision compare/restore and conflicts, font sizes/spacing/indentation, stanza templates/translations, images/media library, links, tables, footnotes, export, and responsive visual/keyboard workflow review.
+- Reader accounts, email verification/Google auth, favourites, comments, guestbook, private messages, notifications, contact workflow, media management.
+- Consent-first analytics, visitor management, live activity, location data, exports and retention jobs. No analytics or visitor metrics are fabricated.
+- Full configurable protection/watermark control panel and event dashboard; practical browser deterrence remains limited and cannot block OS capture.
+- Appearance panel beyond core site identity; detailed SEO, appearance, privacy, backups, system health, content management and security settings.
+- Poetry card and complete book manuscript generators, exports, copyright/authorship report, richer admin audit-log UI.
+- Browser/physical-device rendering of the self-hosted fonts still needs visual review on iOS Safari, Android Chrome, and desktop platforms.
 
-## Current blockers
+## Deployment and recovery
 
-- Production `poems.brutehack.com` has no DNS record or Tunnel route yet; the exact admin Access boundary is staged, but no website traffic is routed to the not-yet-running origin.
-- Session has no interactive sudo or Docker socket access. Installer, DB migration, persistent volume, backup service/timer, tunnel route, DNS, and live admin checks cannot be honestly reported as completed until an owner-attended privileged deployment.
-- First administrator must be initialized interactively and authenticator enrollment stored by the owner.
-- Before deploy, inspect exact Cloudflare route/DNS conflict and only then publish the route.
+Production path (owner supplied): `/opt/poems/current`; source checkout: `/home/pratikaeraple/projects/poems`. Use the existing deploy script and services only. `scripts/deploy.sh` takes an encrypted DB backup before migrations, verifies app and scheduler health, takes a post-deploy snapshot, restores to an isolated DB for verification, then enables the existing timer. No host installation, route, tunnel, or backup configuration was changed in this phase.
 
 ## Next
 
-1. Finish CI browser and production-image tests; fix every failure.
-2. Owner-run `sudo ./scripts/install-host.sh` and `sudo ./scripts/deploy.sh` from this clean checkout.
-3. Create the first admin from the terminal; owner enrolls TOTP.
-4. After app and tunnel network health pass, append the exact Poems origin to the existing Tunnel and create the proxied tunnel DNS record; preserve every existing route.
-5. Verify public HTTPS, Access login, DB persistence, encrypted snapshot, isolated restore, and service health.
-6. Continue the remaining feature phases without turning incomplete sections into fake controls or analytics.
+1. Finish local production build and E2E validation; push source.
+2. Verify GitHub Actions.
+3. Owner-run `sudo ./scripts/deploy.sh` from the clean source checkout on BruteHost.
+4. On BruteHost, list administrators, identify Simran’s current account, and create the separate Developer account interactively.
+5. Verify live production migrations, login/TOTP, editor persistence, existing poems, scheduler, backup timer/restore and unrelated services.
+6. Continue remaining Phase 2 features in priority order without labeling unfinished screens as done.

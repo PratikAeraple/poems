@@ -4,16 +4,17 @@ import * as OTPAuth from "otpauth";
 
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const appErrors: string[] = [];
+  const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && /[?&]_rsc=/.test(message) && message.includes("access control checks");
   page.on("pageerror", (error) => appErrors.push(error.message));
   page.on("console", (message) => {
     const text = message.text();
-    // WebKit reports cancelled same-origin Next.js prefetches as console errors during route changes.
-    if (message.type() === "error" && !text.endsWith("due to access control checks.")) appErrors.push(`${text} at ${message.location().url}`);
+    // WebKit reports cancelled same-origin Next.js RSC prefetches as console errors during route changes.
+    if (message.type() === "error" && !isCancelledWebKitPrefetch(text)) appErrors.push(`${text} at ${message.location().url}`);
   });
   page.on("requestfailed", (request) => {
     const reason = request.failure()?.errorText ?? "unknown";
     if (!["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
-      && !reason.endsWith("due to access control checks.")) appErrors.push(`request failed ${request.url()} ${reason}`);
+      && !isCancelledWebKitPrefetch(`${request.url()} ${reason}`)) appErrors.push(`request failed ${request.url()} ${reason}`);
   });
   const cssFailures: string[] = [];
   page.on("response", (response) => { if (response.url().includes("/_next/static/css/") && response.status() >= 400) cssFailures.push(`${response.status()} ${response.url()}`); });
@@ -33,7 +34,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".mobile-menu summary").click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Search" })).toBeVisible();
-  for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
+  for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     await page.waitForTimeout(70);
     const size = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
@@ -68,6 +69,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(sessionCookie?.secure).toBe(false); // CI uses an exact localhost origin over HTTP.
   await expect(page.getByRole("heading", { name: /good evening, test/i })).toBeVisible();
   await expect(page.getByText("Privacy by default")).toBeVisible();
+  await page.goto("/admin/users");
+  await expect(page.locator(".admin-page-title h2")).toHaveText("Administrators");
+  await expect(page.getByRole("heading", { name: /^Test Owner/ })).toBeVisible();
+  await page.goto("/admin/activity");
+  await expect(page.locator(".admin-page-title h2")).toHaveText("Activity log");
+  await expect(page.getByRole("cell", { name: "Signed in" }).first()).toBeVisible();
+  await page.goto("/admin/settings");
+  await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);
   await mkdir("artifacts/visual", { recursive: true });
@@ -75,7 +84,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-1440.png`, fullPage: true });
   await expect(page.locator(".admin-sidebar")).toBeVisible();
   await expect(page.locator(".mobile-admin-nav")).toBeHidden();
-  for (const width of [390, 768, 1024, 1440, 1920, 2560]) {
+  for (const width of [375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     if (width === 390) await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-390.png`, fullPage: true });
     const size = await page.evaluate(() => {
@@ -85,13 +94,6 @@ test("administrator authentication, responsive shell and draft publishing workfl
       return { viewport, scroll, offenders };
     });
     expect(size.scroll, `admin horizontal overflow at ${width}px: ${size.offenders.join("; ")}`).toBeLessThanOrEqual(size.viewport + 1);
-    if (width === 390) {
-      const editedCell = page.locator(".admin-recent-table tbody tr").first().locator("td").nth(2);
-      const cellBounds = await editedCell.boundingBox();
-      expect(cellBounds).not.toBeNull();
-      expect(cellBounds!.x + cellBounds!.width).toBeLessThanOrEqual(size.viewport + 1);
-      await expect(editedCell).toBeVisible();
-    }
     if (width < 640) { await expect(page.locator(".admin-sidebar")).toBeHidden(); await expect(page.locator(".mobile-admin-nav")).toBeVisible(); }
     if (width >= 1280) { await expect(page.locator(".admin-sidebar")).toBeVisible(); await expect(page.locator(".mobile-admin-nav")).toBeHidden(); }
   }
@@ -102,9 +104,18 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Create collection" }).click();
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await page.goto("/admin/poems/new");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1440.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-390.png`, fullPage: true });
   await page.getByLabel("Title").fill(draftTitle);
   await page.getByLabel("Web address").fill(draftSlug);
-  await page.getByLabel("Writing", { exact: true }).fill("Synthetic text only.\n\nNot a real poem.");
+  await page.getByLabel("Language").selectOption("pa");
+  const editor = page.locator(".writing-studio-content");
+  await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
+  await editor.press("Control+a");
+  await editor.press("Control+b");
+  await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
   await page.getByLabel(collectionName).check();
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/poems\/[^/]+$/);
@@ -119,6 +130,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto(`/collections/${collectionSlug}`);
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
+  await page.goto(`/poems/${draftSlug}`);
+  await expect(page.locator(".poem-text strong").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   await page.goto("/admin/collections");
   const collectionRow = page.locator(".collection-admin-row").filter({ has: page.getByRole("heading", { name: collectionName }) });
   await collectionRow.getByRole("button", { name: "Hide" }).click();

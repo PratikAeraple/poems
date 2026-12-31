@@ -1,21 +1,17 @@
-# Poems — Words by Pratik
+# Poems — Words by Simran
 
-A self-hosted literary publishing platform for original writing by Pratik Aeraple. This repository contains application source only; production poems, database contents, environment files, backup archives, and visitor data never belong in Git.
-
-**Public site:** `https://poems.brutehack.com` (deployment pending)
-**Admin:** `https://poems.brutehack.com/admin` (deployment pending)
+A self-hosted literary publishing platform for Simran’s original writing. Pratik Aeraple maintains the source and infrastructure. The production site is served at [poems.brutehack.com](https://poems.brutehack.com); production poems, database contents, environment files, backup archives, and visitor data never belong in Git.
 
 ## Current product slice
 
-- Editorial public homepage, poem archive, title/content search, random published piece, individual reading view, privacy and copyright pages, responsive mobile navigation.
-- Empty-by-default publishing: no fictional poems or analytics are seeded in production.
-- Password + TOTP administrator login, Argon2id password hashing, opaque database-backed sessions, login throttling, same-origin mutations, encrypted TOTP secret.
-- Draft, publish, schedule, edit, archive, restore-to-draft, and move-to-trash flows; private draft previews; content revision history with SHA-256 checksums; owner-managed collections with public visibility controls.
-- English, Hindi, Marathi, Urdu, Hinglish and other-language fields; original whitespace is retained.
-- Responsive light/dark reader and admin shell, reduced-motion support, local assets, print notice and practical copy/context-menu deterrence for public poems.
-- PostgreSQL, isolated Docker Compose service networks, a scheduled-publication worker, CI, local encrypted database snapshot scripts; the daily timer is enabled only after the initial backup and isolated restore succeed.
+- Editorial public home, poem archive, title/content search, random public writing, individual reading pages, collections, privacy/copyright pages, responsive navigation, and configurable database-backed public branding.
+- Password + TOTP administrator login, Argon2id password hashing, opaque database-backed sessions, login throttling, same-origin mutations, encrypted TOTP secrets, and independent administrator accounts with Owner and Developer/Super Administrator roles.
+- Interactive administrator commands for account creation, password/TOTP reset, role changes, disabling, and session revocation. New accounts must verify a TOTP code before creation; setup material is shown once in the interactive terminal.
+- Draft, publish, schedule, edit, archive, restore, and trash workflows; SHA-256 revision history; owner-managed collections; settings for site name, author, introduction, biography, and copyright.
+- Structured Tiptap writing with a restricted formatting schema, validated server persistence and safe React rendering, while retaining plain text for search and legacy content. English, Hindi, Marathi, Punjabi/Gurmukhi, Urdu, Hinglish, and other Unicode writing are accepted; Urdu is rendered RTL.
+- PostgreSQL, isolated Docker Compose service networks, a scheduled-publication worker, CI, encrypted database backup scripts, and a daily timer enabled only after an initial backup and isolated restore.
 
-The platform is an incremental project. Reader accounts, comments, guestbook, messaging, consent-based analytics, geographic databases, book/card exports, complete settings UI, and production deployment are not yet implemented. The site does not claim otherwise. Browser protections deter ordinary actions but cannot stop screenshots or guarantee non-extraction of public content.
+This remains an incremental platform. Reader accounts, public interaction workflows, consent-based analytics, visitor profiles, media management, full content-protection controls, export and book tools, and broader settings are not yet implemented. Browser deterrence cannot prevent operating-system screenshots or guarantee that public text cannot be extracted.
 
 ## Local development
 
@@ -30,12 +26,12 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-For a local test database, run `npm run test:unit`, `npm run lint`, `npm run typecheck`, and `npm run build`. Browser tests use a separate disposable database named `poems_test`; never point the fixture script at production.
+Checks: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build`, and `npm run test:e2e` against a separate disposable database named `poems_test`. The fixture script refuses other databases.
 
 ## Production
 
-The project is designed for the existing private BruteHost Cloudflare Tunnel ingress network. Compose publishes no host ports. See [Deployment](DEPLOYMENT.md), [Security](SECURITY.md), and [Backups](BACKUP.md). Host installation and the public route are pending the final owner-side privileged deployment step; no production poems or credentials are included here.
+The existing BruteHost application is deployed behind the existing private Cloudflare Tunnel ingress network. Compose publishes no host ports. Public HTTPS and `/api/healthz` were externally reachable during the latest audit; the production container revision and live database migration state require host-side Docker access and are not inferred from those HTTP checks. Deployment instructions are in [Deployment](DEPLOYMENT.md); production deployment creates a protected database backup before migration.
 
-## License and literary work
+## Ownership and rights
 
-No open-source license is applied. The repository author retains rights in the code and any literary work. No unpublished writing is included.
+No open-source license is applied. Source and infrastructure are maintained by Pratik Aeraple. Simran owns the published literary identity and original writing. No unpublished writing or production content is included in this repository.

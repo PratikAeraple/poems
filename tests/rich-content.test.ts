@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem } from "../src/lib/rich-content";
+
+test("legacy multilingual line and stanza formatting round trips exactly", () => {
+  const text = "ਪਹਿਲੀ ਲਾਈਨ\nਦੂਜੀ ਲਾਈਨ\n\nएक और पंक्ति\n\nاردو — خیال";
+  assert.equal(plainTextFromRich(legacyTextToRich(text)), text);
+});
+
+test("rich poem rendering keeps the allowed formatting and text without accepting HTML", () => {
+  const document = parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "<script>not markup</script>", marks: [{ type: "bold" }, { type: "textStyle", attrs: { fontFamily: "Georgia", color: "#733d46" } }] }] }] });
+  assert.ok(document);
+  const html = renderToStaticMarkup(createElement(RichPoem, { document }));
+  assert.match(html, /<strong>/);
+  assert.match(html, /&lt;script&gt;not markup&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+});
+
+test("editor default null attributes and list starts round-trip", () => {
+  const document = parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text: "A line", marks: [{ type: "textStyle", attrs: { color: null, fontFamily: null } }] }] }, { type: "orderedList", attrs: { start: 1 }, content: [{ type: "listItem", content: [{ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text: "A list item" }] }] }] }] });
+  assert.ok(document);
+  assert.equal(plainTextFromRich(document), "A line\n\n1. A list item");
+});
+
+test("font sizing is restricted to a bounded pixel range", () => {
+  assert.ok(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "large", marks: [{ type: "textStyle", attrs: { fontSize: "96px" } }] }] }] }));
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "unsafe", marks: [{ type: "textStyle", attrs: { fontSize: "2000px" } }] }] }] }), null);
+});
+
+test("unsupported nodes, unsafe styles, links, and excessive text are rejected", () => {
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "image", attrs: { src: "javascript:alert(1)" } }] }), null);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "safe", marks: [{ type: "textStyle", attrs: { fontFamily: "url(javascript:alert(1))" } }] }] }] }), null);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "x".repeat(60_001) }] }] }), null);
+});
