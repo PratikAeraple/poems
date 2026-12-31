@@ -111,7 +111,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/collections");
   const collectionRow = page.locator(".collection-admin-row").filter({ has: page.getByRole("heading", { name: collectionName }) });
   await collectionRow.getByRole("button", { name: "Hide" }).click();
-  await page.goto(`/collections/${collectionSlug}`);
+  await expect(collectionRow.getByRole("button", { name: "Show" })).toBeVisible();
+  const hiddenCollectionResponse = await page.goto(`/collections/${collectionSlug}`);
+  expect(hiddenCollectionResponse?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "That page is not here." })).toBeVisible();
   expect(appErrors).toEqual([]);
 });
