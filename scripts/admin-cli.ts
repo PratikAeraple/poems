@@ -68,7 +68,7 @@ async function initializeFirstAdmin() {
   const totp = await newTotp(email);
   await showAndVerifyTotp(totp);
   const admin = await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(771903241)`;
     if (await tx.admin.count()) throw new Error("An administrator already exists; initial setup is refused.");
     const created = await tx.admin.create({ data: { email, displayName, role: "OWNER", passwordHash: await argon2.hash(password, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1 }), totpSecretCipher: encryptSecret(totp.secret.base32) } });
       await tx.auditEvent.create({ data: { actorKind: "BOOTSTRAP", actorLabel: "Interactive initial setup", action: "admin.initialize", resource: "admin", resourceId: created.id } });
@@ -89,7 +89,7 @@ async function createAdmin() {
   await showAndVerifyTotp(totp);
   try {
     const admin = await db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(771903241)`;
       const created = await tx.admin.create({ data: { email, displayName, role, passwordHash: await argon2.hash(password, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1 }), totpSecretCipher: encryptSecret(totp.secret.base32) } });
       await tx.auditEvent.create({ data: { adminId: actorId, action: "admin.create", resource: "admin", resourceId: created.id, details: { role } } });
       return created;
@@ -162,7 +162,7 @@ async function disableAdmin() {
   const admin = await chooseAdmin();
   if (!admin.isActive) { console.log("Administrator is already disabled."); return; }
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(771903241)`;
     const target = await tx.admin.findUniqueOrThrow({ where: { id: admin.id } });
     if (target.role === "OWNER" && await tx.admin.count({ where: { role: "OWNER", isActive: true } }) <= 1) throw new Error("Cannot disable the last active owner.");
     await tx.admin.update({ where: { id: target.id }, data: { isActive: false } });
@@ -179,7 +179,7 @@ async function changeRole() {
   if (!roles.includes(roleInput as AdminRole)) throw new Error("Choose OWNER or DEVELOPER.");
   const role = roleInput as AdminRole;
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(771903241)`;
     const target = await tx.admin.findUniqueOrThrow({ where: { id: admin.id } });
     if (target.isActive && target.role === "OWNER" && role !== "OWNER" && await tx.admin.count({ where: { role: "OWNER", isActive: true } }) <= 1) throw new Error("Cannot demote the last active owner.");
     await tx.admin.update({ where: { id: target.id }, data: { role } });

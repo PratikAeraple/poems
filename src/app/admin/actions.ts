@@ -212,7 +212,7 @@ export async function setAdminRoleAction(formData: FormData) {
   if (!id || !role.success) redirect("/admin/users?error=invalid");
   if (actor.id === id) redirect("/admin/users?error=self");
   const changed = await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(771903241)`;
     const target = await tx.admin.findUnique({ where: { id } });
     if (!target) return "missing" as const;
     if (target.isActive && target.role === "OWNER" && role.data !== "OWNER" && await tx.admin.count({ where: { role: "OWNER", isActive: true } }) <= 1) return "last-owner" as const;
@@ -233,7 +233,7 @@ export async function setAdminActiveAction(formData: FormData) {
   if (!id || !["true", "false"].includes(String(formData.get("active")))) redirect("/admin/users?error=invalid");
   if (actor.id === id && !active) redirect("/admin/users?error=self");
   const changed = await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(771903241)`;
     const target = await tx.admin.findUnique({ where: { id } });
     if (!target) return "missing" as const;
     if (!active && target.isActive && target.role === "OWNER" && await tx.admin.count({ where: { role: "OWNER", isActive: true } }) <= 1) return "last-owner" as const;
