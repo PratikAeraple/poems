@@ -13,13 +13,13 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   await expect(page.getByRole("heading", { name: "A little privacy choice" })).toBeHidden();
   await page.waitForTimeout(1800);
   expect(events).toHaveLength(0);
-  await page.goto("/#analytics-preferences");
+  await page.goto("/privacy#analytics-preferences");
   await page.getByRole("button", { name: "Accept analytics" }).click();
   await expect.poll(() => events.length).toBeGreaterThan(0);
   const analyticsCookies = (await page.context().cookies()).filter((cookie) => cookie.name.startsWith("poems-analytics-"));
   expect(analyticsCookies.some((cookie) => cookie.name === "poems-analytics-choice")).toBe(true);
   expect(analyticsCookies.some((cookie) => cookie.name === "poems-analytics-visitor" && cookie.httpOnly)).toBe(true);
-  await page.goto("/#analytics-preferences");
+  await page.goto("/poems/test-poem-synthetic#analytics-preferences");
   await page.getByRole("button", { name: "Decline" }).click();
   const countAfterWithdrawal = events.length;
   await page.goto("/poems/test-poem-synthetic");

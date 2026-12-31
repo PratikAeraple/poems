@@ -37,6 +37,12 @@ function torontoDateStart(date: string): Date | null {
   return guess;
 }
 
+function shiftTorontoDay(dayStart: Date, amount: number) {
+  const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(dayStart);
+  const next = new Date(Date.parse(`${localDate}T00:00:00Z`) + amount * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return torontoDateStart(next) ?? dayStart;
+}
+
 export function analyticsWindow(range: string | undefined, now = new Date(), customFrom?: string, customTo?: string): { from: Date | null; to: Date; label: string } {
   if (range === "custom") {
     const from = customFrom ? torontoDateStart(customFrom) : null;
@@ -50,7 +56,7 @@ export function analyticsWindow(range: string | undefined, now = new Date(), cus
   const windows: Partial<Record<RangeKey, { from: Date; to: Date; label: string }>> = {
     "24h": { from: new Date(now.getTime() - day), to: now, label: "Last 24 hours" },
     today: { from: start, to: now, label: "Today · Toronto" },
-    yesterday: { from: new Date(start.getTime() - day), to: start, label: "Yesterday · Toronto" },
+    yesterday: { from: shiftTorontoDay(start, -1), to: start, label: "Yesterday · Toronto" },
     "7d": { from: new Date(now.getTime() - 7 * day), to: now, label: "Last 7 days" },
     "14d": { from: new Date(now.getTime() - 14 * day), to: now, label: "Last 14 days" },
     "30d": { from: new Date(now.getTime() - 30 * day), to: now, label: "Last 30 days" },

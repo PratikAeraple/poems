@@ -4,7 +4,7 @@ import * as OTPAuth from "otpauth";
 
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const appErrors: string[] = [];
-  const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && /[?&]_rsc=/.test(message) && message.includes("access control checks");
+  const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message);
   page.on("pageerror", (error) => appErrors.push(error.message));
   page.on("console", (message) => {
     const text = message.text();
@@ -81,7 +81,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: "Reader activity" })).toBeVisible();
   await expect(page.getByText("Only activity from visitors who accepted analytics is included.")).toBeVisible();
   await page.goto("/admin/analytics/visitors");
-  await expect(page.getByRole("heading", { name: "All visitors" })).toBeVisible();
+  await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
   await page.goto("/admin/analytics/settings");
   await expect(page.getByText(/detailed activity retention: 90 days/i)).toBeVisible();
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
