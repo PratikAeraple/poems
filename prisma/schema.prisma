@@ -28,18 +28,19 @@ enum AdminRole {
 }
 
 model Admin {
-  id               String         @id @default(cuid())
-  email            String         @unique
-  displayName      String
-  passwordHash     String
-  totpSecretCipher String
-  isActive         Boolean        @default(true)
-  role             AdminRole      @default(OWNER)
-  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
-  sessions         AdminSession[]
-  revisions        PoemRevision[]
-  auditEvents      AuditEvent[]
+  id                 String              @id @default(cuid())
+  email              String              @unique
+  displayName        String
+  passwordHash       String
+  totpSecretCipher   String
+  isActive           Boolean             @default(true)
+  role               AdminRole           @default(OWNER)
+  createdAt          DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime            @updatedAt @db.Timestamptz(3)
+  sessions           AdminSession[]
+  revisions          PoemRevision[]
+  auditEvents        AuditEvent[]
+  analyticsCampaigns AnalyticsCampaign[]
 }
 
 model AdminSession {
@@ -151,4 +152,113 @@ model LoginThrottle {
   windowFrom DateTime  @db.Timestamptz(3)
   blockedTo  DateTime? @db.Timestamptz(3)
   updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+}
+
+model AnalyticsVisitor {
+  id              String             @id @default(cuid())
+  reference       String             @unique @db.VarChar(12)
+  consentedAt     DateTime           @default(now()) @db.Timestamptz(3)
+  firstSeenAt     DateTime           @default(now()) @db.Timestamptz(3)
+  lastSeenAt      DateTime           @default(now()) @db.Timestamptz(3)
+  countryCode     String?            @db.VarChar(2)
+  timezone        String?            @db.VarChar(80)
+  deviceType      String?            @db.VarChar(20)
+  browser         String?            @db.VarChar(80)
+  operatingSystem String?            @db.VarChar(80)
+  screenWidth     Int?
+  screenHeight    Int?
+  viewportWidth   Int?
+  viewportHeight  Int?
+  colourScheme    String?            @db.VarChar(10)
+  withdrawnAt     DateTime?          @db.Timestamptz(3)
+  sessions        AnalyticsSession[]
+  events          AnalyticsEvent[]
+
+  @@index([lastSeenAt])
+  @@index([countryCode, lastSeenAt])
+}
+
+model AnalyticsSession {
+  id             String              @id @default(cuid())
+  reference      String              @unique @db.VarChar(12)
+  visitorId      String
+  startedAt      DateTime            @default(now()) @db.Timestamptz(3)
+  lastActiveAt   DateTime            @default(now()) @db.Timestamptz(3)
+  endedAt        DateTime?           @db.Timestamptz(3)
+  entryPath      String              @db.VarChar(512)
+  exitPath       String              @db.VarChar(512)
+  referrerDomain String?             @db.VarChar(255)
+  source         String              @default("direct") @db.VarChar(80)
+  medium         String?             @db.VarChar(80)
+  campaign       String?             @db.VarChar(120)
+  activeSeconds  Int                 @default(0)
+  pageViews      Int                 @default(0)
+  visitor        AnalyticsVisitor    @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  pages          AnalyticsPageView[]
+  events         AnalyticsEvent[]
+
+  @@index([visitorId, startedAt])
+  @@index([lastActiveAt])
+  @@index([startedAt])
+  @@index([source, startedAt])
+}
+
+model AnalyticsPageView {
+  id               String           @id @default(cuid())
+  sessionId        String
+  path             String           @db.VarChar(512)
+  title            String           @db.VarChar(160)
+  category         String           @db.VarChar(24)
+  poemId           String?
+  arrivedAt        DateTime         @default(now()) @db.Timestamptz(3)
+  lastActiveAt     DateTime         @default(now()) @db.Timestamptz(3)
+  activeSeconds    Int              @default(0)
+  elapsedSeconds   Int              @default(0)
+  maxScrollPercent Int              @default(0)
+  session          AnalyticsSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  events           AnalyticsEvent[]
+
+  @@index([sessionId, arrivedAt])
+  @@index([path, arrivedAt])
+  @@index([poemId, arrivedAt])
+  @@index([arrivedAt])
+}
+
+model AnalyticsEvent {
+  id         String             @id @default(cuid())
+  visitorId  String
+  sessionId  String
+  pageViewId String?
+  poemId     String?
+  type       String             @db.VarChar(32)
+  occurredAt DateTime           @default(now()) @db.Timestamptz(3)
+  visitor    AnalyticsVisitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  session    AnalyticsSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  pageView   AnalyticsPageView? @relation(fields: [pageViewId], references: [id], onDelete: SetNull)
+
+  @@unique([pageViewId, type])
+  @@index([type, occurredAt])
+  @@index([poemId, type, occurredAt])
+  @@index([visitorId, occurredAt])
+  @@index([sessionId, occurredAt])
+}
+
+model AnalyticsCampaign {
+  id             String   @id @default(cuid())
+  name           String   @db.VarChar(120)
+  source         String   @db.VarChar(80)
+  medium         String   @db.VarChar(80)
+  campaign       String   @db.VarChar(120)
+  targetPath     String   @db.VarChar(512)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  createdBy      String
+  createdByAdmin Admin    @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+}
+
+model AnalyticsSetting {
+  key       String   @id @db.VarChar(64)
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }

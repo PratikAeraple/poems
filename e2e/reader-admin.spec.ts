@@ -77,6 +77,13 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("cell", { name: "Signed in" }).first()).toBeVisible();
   await page.goto("/admin/settings");
   await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
+  await page.goto("/admin/analytics");
+  await expect(page.getByRole("heading", { name: "Reader activity" })).toBeVisible();
+  await expect(page.getByText("Only activity from visitors who accepted analytics is included.")).toBeVisible();
+  await page.goto("/admin/analytics/visitors");
+  await expect(page.getByRole("heading", { name: "All visitors" })).toBeVisible();
+  await page.goto("/admin/analytics/settings");
+  await expect(page.getByText(/detailed activity retention: 90 days/i)).toBeVisible();
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);
   await mkdir("artifacts/visual", { recursive: true });

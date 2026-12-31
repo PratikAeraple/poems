@@ -15,7 +15,7 @@ Poems is Simran's self-hosted literary publishing platform. Pratik Aeraple is th
 - Keep admin checks inside every server action and protected route. Mutations must verify same-origin requests.
 - Use Argon2id for admin passwords, hash session tokens at rest, encrypt TOTP seeds with AES-256-GCM, and never log authentication material.
 - Preserve Unicode, RTL text, indentation, punctuation, stanza spacing, and original line breaks.
-- Public content is never used as an analytics fixture. Reader tracking stays disabled until a separate, consent-first implementation is complete.
+- Public content is never used as an analytics fixture. Optional tracking requires a signed consent cookie; decline/withdraw removes that browser reference's rows. Admin page visits are excluded. Do not trust Cloudflare headers as original-client proof from the shared ingress network, and do not add IP/location collection without a verifiable proxy boundary.
 - Public author identity and default site branding are Simran. Do not change administrator identities or credentials as part of branding work. Branding settings are database-backed.
 - Rich writing is stored as validated Tiptap JSON plus a plain-text representation. Keep the renderer allowlisted, reject arbitrary HTML/URLs/styles, and preserve legacy line/stanza breaks when importing plain text.
 - Existing administrators become Owner only via the additive role default. Do not assume which account belongs to Simran without checking the production database. The Developer/Super Administrator account is created independently through the interactive CLI.

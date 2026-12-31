@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { db } from "../src/lib/db";
+import { analyticsInactivityCutoff, analyticsRetentionCutoff } from "../src/lib/analytics-retention";
 
 const heartbeatPath = "/tmp/poems-scheduler-heartbeat";
 const intervalMs = 30_000;
@@ -18,11 +19,27 @@ async function publishDue() {
   if (result.count) console.info(`Scheduled publications released: ${result.count}`);
 }
 
+let lastAnalyticsRetentionDay = "";
+async function maintainAnalyticsRetention() {
+  const now = new Date();
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  if (day === lastAnalyticsRetentionDay) return;
+  const cutoff = analyticsRetentionCutoff(now);
+  const inactiveBefore = analyticsInactivityCutoff(now);
+  await db.$transaction(async (tx) => {
+    await tx.analyticsSession.updateMany({ where: { endedAt: null, lastActiveAt: { lt: inactiveBefore } }, data: { endedAt: inactiveBefore } });
+    await tx.analyticsSession.deleteMany({ where: { lastActiveAt: { lt: cutoff } } });
+    await tx.analyticsVisitor.deleteMany({ where: { lastSeenAt: { lt: cutoff } } });
+  });
+  lastAnalyticsRetentionDay = day;
+}
+
 async function main() {
   const once = process.argv.includes("--once");
   try {
     do {
       await publishDue();
+      await maintainAnalyticsRetention();
       if (once) break;
       await new Promise<void>((resolve) => setTimeout(resolve, intervalMs));
     } while (running);

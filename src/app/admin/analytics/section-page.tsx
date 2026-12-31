@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { Activity, CircleHelp } from "lucide-react";
+import { AdminShell } from "@/components/admin-shell";
+import { AdminLiveVisitors } from "@/components/admin-live-visitors";
+import { CampaignLinkBuilder } from "@/components/campaign-link-builder";
+import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { analyticsWindow } from "@/lib/analytics-report";
+
+const sections: Record<string, { title: string; description: string }> = {
+  live: { title: "Live visitors", description: "Consented visitors with activity in the last five minutes. Presence is approximate and expires automatically." },
+  visitors: { title: "All visitors", description: "Pseudonymous first-party profiles created only after analytics consent." },
+  sessions: { title: "Individual sessions", description: "Consent-based visits with measured page activity." },
+  pages: { title: "Page analytics", description: "Internal page views and visible active time. No external browsing is tracked." },
+  poems: { title: "Poem analytics", description: "Public poem opens and approximate reading engagement." },
+  geography: { title: "Geographic analytics", description: "Approximate country totals when Cloudflare supplies a country code. City-level location is unavailable." },
+  devices: { title: "Devices and browsers", description: "Coarse user-agent categories and visitor-selected browser dimensions." },
+  sources: { title: "Traffic sources", description: "Referrer domain and allowlisted campaign source, medium, and campaign values." },
+  reading: { title: "Reading behaviour", description: "Active visible time and maximum scroll milestones are engagement estimates." },
+  engagement: { title: "Engagement", description: "Observable scroll milestones. Likes, comments, and share clicks are not yet connected to analytics events." },
+  retention: { title: "Returning visitors", description: "Pseudonymous first-party visitor returns. Cookie deletion and other devices can change these estimates." },
+  heatmap: { title: "Activity heatmap", description: "Activity by local hour and weekday will appear when sufficient consented data is recorded." },
+  reports: { title: "Reports", description: "Review aggregate data below. Data exports are not available until the privacy and report review is complete." },
+  settings: { title: "Analytics settings", description: "Consent and retention controls for first-party analytics." },
+};
+
+export async function AnalyticsSectionPage({ section, searchParams }: { section: string; searchParams: Promise<{ range?: string; from?: string; to?: string; q?: string; country?: string; device?: string; browser?: string; online?: string; page?: string }> }) {
+  const admin = await requireAdmin();
+  const data = sections[section];
+  if (!data) return <AdminShell title="Analytics" admin={admin}><div className="panel-empty"><CircleHelp aria-hidden /><h2>Analytics page not found</h2><Link className="text-link" href="/admin/analytics">Back to overview</Link></div></AdminShell>;
+  const query = await searchParams;
+  const window = analyticsWindow(query.range, new Date(), query.from, query.to);
+  if (section === "live") return <AdminShell title="Live visitors" admin={admin}><div className="analytics-heading"><div><p className="eyebrow">Consent-based · updated every 10 seconds</p><h2>Live visitors</h2><p>Recent browser heartbeats provide an approximate view of active sessions. This is not proof that someone is currently reading.</p></div></div><AdminLiveVisitors /></AdminShell>;
+  const from = window.from ?? new Date(0);
+  const visitorPage = Math.max(1, Math.min(10_000, Number.parseInt(query.page ?? "1", 10) || 1));
+  const visitorSearch = (query.q ?? "").trim().slice(0, 32);
+  const visitorCountry = /^[A-Za-z]{2}$/.test(query.country ?? "") ? query.country?.toUpperCase() : undefined;
+  const visitorDevice = ["mobile", "tablet", "desktop"].includes(query.device ?? "") ? query.device : undefined;
+  const visitorNow = new Date();
+  const visitorWhere = { withdrawnAt: null, lastSeenAt: query.online === "yes" ? { gte: new Date(visitorNow.getTime() - 5 * 60_000), lt: window.to } : { gte: from, lt: window.to }, ...(visitorSearch ? { reference: { contains: visitorSearch, mode: "insensitive" as const } } : {}), ...(visitorCountry ? { countryCode: visitorCountry } : {}), ...(visitorDevice ? { deviceType: visitorDevice } : {}), ...(query.browser ? { browser: { contains: query.browser.slice(0, 32), mode: "insensitive" as const } } : {}) };
+  let visitorTotal = 0;
+  let rows: Array<{ key: string; cells: string[]; href?: string }> = [];
+  let headers: string[] = [];
+  if (section === "visitors") {
+    const [list, total] = await Promise.all([
+      db.analyticsVisitor.findMany({ where: visitorWhere, orderBy: { lastSeenAt: "desc" }, take: 50, skip: (visitorPage - 1) * 50, select: { id: true, reference: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, deviceType: true, browser: true, operatingSystem: true } }),
+      db.analyticsVisitor.count({ where: visitorWhere }),
+    ]);
+    visitorTotal = total;
+    headers = ["Visitor", "First seen · Toronto", "Last activity · Toronto", "Country", "Device", "Browser", "OS"];
+    rows = list.map((item) => ({ key: item.id, href: `/admin/analytics/visitors/${item.id}`, cells: [item.reference, fmt(item.firstSeenAt), fmt(item.lastSeenAt), item.countryCode ?? "Unknown", item.deviceType ?? "Unknown", item.browser ?? "Unknown", item.operatingSystem ?? "Unknown"] }));
+  } else if (section === "sessions") {
+    const sessions = await db.analyticsSession.findMany({ where: { startedAt: { gte: from, lt: window.to } }, orderBy: { lastActiveAt: "desc" }, take: 100, include: { visitor: { select: { reference: true, countryCode: true, deviceType: true, browser: true } }, _count: { select: { pages: true } } } });
+    headers = ["Session", "Visitor", "Started · Toronto", "Last active", "Duration", "Active time", "Pages", "Source"];
+    rows = sessions.map((item) => ({ key: item.id, href: `/admin/analytics/sessions/${item.id}`, cells: [item.reference, item.visitor.reference, fmt(item.startedAt), fmt(item.lastActiveAt), mins(item.lastActiveAt.getTime() - item.startedAt.getTime()), mins(item.activeSeconds * 1000), String(item._count.pages), item.source] }));
+  } else if (section === "pages" || section === "reading") {
+    const pages = await db.analyticsPageView.groupBy({ by: ["path", "title", "category"], where: { arrivedAt: { gte: from, lt: window.to } }, _count: { _all: true }, _avg: { activeSeconds: true, maxScrollPercent: true }, orderBy: { _count: { path: "desc" } }, take: 100 });
+    headers = ["Page", "Type", "Views", "Average active", "Average maximum scroll"];
+    rows = pages.map((item) => ({ key: `${item.path}:${item.category}`, cells: [item.title, item.category, String(item._count._all), mins((item._avg.activeSeconds ?? 0) * 1000), `${Math.round(item._avg.maxScrollPercent ?? 0)}%`] }));
+  } else if (section === "geography") {
+    const countries = await db.analyticsVisitor.groupBy({ by: ["countryCode"], where: { withdrawnAt: null, countryCode: { not: null }, lastSeenAt: { gte: from, lt: window.to } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 100 });
+    headers = ["Country code", "Consented visitor records", "Location quality"];
+    rows = countries.map((item) => ({ key: item.countryCode ?? "unknown", cells: [item.countryCode ?? "Unknown", String(item._count._all), "Approximate country only"] }));
+  } else if (section === "devices") {
+    const devices = await db.analyticsVisitor.groupBy({ by: ["deviceType", "browser", "operatingSystem"], where: { withdrawnAt: null, lastSeenAt: { gte: from, lt: window.to } }, _count: { _all: true }, orderBy: { _count: { deviceType: "desc" } }, take: 100 });
+    headers = ["Device", "Browser", "Operating system", "Visitor records"];
+    rows = devices.map((item, index) => ({ key: `${item.deviceType}:${item.browser}:${item.operatingSystem}:${index}`, cells: [item.deviceType ?? "Unknown", item.browser ?? "Unknown", item.operatingSystem ?? "Unknown", String(item._count._all)] }));
+  } else if (section === "sources") {
+    const sources = await db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to } }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 100 });
+    headers = ["Source", "Medium", "Campaign", "Sessions"];
+    rows = sources.map((item, index) => ({ key: `${item.source}:${item.medium}:${item.campaign}:${index}`, cells: [item.source, item.medium ?? "Unknown", item.campaign ?? "—", String(item._count._all)] }));
+  } else if (section === "poems") {
+    const poems = await db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", poemId: { not: null }, arrivedAt: { gte: from, lt: window.to } }, _count: { _all: true }, _avg: { activeSeconds: true, maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 100 });
+    const poemIds = poems.map((row) => row.poemId).filter((id): id is string => Boolean(id));
+    const poemTitles = poemIds.length ? await db.poem.findMany({ where: { id: { in: poemIds } }, select: { id: true, title: true } }) : [];
+    const titles = new Map(poemTitles.map((poem) => [poem.id, poem.title]));
+    headers = ["Poem", "Views", "Average active", "Average maximum scroll"];
+    rows = poems.map((item) => ({ key: item.poemId ?? "unknown", href: `/admin/analytics/poems/${item.poemId}`, cells: [titles.get(item.poemId!) ?? "Removed poem", String(item._count._all), mins((item._avg.activeSeconds ?? 0) * 1000), `${Math.round(item._avg.maxScrollPercent ?? 0)}%`] }));
+  }
+  return <AdminShell title={data.title} admin={admin}>
+    <div className="analytics-heading"><div><p className="eyebrow">Consent-based · {window.label}</p><h2>{data.title}</h2><p>{data.description}</p></div><div className="analytics-heading-actions"><form className="analytics-range"><label htmlFor="range">Period<select id="range" name="range" defaultValue={query.range ?? "30d"}><option value="24h">24 hours</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">7 days</option><option value="14d">14 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="month">Month</option><option value="last-month">Previous month</option><option value="year">Year</option><option value="last-year">Previous year</option><option value="all">All time</option><option value="custom">Custom</option></select></label><label htmlFor="from">From<input id="from" name="from" type="date" defaultValue={query.from} /></label><label htmlFor="to">Through<input id="to" name="to" type="date" defaultValue={query.to} /></label><button className="button secondary" type="submit">Apply</button></form>{section !== "settings" && <Link className="text-link" href="/admin/analytics">Overview</Link>}</div></div>
+    {section === "settings" ? <section className="panel analytics-panel"><h3>Collection and retention status</h3><p>Detailed activity retention: 90 days. Raw IP addresses, city, ISP, and exact location are not collected. Analytics preferences are managed by each visitor from the site footer. The existing scheduler expires detailed records older than 90 days and marks sessions inactive after 30 minutes.</p><p>Retention is currently a documented default, not an editable control in this screen. Long-term aggregate storage, consent withdrawal requests from a separate administrator workflow, and detailed scheduler run history are not implemented.</p><Link className="text-link" href="/privacy#analytics-preferences">Read the visitor privacy notice</Link></section> : null}
+    {["retention", "heatmap", "engagement"].includes(section) && <section className="panel analytics-panel"><div className="analytics-empty"><Activity aria-hidden /><strong>{section === "retention" ? "Retention is an estimate" : section === "heatmap" ? "Heatmap data is not available yet" : "Engagement events are limited"}</strong><span>{section === "retention" ? "Returning-browser counts can be affected by cookie deletion, privacy settings, and use of another device." : section === "heatmap" ? "The event model does not yet retain hourly buckets. This view stays empty until a tested aggregate is added." : "Scroll milestones are recorded. Likes, comments, and share actions are not connected to analytics events."}</span></div></section>}
+    {section === "reports" && <section className="panel analytics-panel"><h3>Aggregate CSV exports</h3><p>Exports contain aggregate counts only, not individual visitor profiles or IP information. Spreadsheet formula characters are neutralized.</p><div className="analytics-report-links">{[["pages", "Page report"], ["poems", "Poem report"], ["sources", "Traffic source report"], ["countries", "Approximate country report"]].map(([dataset, label]) => <a className="button secondary" href={`/api/admin/analytics/export?dataset=${dataset}&range=${encodeURIComponent(query.range ?? "30d")}${query.from ? `&from=${encodeURIComponent(query.from)}` : ""}${query.to ? `&to=${encodeURIComponent(query.to)}` : ""}`} key={dataset}>{label} · CSV</a>)}</div><p className="analytics-footnote">PDF and Excel formats, scheduled email reports, and report-specific comparisons are not implemented.</p></section>}
+    {section === "sources" && <CampaignLinkBuilder />}
+    {section === "visitors" && <form className="analytics-filter-form"><label>Visitor reference<input name="q" defaultValue={visitorSearch} maxLength={32} placeholder="Search reference" /></label><label>Country code<input name="country" defaultValue={visitorCountry} maxLength={2} placeholder="Unknown if unavailable" /></label><label>Browser<input name="browser" defaultValue={query.browser?.slice(0, 32)} maxLength={32} placeholder="Browser category" /></label><label>Device<select name="device" defaultValue={visitorDevice ?? ""}><option value="">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option></select></label><label>Online<select name="online" defaultValue={query.online ?? ""}><option value="">Any status</option><option value="yes">Active within 5 min</option></select></label><input type="hidden" name="range" value={query.range ?? "30d"} />{query.from && <input type="hidden" name="from" value={query.from} />}{query.to && <input type="hidden" name="to" value={query.to} />}<button className="button secondary" type="submit">Filter visitors</button></form>}
+    {rows.length ? <div className="panel analytics-panel">{section === "visitors" ? <><div className="visitor-card-list">{rows.map((row) => <article className="visitor-card" key={row.key}><h3><Link className="text-link" href={row.href!}>{row.cells[0]}</Link></h3>{headers.slice(1).map((header, index) => <p key={header}><span>{header}</span><strong>{row.cells[index + 1]}</strong></p>)}</article>)}</div><div className="admin-table-wrap visitor-desktop-table"><table className="admin-table"><thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row.key}>{row.cells.map((cell, index) => <td key={`${row.key}:${index}`}>{index === 0 ? <Link className="text-link" href={row.href!}>{cell}</Link> : cell}</td>)}</tr>)}</tbody></table></div></> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row.key}>{row.cells.map((cell, index) => <td key={`${row.key}:${index}`}>{index === 0 && row.href ? <Link className="text-link" href={row.href}>{cell}</Link> : cell}</td>)}</tr>)}</tbody></table></div>}<p className="analytics-footnote">Showing {section === "visitors" ? rows.length : Math.min(rows.length, 100)} rows · timestamps use America/Toronto · visitor references are pseudonymous.</p>{section === "visitors" && <nav className="analytics-pagination" aria-label="Visitor pages"><span>{visitorTotal} matching visitors</span>{visitorPage > 1 && <Link className="button secondary" href={`/admin/analytics/visitors?${new URLSearchParams({ page: String(visitorPage - 1), ...(query.q ? { q: query.q } : {}), ...(query.country ? { country: query.country } : {}), ...(query.device ? { device: query.device } : {}), ...(query.online ? { online: query.online } : {}), range: query.range ?? "30d" })}`}>Previous</Link>}{visitorPage * 50 < visitorTotal && <Link className="button secondary" href={`/admin/analytics/visitors?${new URLSearchParams({ page: String(visitorPage + 1), ...(query.q ? { q: query.q } : {}), ...(query.country ? { country: query.country } : {}), ...(query.device ? { device: query.device } : {}), ...(query.online ? { online: query.online } : {}), range: query.range ?? "30d" })}`}>Next</Link>}</nav>}</div> : !["settings", "retention", "heatmap", "engagement", "reports"].includes(section) ? <section className="panel analytics-empty"><Activity aria-hidden /><strong>No data in this period</strong><span>Activity before analytics consent is not reconstructed or backfilled.</span></section> : null}
+  </AdminShell>;
+}
+
+function fmt(value: Date) { return new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Toronto" }).format(value); }
+function mins(milliseconds: number) { const seconds = Math.max(0, Math.floor(milliseconds / 1000)); return `${Math.floor(seconds / 60)}m ${seconds % 60}s`; }

@@ -4,53 +4,49 @@ Updated: 2026-12-31 (America/Toronto)
 
 ## Current phase
 
-Phase 2 implementation in progress. This source update adds multi-administrator foundations, Simran branding/settings, Punjabi/Gurmukhi language selection, and an allowlisted structured writing editor. It is not the complete master scope.
+Phase 3 consent-first first-party analytics is in source/test preparation. It is not complete or deployed. Existing Phase 2 source remains present. No production database or container was changed in this work.
 
-## Implemented in this source update
+## Phase 3 source implemented
 
-- Additive `AdminRole` migration (`OWNER`, `DEVELOPER`) preserving current credentials and sessions. Admin list, role change, disable/restore, immediate session revocation on disable, last-active-owner guard serialized with a PostgreSQL advisory lock, and audit events.
-- Interactive CLI `admin:create` provisions an independent account only after TOTP enrollment code verification. Added list, disable, role, password-only reset, TOTP-only reset, combined reset, and session revocation. Sensitive operations identify an active operator for the audit event; no credentials are logged.
-- Added a paginated activity log with actor, action, resource category, Toronto timestamp, and recorded outcome. It does not display raw audit details, credentials, or private poem content.
-- DB-backed editable site name, published author, tagline, introduction, biography, and copyright; public metadata, header, footer, About/Copyright pages, login label, and watermarks use configured Simran identity. Existing admin credentials are not touched.
-- Additive rich-content JSON columns on poems and revisions, keeping the existing plain-text content field for search and legacy content. Tiptap editor includes font family/size, paragraph/title/heading, bold/italic/underline/strike, color, left/center/right/justified alignment, quote, lists, undo/redo, clear-formatting, and word count. The server validates a restricted document schema and public rendering uses React allowlists rather than arbitrary HTML.
-- Punjabi/Gurmukhi writing option plus existing English, Hindi, Marathi, Urdu, Hinglish, and other Unicode support; Noto Sans/Serif Devanagari, Noto Sans/Serif Gurmukhi, and Noto Nastaliq Urdu fonts are served from the application bundle.
-- Structured editor regression tests for legacy whitespace, Unicode/stanzas, rendering, unsupported nodes, unsafe styles, and size limits.
+- Additive Prisma models/migration for pseudonymous analytics visitors, sessions, page views, scroll milestones, campaign placeholder records, and settings placeholder records. Generated SQL was compared with `prisma migrate diff` from the pre-Phase-3 schema and matched.
+- Signed, purpose-separated opt-in/decline cookies derive from the existing TOTP encryption key. Visitor and session identifiers are HttpOnly and are not set until opt-in. Withdrawal removes the associated visitor and cascaded details.
+- Equal accept/decline controls, footer preference link, privacy text, and client event tracker. Tracking excludes `/admin` and `/api`, does not read form values, and sends internal path/title, browser/viewport details, UTM allowlist, referrer origin, approximate visible activity, and scroll milestones only after consent.
+- Origin-checked, bounded-schema consent and event endpoints. Event submission rejects bots, requires valid signed consent, excludes signed-in administrators, verifies IDs, validates public poem visibility, and limits heartbeat frequency.
+- Server-protected admin overview, visitor/session/page/poem/source/device/country sections, visitor/session detail pages, Toronto date windows (including custom ranges and DST), aggregate CSV exports with formula-injection neutralization, and an admin-only live API/UI polling every 10 seconds.
+- Existing scheduled worker marks sessions ended after 30 minutes idle and deletes detailed sessions/visitors older than 90 days. It is the same scheduler, not another service.
+- Tests for consent signature separation, tampering, paths, UA classification, UTM/source sanitization, report range boundaries/DST, CSV safety, and Playwright consent-withdrawal/admin exclusion behavior.
 
-## Verified in this workspace
+## Important limits and privacy boundary
 
-- Prisma schema formatted and Prisma Client generated.
-- TypeScript and ESLint passed after the latest feature changes.
-- Unit tests: 12 passed, 0 failed, including rich-content validation and safe rendering.
-- Next production build and dependency audit passed after the structured editor and self-hosted fonts were added.
-- Earlier public checks observed HTTPS 200 at `https://poems.brutehack.com`, `/api/healthz` `{"status":"ok"}`, and `/admin` redirecting to Cloudflare Access. These do not identify the current production revision or prove production database migration state.
-- Host Docker socket is inaccessible to this process and sudo requires interactive authentication. No production database, container, or files were changed.
+- IP address, city, ISP, precise location, and personal identity are intentionally not collected. The application shares the Tunnel ingress Docker network; HTTP forwarded headers cannot be independently authenticated at the Next.js boundary with current setup. Do not infer a trusted original client from `CF-Ray`, `CF-IPCountry`, or arbitrary forwarded headers.
+- Country-code fields exist in the additive schema for future trusted-proxy work but are not populated by current event ingestion. Geography view therefore reports no inferred location.
+- There is no hourly heatmap, historical aggregate table, verified retention cohort, visitor table pagination, selectable columns, filters beyond reporting period, automated reporting schedule, Excel/PDF export, or retention settings UI.
+- Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
+- Detailed histories are removed after 90 days, so reports over older dates are empty. Aggregates are not retained long term.
+- The consent Playwright test was added but has not been executed in this workspace because no disposable PostgreSQL/Compose test service is available. Production migration, backup, and deployment remain unverified.
 
-## Must be completed before production use of this update
+## Workspace checks so far
 
-- Run CI on the pushed commit: fresh PostgreSQL migrations, browser workflow, production Docker image, Compose validation, dependency audit.
-- From BruteHost, run the reviewed deployment script. It makes and verifies a protected database backup before applying additive migrations, then checks app/scheduler health and isolated restore.
-- Confirm actual deployed migration, container revision/health, and both admin accounts in the production DB. Existing account identity must be checked before calling it Simran’s Owner account. Create Pratik’s separate Developer account using `admin:create`; no account was created from this session.
-- Test TOTP enrollment/account creation in the real interactive terminal, admin role screens, and production login for each account.
+- `npx prisma generate`: passed.
+- `prisma validate`: passed with an isolated dummy URL (no DB connection made).
+- Generated SQL compared with `prisma migrate diff` against the pre-change schema: matched.
+- `npm run lint`: passed without errors (one unused setting warning was removed after this run; rerun required).
+- `npm run typecheck`: passed.
+- `npm run test:unit`: 19 passed, 0 failed.
+- `npm run build`: passed and listed all analytics page/API routes.
+- Playwright, isolated migration against PostgreSQL, dependency audit, Compose/image build, GitHub Actions and production validation are pending.
 
-## Not implemented yet
+## Git and production
 
-- Full premium writing studio scope: autosave/crash recovery, revision compare/restore and conflicts, font sizes/spacing/indentation, stanza templates/translations, images/media library, links, tables, footnotes, export, and responsive visual/keyboard workflow review.
-- Reader accounts, email verification/Google auth, favourites, comments, guestbook, private messages, notifications, contact workflow, media management.
-- Consent-first analytics, visitor management, live activity, location data, exports and retention jobs. No analytics or visitor metrics are fabricated.
-- Full configurable protection/watermark control panel and event dashboard; practical browser deterrence remains limited and cannot block OS capture.
-- Appearance panel beyond core site identity; detailed SEO, appearance, privacy, backups, system health, content management and security settings.
-- Poetry card and complete book manuscript generators, exports, copyright/authorship report, richer admin audit-log UI.
-- Browser/physical-device rendering of the self-hosted fonts still needs visual review on iOS Safari, Android Chrome, and desktop platforms.
+- Branch `main`, starting revision `68ace19 Fix Prisma void deserialization in PostgreSQL advisory lock queries`.
+- User has unrelated local edits in Dockerfile, admin CLI, and admin actions (staged/unstaged differences); keep them out of this work and preserve them.
+- A private separate temporary Git index is required because the workspace index is inaccessible. No Phase 3 commit or push has yet been completed.
+- Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
-## Deployment and recovery
+## Next actions
 
-Production path (owner supplied): `/opt/poems/current`; source checkout: `/home/pratikaeraple/projects/poems`. Use the existing deploy script and services only. `scripts/deploy.sh` takes an encrypted DB backup before migrations, verifies app and scheduler health, takes a post-deploy snapshot, restores to an isolated DB for verification, then enables the existing timer. No host installation, route, tunnel, or backup configuration was changed in this phase.
-
-## Next
-
-1. Finish local production build and E2E validation; push source.
-2. Verify GitHub Actions.
-3. Owner-run `sudo ./scripts/deploy.sh` from the clean source checkout on BruteHost.
-4. On BruteHost, list administrators, identify Simran’s current account, and create the separate Developer account interactively.
-5. Verify live production migrations, login/TOTP, editor persistence, existing poems, scheduler, backup timer/restore and unrelated services.
-6. Continue remaining Phase 2 features in priority order without labeling unfinished screens as done.
+1. Finish source review, remove unused schema placeholders if not used, rerun lint/typecheck/unit/build and E2E against disposable PostgreSQL.
+2. Validate Docker Compose and image, dependency audit, CI.
+3. Use a separate Git index to stage only Phase 3 files, inspect all staged changes/secrets, commit and push; confirm GitHub Actions.
+4. Owner runs the existing deployment script from clean source after a backup. Verify post-migration DB, app/scheduler health, live consent flow and dashboard; no production data should be seeded.
+5. Add missing analytics items or explicitly keep them in this status before describing Phase 3 as complete.

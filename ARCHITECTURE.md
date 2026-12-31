@@ -6,7 +6,7 @@ Cloudflare edge and the existing BruteHost Tunnel route to the private `brutehos
 
 ## Data
 
-PostgreSQL stores one initial administrator, hashed session tokens, poems, revisions, settings, and administrator audit records. Draft and non-public poem rows are filtered server-side from all public route queries. Revisions retain SHA-256 checksums and author/timestamps as operational history, not guaranteed legal proof.
+PostgreSQL stores administrators, hashed session tokens, poems, revisions, settings, administrator audit records, and (after explicit reader consent) pseudonymous analytics visitors, sessions, page views, and scroll milestones. Analytics cookies are signed with a domain-separated key derived from the existing TOTP encryption key. Consent withdrawal deletes the associated visitor and cascading detail. Draft and non-public poem rows are filtered server-side from all public route queries. Revisions retain SHA-256 checksums and author/timestamps as operational history, not guaranteed legal proof.
 
 ## Authentication
 
@@ -14,7 +14,7 @@ Administrator enrollment is local CLI only. Passwords use Argon2id. TOTP seeds a
 
 ## Content policy
 
-The public site has no poems until the owner publishes one. Only `PUBLISHED + PUBLIC + publishedAt <= now` rows can be read publicly. A separate database-only worker releases due scheduled pieces and reports health through a private temporary heartbeat. Privacy-first launch has no optional visitor analytics, reader accounts, comments, contact, or guestbook collection.
+Only `PUBLISHED + PUBLIC + publishedAt <= now` rows can be read publicly. A separate database-only worker releases due scheduled pieces, marks sessions ended after 30 minutes idle, and deletes detailed analytics history older than 90 days. Analytics excludes administrator routes, does not collect raw IP addresses, and only stores paths/telemetry after signed opt-in. The current live view and aggregate pages are server-authorized. City/ISP/IP geolocation, hourly heatmaps, retention controls, long-term aggregates, individual engagement integrations, Excel/PDF exports, reader accounts, comments, contact, and guestbook are not implemented.
 
 ## Deployment boundary
 

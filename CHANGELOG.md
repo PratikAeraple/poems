@@ -1,5 +1,13 @@
 # Changelog
 
+# Phase 3 — Consent-first analytics foundation (2026-12-31)
+- Added additive PostgreSQL analytics visitor/session/page/event schema and signed, opt-in-only consent identifiers. Decline/withdraw removes associated detailed records; admin and API routes are excluded.
+- Added first-party page, visible active-time, scroll milestone, device summary, referrer-domain and UTM collection endpoints with origin checks, payload validation, bot filtering and heartbeat throttling.
+- Added admin-only analytics overview, visitor/session details, page/poem/source/device/geography views, custom Toronto date ranges, safe aggregate CSV exports, campaign link builder, and live visitor polling.
+- Added 90-day detailed retention and 30-minute idle-session closure to the existing scheduler.
+- Documented the deliberate absence of IP/city/ISP collection because forwarded metadata is not authenticated across the current shared Tunnel ingress. Advanced heatmaps, long-term aggregates, reaction integration, retention controls and Excel/PDF exports remain unfinished.
+- Source-only so far. Migration backup, production deployment, browser run against disposable PostgreSQL, CI and production verification remain pending.
+
 # Phase 2 — Admin, branding, and rich writing foundation (2026-12-31)
 - Added additive owner/developer admin roles, self-change protection in the dashboard, locked last-owner safeguards, session revocation on disable, operator-attributed CLI actions, and interactive independent TOTP-protected admin creation/reset commands.
 - Replaced public “Words by Pratik” identity with Simran defaults and added database-backed website name, author, introduction, biography, and copyright settings. Admin credentials/identity are not automatically modified.
