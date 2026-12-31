@@ -34,7 +34,7 @@ services:
     restart: "no"
     command: ["npm", "run", "db:deploy"]
     env_file:
-      - /opt/poems/config/app.env
+      - ${POEMS_APP_ENV_FILE:-/opt/poems/config/app.env}
     depends_on:
       db: { condition: service_healthy }
     networks: [database]
@@ -52,7 +52,7 @@ services:
     container_name: poems-app
     restart: unless-stopped
     env_file:
-      - /opt/poems/config/app.env
+      - ${POEMS_APP_ENV_FILE:-/opt/poems/config/app.env}
     depends_on:
       db: { condition: service_healthy }
     networks:
@@ -82,7 +82,7 @@ services:
     restart: unless-stopped
     command: ["npm", "run", "schedule:worker"]
     env_file:
-      - /opt/poems/config/app.env
+      - ${POEMS_APP_ENV_FILE:-/opt/poems/config/app.env}
     depends_on:
       db: { condition: service_healthy }
     networks: [database]
