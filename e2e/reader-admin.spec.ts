@@ -5,7 +5,8 @@ import * as OTPAuth from "otpauth";
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const appErrors: string[] = [];
   page.on("pageerror", (error) => appErrors.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error") appErrors.push(message.text()); });
+  page.on("console", (message) => { if (message.type() === "error") appErrors.push(`${message.text()} at ${message.location().url}`); });
+  page.on("requestfailed", (request) => appErrors.push(`request failed ${request.url()} ${request.failure()?.errorText ?? "unknown"}`));
   const cssFailures: string[] = [];
   page.on("response", (response) => { if (response.url().includes("/_next/static/css/") && response.status() >= 400) cssFailures.push(`${response.status()} ${response.url()}`); });
   await page.goto("/");
@@ -13,7 +14,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
-  await expect(page.locator(".print-only")).toBeHidden();
+  await expect(page.locator(".print-only")).toHaveCSS("display", "none");
   await page.goto("/poems/test-poem-scheduled");
   await expect(page.getByRole("heading", { name: "A Due Scheduled Test Piece" })).toBeVisible();
   await page.goto("/search?q=Synthetic");
@@ -47,7 +48,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "__Host-poems-session");
+  const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "poems-test-session");
   expect(sessionCookie?.httpOnly).toBe(true);
   expect(sessionCookie?.sameSite).toBe("Strict");
   expect(sessionCookie?.secure).toBe(false); // CI uses an exact localhost origin over HTTP.

@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { hashToken } from "@/lib/crypto";
+import { sessionCookieNameFor } from "@/lib/session-cookie";
 
-export const sessionCookieName = "__Host-poems-session";
+export const sessionCookieName = sessionCookieNameFor(process.env.POEMS_TEST_MODE);
 const lifetimeMs = 1000 * 60 * 60 * 12;
 
 export async function requireSameOrigin() {
