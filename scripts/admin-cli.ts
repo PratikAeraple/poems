@@ -56,12 +56,18 @@ async function reset() {
   console.log(totp.toString());
 }
 
-const command = process.argv[2];
-try {
-  if (command === "init") await enroll();
-  else if (command === "reset") await reset();
-  else throw new Error("Usage: admin-cli.ts init|reset");
-} catch (error) {
+async function main() {
+  const command = process.argv[2];
+  try {
+    if (command === "init") await enroll();
+    else if (command === "reset") await reset();
+    else throw new Error("Usage: admin-cli.ts init|reset");
+  } finally {
+    await db.$disconnect();
+  }
+}
+
+main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : "Administrator operation failed");
   process.exitCode = 1;
-} finally { await db.$disconnect(); }
+});
