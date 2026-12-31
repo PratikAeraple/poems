@@ -5,6 +5,7 @@
 - Replaced public “Words by Pratik” identity with Simran defaults and added database-backed website name, author, introduction, biography, and copyright settings. Admin credentials/identity are not automatically modified.
 - Added safe Tiptap structured writing storage with validated marks/nodes and React allowlisted rendering, keeping legacy/plain text for search and existing poem compatibility.
 - Added Punjabi/Gurmukhi language selection and system font fallbacks alongside existing Unicode/RTL support.
+- Bundled Noto Sans/Serif Devanagari, Noto Sans/Serif Gurmukhi, and Noto Nastaliq Urdu locally; interactive authenticator enrollment now reads the configured site name for the issuer label.
 - Added regression tests for multilingual round-trip, safe rich rendering, and rejection of unsafe editor data.
 - Production migration/deploy is pending the existing reviewed host deployment command; no production database or container was changed by this source-only work.
 

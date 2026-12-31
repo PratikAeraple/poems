@@ -4,16 +4,17 @@ import * as OTPAuth from "otpauth";
 
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const appErrors: string[] = [];
+  const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && message.includes("/_rsc=") && message.includes("access control checks");
   page.on("pageerror", (error) => appErrors.push(error.message));
   page.on("console", (message) => {
     const text = message.text();
-    // WebKit reports cancelled same-origin Next.js prefetches as console errors during route changes.
-    if (message.type() === "error" && !text.endsWith("due to access control checks.")) appErrors.push(`${text} at ${message.location().url}`);
+    // WebKit reports cancelled same-origin Next.js RSC prefetches as console errors during route changes.
+    if (message.type() === "error" && !isCancelledWebKitPrefetch(text)) appErrors.push(`${text} at ${message.location().url}`);
   });
   page.on("requestfailed", (request) => {
     const reason = request.failure()?.errorText ?? "unknown";
     if (!["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
-      && !reason.endsWith("due to access control checks.")) appErrors.push(`request failed ${request.url()} ${reason}`);
+      && !isCancelledWebKitPrefetch(`${request.url()} ${reason}`)) appErrors.push(`request failed ${request.url()} ${reason}`);
   });
   const cssFailures: string[] = [];
   page.on("response", (response) => { if (response.url().includes("/_next/static/css/") && response.status() >= 400) cssFailures.push(`${response.status()} ${response.url()}`); });
@@ -102,6 +103,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Create collection" }).click();
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await page.goto("/admin/poems/new");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1440.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-390.png`, fullPage: true });
   await page.getByLabel("Title").fill(draftTitle);
   await page.getByLabel("Web address").fill(draftSlug);
   await page.getByLabel("Language").selectOption("pa");
@@ -109,7 +114,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await editor.press("Control+a");
   await editor.press("Control+b");
-  await expect(editor.locator("strong")).toHaveCount(1);
+  await expect(editor.locator("strong")).toHaveCount(2);
   await page.getByLabel(collectionName).check();
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/poems\/[^/]+$/);

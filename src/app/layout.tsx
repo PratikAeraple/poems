@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import "@fontsource/noto-sans-devanagari/400.css";
+import "@fontsource/noto-serif-devanagari/400.css";
+import "@fontsource/noto-sans-gurmukhi/400.css";
+import "@fontsource/noto-serif-gurmukhi/400.css";
+import "@fontsource/noto-nastaliq-urdu/400.css";
 import "./globals.css";
 import { getSiteBranding } from "@/lib/branding";
 

@@ -12,7 +12,7 @@ Phase 2 implementation in progress. This source update adds multi-administrator 
 - Interactive CLI `admin:create` provisions an independent account only after TOTP enrollment code verification. Added list, disable, role, password-only reset, TOTP-only reset, combined reset, and session revocation. Sensitive operations identify an active operator for the audit event; no credentials are logged.
 - DB-backed editable site name, published author, tagline, introduction, biography, and copyright; public metadata, header, footer, About/Copyright pages, login label, and watermarks use configured Simran identity. Existing admin credentials are not touched.
 - Additive rich-content JSON columns on poems and revisions, keeping the existing plain-text content field for search and legacy content. Tiptap editor includes font family, paragraph/title/heading, bold/italic/underline/strike, color, alignment, quote, lists, undo/redo, clear-formatting, and word count. The server validates a restricted document schema and public rendering uses React allowlists rather than arbitrary HTML.
-- Punjabi/Gurmukhi writing option plus existing English, Hindi, Marathi, Urdu, Hinglish, and other Unicode support; public typography has language-aware system fallbacks. No Noto font files are bundled yet.
+- Punjabi/Gurmukhi writing option plus existing English, Hindi, Marathi, Urdu, Hinglish, and other Unicode support; Noto Sans/Serif Devanagari, Noto Sans/Serif Gurmukhi, and Noto Nastaliq Urdu fonts are served from the application bundle.
 - Structured editor regression tests for legacy whitespace, Unicode/stanzas, rendering, unsupported nodes, unsafe styles, and size limits.
 
 ## Verified in this workspace
@@ -39,7 +39,7 @@ Phase 2 implementation in progress. This source update adds multi-administrator 
 - Full configurable protection/watermark control panel and event dashboard; practical browser deterrence remains limited and cannot block OS capture.
 - Appearance panel beyond core site identity; detailed SEO, appearance, privacy, backups, system health, content management and security settings.
 - Poetry card and complete book manuscript generators, exports, copyright/authorship report, richer admin audit-log UI.
-- Noto fonts self-hosted for Indic scripts. Current fallback works where fonts are installed on reader devices; exact typography varies by platform.
+- Browser/physical-device rendering of the self-hosted fonts still needs visual review on iOS Safari, Android Chrome, and desktop platforms.
 
 ## Deployment and recovery
 

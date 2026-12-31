@@ -26,6 +26,11 @@
     "schedule:once": "tsx scripts/scheduled-worker.ts --once"
   },
   "dependencies": {
+    "@fontsource/noto-nastaliq-urdu": "^6.0.1",
+    "@fontsource/noto-sans-devanagari": "^6.0.1",
+    "@fontsource/noto-sans-gurmukhi": "^6.0.1",
+    "@fontsource/noto-serif-devanagari": "^6.0.1",
+    "@fontsource/noto-serif-gurmukhi": "^6.0.1",
     "@prisma/client": "^6.19.3",
     "@tiptap/extension-color": "^3.35.4",
     "@tiptap/extension-font-family": "^3.35.4",

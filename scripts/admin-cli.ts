@@ -5,8 +5,7 @@ import * as OTPAuth from "otpauth";
 import qrcode from "qrcode-terminal";
 import { db } from "../src/lib/db";
 import { encryptSecret } from "../src/lib/crypto";
-
-const issuer = process.env.POEMS_AUTH_ISSUER?.trim() || "Words by Simran";
+import { getSiteBranding } from "../src/lib/branding";
 const roles = ["OWNER", "DEVELOPER"] as const;
 type AdminRole = (typeof roles)[number];
 
@@ -50,8 +49,9 @@ async function credentials() {
   return { displayName, email, password };
 }
 
-function newTotp(email: string) {
-  return new OTPAuth.TOTP({ issuer, label: email, algorithm: "SHA1", digits: 6, period: 30, secret: new OTPAuth.Secret() });
+async function newTotp(email: string) {
+  const branding = await getSiteBranding();
+  return new OTPAuth.TOTP({ issuer: branding.siteName, label: email, algorithm: "SHA1", digits: 6, period: 30, secret: new OTPAuth.Secret() });
 }
 
 async function showAndVerifyTotp(totp: OTPAuth.TOTP) {
@@ -65,7 +65,7 @@ async function showAndVerifyTotp(totp: OTPAuth.TOTP) {
 async function initializeFirstAdmin() {
   if (await db.admin.count()) throw new Error("An administrator already exists; initial setup is refused.");
   const { displayName, email, password } = await credentials();
-  const totp = newTotp(email);
+  const totp = await newTotp(email);
   await showAndVerifyTotp(totp);
   const admin = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(771903241)`;
@@ -85,7 +85,7 @@ async function createAdmin() {
   const roleInput = (await plain("Role (OWNER or DEVELOPER): ")).toUpperCase();
   if (!roles.includes(roleInput as AdminRole)) throw new Error("Choose OWNER or DEVELOPER.");
   const role = roleInput as AdminRole;
-  const totp = newTotp(email);
+  const totp = await newTotp(email);
   await showAndVerifyTotp(totp);
   try {
     const admin = await db.$transaction(async (tx) => {
@@ -131,7 +131,7 @@ async function passwordReset() {
 async function totpReset() {
   const actorId = await operatorAdminId();
   const admin = await chooseAdmin();
-  const totp = newTotp(admin.email);
+  const totp = await newTotp(admin.email);
   await showAndVerifyTotp(totp);
   await db.$transaction(async (tx) => {
     await tx.admin.update({ where: { id: admin.id }, data: { totpSecretCipher: encryptSecret(totp.secret.base32) } });
@@ -147,7 +147,7 @@ async function resetAll() {
   const password = await hidden("New password (minimum 16 characters): ");
   const confirmation = await hidden("Confirm password: ");
   if (password.length < 16 || password.length > 1024 || password !== confirmation) throw new Error("Passwords must match and contain 16–1024 characters.");
-  const totp = newTotp(admin.email);
+  const totp = await newTotp(admin.email);
   await showAndVerifyTotp(totp);
   await db.$transaction(async (tx) => {
     await tx.admin.update({ where: { id: admin.id }, data: { passwordHash: await argon2.hash(password, { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1 }), totpSecretCipher: encryptSecret(totp.secret.base32) } });
