@@ -44,7 +44,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
 });
 
 test("administrator authentication, responsive shell and draft publishing workflow", async ({ page }) => {
-  const projectName = test.info().project.name;
+  const projectName = `${test.info().project.name}-${test.info().retry}`;
   const collectionName = `A test collection ${projectName}`;
   const collectionSlug = `a-test-collection-${projectName}`;
   const draftTitle = `A private test draft ${projectName}`;
@@ -109,7 +109,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
   await page.goto("/admin/collections");
-  await page.getByRole("button", { name: "Hide" }).click();
+  const collectionRow = page.locator(".collection-admin-row").filter({ has: page.getByRole("heading", { name: collectionName }) });
+  await collectionRow.getByRole("button", { name: "Hide" }).click();
   await page.goto(`/collections/${collectionSlug}`);
   await expect(page.getByRole("heading", { name: "That page is not here." })).toBeVisible();
   expect(appErrors).toEqual([]);
