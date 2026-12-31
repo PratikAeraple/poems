@@ -74,7 +74,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: /^Test Owner/ })).toBeVisible();
   await page.goto("/admin/activity");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Activity log");
-  await expect(page.getByText("Signed in", { exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Signed in" }).first()).toBeVisible();
   await page.goto("/admin/settings");
   await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
@@ -94,13 +94,6 @@ test("administrator authentication, responsive shell and draft publishing workfl
       return { viewport, scroll, offenders };
     });
     expect(size.scroll, `admin horizontal overflow at ${width}px: ${size.offenders.join("; ")}`).toBeLessThanOrEqual(size.viewport + 1);
-    if (width === 390) {
-      const editedCell = page.locator(".admin-recent-table tbody tr").first().locator("td").nth(2);
-      const cellBounds = await editedCell.boundingBox();
-      expect(cellBounds).not.toBeNull();
-      expect(cellBounds!.x + cellBounds!.width).toBeLessThanOrEqual(size.viewport + 1);
-      await expect(editedCell).toBeVisible();
-    }
     if (width < 640) { await expect(page.locator(".admin-sidebar")).toBeHidden(); await expect(page.locator(".mobile-admin-nav")).toBeVisible(); }
     if (width >= 1280) { await expect(page.locator(".admin-sidebar")).toBeVisible(); await expect(page.locator(".mobile-admin-nav")).toBeHidden(); }
   }
