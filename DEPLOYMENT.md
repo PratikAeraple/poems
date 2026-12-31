@@ -2,7 +2,7 @@
 
 ## Current status
 
-The existing production install is under `/opt/poems/current` and uses the existing `poems-app`, `poems-db`, and `poems-scheduler` services and existing Tunnel network. A current outside-in check returned HTTPS 200 at the public site and a healthy `/api/healthz`; `/admin` redirected to Cloudflare Access. This does not verify the installed container revision or database migration history. Deployment and production database checks require interactive host sudo/Docker access.
+The host install/deploy scripts are prepared but production deployment has not run. `poems.brutehack.com` did not resolve during the initial read-only check. A deploy requires interactive `sudo`/Docker access, an inspected no-conflict exact Cloudflare route/DNS record, and a successful local image build. Do not claim the URL is live until those checks pass.
 
 ## Host install
 
@@ -24,7 +24,7 @@ sudo ./scripts/deploy.sh
 
 It builds an immutable source-tagged image, checks the existing Tunnel network, starts PostgreSQL, applies Prisma migrations, starts the app and scheduler, and verifies both the DB-backed app health and worker heartbeat. It creates an encrypted database snapshot, restores it to an isolated temporary database, and only then enables the daily systemd timer. It never changes the Cloudflare route.
 
-If a database has no administrator, initialize the first Owner interactively in the app container:
+Initialize the first administrator interactively in the app container:
 
 ```sh
 sudo docker exec -it poems-app npm run admin:init
@@ -32,23 +32,7 @@ sudo docker exec -it poems-app npm run admin:init
 
 The password is hidden while typed. The TOTP URI is shown once in the terminal; enroll it in an authenticator and keep its recovery material secure. No default admin credentials are created.
 
-Create a separate administrator (choose OWNER or DEVELOPER) without changing existing accounts:
-
-```sh
-sudo docker exec -it poems-app npm run admin:create
-```
-
-The operator must identify their active administrator account for the audit record. The new account must enter and confirm its own password, enroll a separate authenticator, and verify its first six-digit code before the transaction creates the account. The setup QR and manual secret are shown once in that terminal only.
-
-List accounts without secrets:
-
-```sh
-sudo docker exec -it poems-app npm run admin:list
-```
-
-Other commands: `admin:disable`, `admin:role`, `admin:password-reset`, `admin:totp-reset`, `admin:revoke-sessions`. Each sensitive interactive command records the active operator account. Password reset preserves TOTP; TOTP reset preserves the password; both revoke sessions. `admin:reset` intentionally resets both.
-
-Reset the password and TOTP seed together (revokes all sessions):
+Reset the password and TOTP seed (revokes all sessions):
 
 ```sh
 sudo docker exec -it poems-app npm run admin:reset
@@ -65,4 +49,4 @@ sudo systemctl status poems-backup.timer poems-backup.service
 
 No GitHub Actions job has server credentials or production deployment access. CI builds/tests only. Rollback procedure is documented in [Backups](BACKUP.md); schema migrations may require a coordinated reverse migration and are not automatically rolled back.
 
-Cloudflare Access protects the administrative hostname/path with the existing One-time PIN configuration. Preserve that existing boundary and Tunnel route during app-only updates. Verify current Access policy and the route in Cloudflare before infrastructure changes; never create a replacement Tunnel.
+Cloudflare Access is configured for the exact administrative path `poems.brutehack.com/admin*`, with the existing One-time PIN identity provider and an allow policy limited to the owner email. The public hostname and Tunnel route remain unpublished until the BruteHost origin is installed and verified healthy.

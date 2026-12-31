@@ -3,13 +3,9 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getPublishedPoems } from "@/lib/poems";
-import { getSiteBranding } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
-export async function generateMetadata(): Promise<Metadata> {
-  const branding = await getSiteBranding();
-  return { title: "Poems", description: `Browse original poems and writing by ${branding.authorName}.` };
-}
+export const metadata: Metadata = { title: "Poems", description: "Browse original poems and writing by Pratik Aeraple." };
 
 export default async function PoemsPage() {
   const poems = await getPublishedPoems();

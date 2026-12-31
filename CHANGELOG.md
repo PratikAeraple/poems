@@ -1,15 +1,5 @@
 # Changelog
 
-# Phase 2 — Admin, branding, and rich writing foundation (2026-12-31)
-- Added additive owner/developer admin roles, self-change protection in the dashboard, locked last-owner safeguards, session revocation on disable, operator-attributed CLI actions, and interactive independent TOTP-protected admin creation/reset commands.
-- Replaced public “Words by Pratik” identity with Simran defaults and added database-backed website name, author, introduction, biography, and copyright settings. Admin credentials/identity are not automatically modified.
-- Added safe Tiptap structured writing storage with validated marks/nodes and React allowlisted rendering, keeping legacy/plain text for search and existing poem compatibility.
-- Added Punjabi/Gurmukhi language selection and system font fallbacks alongside existing Unicode/RTL support.
-- Bundled Noto Sans/Serif Devanagari, Noto Sans/Serif Gurmukhi, and Noto Nastaliq Urdu locally; interactive authenticator enrollment now reads the configured site name for the issuer label.
-- Added an administrator activity log with pagination and resource filters that omits raw sensitive detail payloads.
-- Added regression tests for multilingual round-trip, safe rich rendering, and rejection of unsafe editor data.
-- Production migration/deploy is pending the existing reviewed host deployment command; no production database or container was changed by this source-only work.
-
 ## Current QA hardening
 - Isolated browser-test fixtures by browser project and retry so retries cannot act on another run's collection.
 - Waited for the admin visibility action to return its persisted state before validating the public hidden-collection 404.

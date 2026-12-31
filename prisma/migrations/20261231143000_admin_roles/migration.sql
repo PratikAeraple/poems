@@ -1,4 +1,0 @@
-CREATE TYPE "AdminRole" AS ENUM ('OWNER', 'DEVELOPER');
-
-ALTER TABLE "Admin"
-  ADD COLUMN "role" "AdminRole" NOT NULL DEFAULT 'OWNER';

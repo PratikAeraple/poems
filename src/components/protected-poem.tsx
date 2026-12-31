@@ -1,9 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 
-export function ProtectedPoem({ children, title, language, authorName = "Simran", canonicalUrl }: { children: ReactNode; title: string; language: string; authorName?: string; canonicalUrl: string }) {
+export function ProtectedPoem({ children, title, language, canonicalUrl }: { children: string; title: string; language: string; canonicalUrl: string }) {
   const [notice, setNotice] = useState(false);
   const [copied, setCopied] = useState(false);
   const showNotice = useCallback(() => { setNotice(true); window.setTimeout(() => setNotice(false), 3600); }, []);
@@ -28,8 +27,8 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
   }
   const block = (event: React.SyntheticEvent) => { event.preventDefault(); showNotice(); };
   return <>
-    <article className="poem-protection-frame"><div className="watermark-tile" aria-hidden="true">© {authorName} · poems.brutehack.com</div><div className="poem-text protected-writing" lang={language} dir={language === "ur" ? "rtl" : "auto"} onCopy={block} onCut={block} onContextMenu={block} onDragStart={block}>{children}</div><div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© {authorName}. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div></article>
+    <article className="poem-protection-frame"><div className="watermark-tile" aria-hidden="true">© Pratik Aeraple · poems.brutehack.com</div><div className="poem-text protected-writing" lang={language} dir={language === "ur" ? "rtl" : "auto"} onCopy={block} onCut={block} onContextMenu={block} onDragStart={block}>{children}</div><div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© Pratik Aeraple. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div></article>
     <button className="text-link share-link" type="button" onClick={share}>{copied ? "Link copied" : "Share this page"}</button>
-    {notice ? <div className="poem-notice" role="status">Some words are meant to be felt, not copied.<small>© {authorName}. All rights reserved. Please share the original link.</small><button type="button" onClick={share}>Share link</button></div> : null}
+    {notice ? <div className="poem-notice" role="status">Some words are meant to be felt, not copied.<small>© Pratik Aeraple. All rights reserved. Please share the original link.</small><button type="button" onClick={share}>Share link</button></div> : null}
   </>;
 }

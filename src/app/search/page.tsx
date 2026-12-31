@@ -4,13 +4,9 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { publicPoemWhere } from "@/lib/poems";
 import { db } from "@/lib/db";
-import { getSiteBranding } from "@/lib/branding";
 
 export const dynamic = "force-dynamic";
-export async function generateMetadata(): Promise<Metadata> {
-  const branding = await getSiteBranding();
-  return { title: "Search", description: `Search public poems and writing by ${branding.authorName}.`, robots: { index: false, follow: true } };
-}
+export const metadata: Metadata = { title: "Search", description: "Search public poems and writing by Pratik Aeraple.", robots: { index: false, follow: true } };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const raw = (await searchParams).q ?? "";

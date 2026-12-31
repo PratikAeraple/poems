@@ -4,8 +4,6 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ProtectedPoem } from "@/components/protected-poem";
 import { db } from "@/lib/db";
-import { getSiteBranding } from "@/lib/branding";
-import { parseRichDocument, RichPoem } from "@/lib/rich-content";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -16,15 +14,14 @@ async function findPoem(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [poem, branding] = await Promise.all([findPoem(slug), getSiteBranding()]);
+  const poem = await findPoem(slug);
   if (!poem) return { title: "Writing not found", robots: { index: false, follow: false } };
-  return { title: poem.seoTitle || poem.title, description: poem.seoDescription || poem.excerpt || `Original writing by ${branding.authorName}.`, alternates: { canonical: `/poems/${poem.slug}` }, robots: { index: poem.indexable, follow: poem.indexable } };
+  return { title: poem.seoTitle || poem.title, description: poem.seoDescription || poem.excerpt || `Original writing by Pratik Aeraple.`, alternates: { canonical: `/poems/${poem.slug}` }, robots: { index: poem.indexable, follow: poem.indexable } };
 }
 
 export default async function PoemPage({ params }: Props) {
   const { slug } = await params;
-  const [poem, branding] = await Promise.all([findPoem(slug), getSiteBranding()]);
+  const poem = await findPoem(slug);
   if (!poem) notFound();
-  const rich = parseRichDocument(poem.contentJson);
-  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
+  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By Pratik Aeraple{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p><ProtectedPoem title={poem.title} language={poem.language} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`}>{poem.content}</ProtectedPoem><p className="legal-note">© Pratik Aeraple. All rights reserved. Please share the original link.</p></main><SiteFooter /></div>;
 }
