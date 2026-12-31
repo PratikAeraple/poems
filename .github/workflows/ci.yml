@@ -44,6 +44,14 @@ jobs:
       - run: npx tsx scripts/seed-e2e.ts
       - run: npm run schedule:once
       - run: npm run test:e2e
+      - name: Upload isolated browser failure traces
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: poems-playwright-failure-traces
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Validate Compose configuration
         run: |
           sudo install -d -m 0700 /opt/poems/config

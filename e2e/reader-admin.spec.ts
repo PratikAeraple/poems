@@ -96,6 +96,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Writing", { exact: true }).fill("Synthetic text only.\n\nNot a real poem.");
   await page.getByLabel(collectionName).check();
   await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/admin\/poems\/[^/]+$/);
   await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
   await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
   await expect(page.getByText("draft", { exact: true }).first()).toBeVisible();
