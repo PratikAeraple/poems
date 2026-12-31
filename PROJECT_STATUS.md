@@ -21,8 +21,8 @@ Initial application foundation and a usable secure writing/publishing slice. Thi
 - Unit tests: 7 passed, including TOTP ciphertext tamper rejection, encrypted snapshot tamper rejection, production-secure cookie defaults, and Toronto wall-time scheduling.
 - Lint and TypeScript checks passed in the last run; Next.js production build passed with database URL build placeholders. No database was contacted by that build.
 - `npm audit`: 0 vulnerabilities after updating esbuild and pinning safe Prisma transitive overrides.
-- Latest source revision: `c28fd867e12c815ec881b3c34a01385d66b4e64b` (`build: install openssl before prisma generation`). Local lint, typecheck, 7 unit tests, production build, dependency audit (0 findings), Compose validation, and `git diff --check` passed.
-- GitHub Actions passed on that revision: disposable PostgreSQL migration; 6 Playwright tests across Chromium, Firefox and WebKit; Compose configuration validation; and production Docker image build. CI run: `52900330487`.
+- Latest source revision: `530a394dae53d7d13ca5e2af22b583095cbaa545` (`test: ignore cancelled WebKit prefetch warnings`). Local lint, typecheck, 7 unit tests, production build, dependency audit (0 findings), Compose validation, and `git diff --check` passed.
+- GitHub Actions passed on that revision: disposable PostgreSQL migration; 6 Playwright tests across Chromium, Firefox and WebKit; Compose configuration validation; and production Docker image build. CI run: `52901303096`.
 - Host Docker is installed but this session cannot access `/var/run/docker.sock`; non-interactive sudo reports that interactive authentication is required. No production container or database has been changed.
 - Source checkout began empty. No production poems, database, credentials, or route configuration exist in this repo.
 
