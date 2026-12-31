@@ -4,7 +4,10 @@
 - Isolated browser-test fixtures by browser project and retry so retries cannot act on another run's collection.
 - Waited for the admin visibility action to return its persisted state before validating the public hidden-collection 404.
 - Added an explicit response status assertion for hidden collections in the cross-browser workflow.
-- Local checks: lint, typecheck, 7 unit tests, production build, npm audit (0 vulnerabilities). CI for revision `8a6a3c6374156c239da956c93a97540c3a1a9349` is pending.
+- Converted the dashboard's recent-writing table to readable stacked mobile rows and added a viewport-bound test for its edit date.
+- Compose validation now uses the committed example env file as an isolated file input instead of writing under `/opt` on CI runners; production defaults remain under `/opt/poems/config`.
+- Installed OpenSSL before Prisma generation in the image build stage to match the Debian Bookworm runtime engine and remove Prisma's OpenSSL autodetection warning.
+- Latest verified code revision `c28fd867e12c815ec881b3c34a01385d66b4e64b`: 7 unit tests and 6 Playwright tests across Chromium, Firefox and WebKit; lint, typecheck, production build, npm audit (0 vulnerabilities), Compose validation, and Docker image build passed in GitHub Actions run `52900330487`.
 
 ## 0.1.0 — Initial implementation
 - Created an empty-by-default public literary site and a password + TOTP-protected owner writing workspace.
