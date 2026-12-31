@@ -1,6 +1,6 @@
 # Poems project status
 
-Updated: 2026-12-30
+Updated: 2026-12-30 (America/Toronto)
 
 ## Current phase
 
@@ -18,10 +18,12 @@ Initial application foundation and a usable secure writing/publishing slice. Thi
 ## Verified locally so far
 
 - Prisma Client generated and the initial migration SQL was generated from the schema.
-- Unit tests: 5 passed, including TOTP ciphertext tamper rejection and encrypted snapshot tamper rejection.
+- Unit tests: 7 passed, including TOTP ciphertext tamper rejection, encrypted snapshot tamper rejection, production-secure cookie defaults, and Toronto wall-time scheduling.
 - Lint and TypeScript checks passed in the last run; Next.js production build passed with database URL build placeholders. No database was contacted by that build.
 - `npm audit`: 0 vulnerabilities after updating esbuild and pinning safe Prisma transitive overrides.
-- Host has no Docker socket access in this session and no local PostgreSQL client/server. E2E/integration and production-image tests are configured for CI; the latest workflow is running.
+- Latest source revision: `8a6a3c6374156c239da956c93a97540c3a1a9349` (`test: wait for hidden collection state`). Local lint, typecheck, 7 unit tests, production build, dependency audit (0 findings), and `git diff --check` passed.
+- GitHub Actions is validating the latest revision, including disposable PostgreSQL migration, Chromium/Firefox/WebKit browser tests, Compose validation and production Docker image build. Result is pending.
+- Host Docker is installed but this session cannot access `/var/run/docker.sock`; non-interactive sudo reports that interactive authentication is required. No production container or database has been changed.
 - Source checkout began empty. No production poems, database, credentials, or route configuration exist in this repo.
 
 ## Not implemented yet
