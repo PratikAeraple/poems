@@ -13,12 +13,15 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page.locator(".print-only")).toBeHidden();
+  await page.goto("/poems/test-poem-scheduled");
+  await expect(page.getByRole("heading", { name: "A Due Scheduled Test Piece" })).toBeVisible();
   await page.goto("/search?q=Synthetic");
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
   await page.goto("/random");
-  await expect(page).toHaveURL(/\/poems\/test-poem-synthetic$/);
+  await expect(page).toHaveURL(/\/poems\/test-poem-(synthetic|scheduled)$/);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.locator(".mobile-menu summary").click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Search" })).toBeVisible();
   for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
@@ -55,8 +58,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".mobile-admin-nav")).toBeHidden();
   for (const width of [390, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
-    const size = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
-    expect(size.scroll, `admin horizontal overflow at ${width}px`).toBeLessThanOrEqual(size.viewport + 1);
+    if (width === 390) await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-390.png`, fullPage: true });
+    const size = await page.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const scroll = document.documentElement.scrollWidth;
+      const offenders = Array.from(document.querySelectorAll<HTMLElement>("body *")).map((element) => ({ element, rect: element.getBoundingClientRect() })).filter(({ rect }) => rect.right > viewport + 1 || rect.left < -1).slice(0, 10).map(({ element, rect }) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 60)} [${Math.round(rect.left)},${Math.round(rect.right)}]`);
+      return { viewport, scroll, offenders };
+    });
+    expect(size.scroll, `admin horizontal overflow at ${width}px: ${size.offenders.join("; ")}`).toBeLessThanOrEqual(size.viewport + 1);
     if (width < 640) { await expect(page.locator(".admin-sidebar")).toBeHidden(); await expect(page.locator(".mobile-admin-nav")).toBeVisible(); }
     if (width >= 1280) { await expect(page.locator(".admin-sidebar")).toBeVisible(); await expect(page.locator(".mobile-admin-nav")).toBeHidden(); }
   }

@@ -14,7 +14,9 @@
     "admin:init": "tsx scripts/admin-cli.ts init",
     "admin:reset": "tsx scripts/admin-cli.ts reset",
     "test:e2e": "playwright test",
-    "test": "npm run test:unit"
+    "test": "npm run test:unit",
+    "schedule:worker": "tsx scripts/scheduled-worker.ts",
+    "schedule:once": "tsx scripts/scheduled-worker.ts --once"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

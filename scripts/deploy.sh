@@ -40,7 +40,14 @@ rollback_app() {
     ln -s "$OLD_RELEASE" "$rollback_link"
     mv -Tf "$rollback_link" "$ROOT/current"
     if [[ -n "$OLD_IMAGE" ]]; then
-      POEMS_IMAGE="$OLD_IMAGE" docker compose --env-file "$COMPOSE_ENV" -f "$ROOT/current/compose.yaml" up -d --no-deps app || true
+      if grep -qE '^  scheduler:' "$OLD_RELEASE/compose.yaml"; then
+        POEMS_IMAGE="$OLD_IMAGE" docker compose --env-file "$COMPOSE_ENV" -f "$OLD_RELEASE/compose.yaml" up -d --no-deps app scheduler || true
+      else
+        POEMS_IMAGE="$OLD_IMAGE" docker compose --env-file "$COMPOSE_ENV" -f "$OLD_RELEASE/compose.yaml" up -d --no-deps app || true
+        docker stop poems-scheduler >/dev/null 2>&1 || true
+      fi
+    else
+      docker compose --env-file "$COMPOSE_ENV" -f "$ROOT/current/compose.yaml" stop app scheduler >/dev/null 2>&1 || true
     fi
     echo 'Previous app release/image restored. Database migrations are additive; inspect migration history before retrying.' >&2
   fi
@@ -59,13 +66,19 @@ if ! docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" run --rm migrat
   echo 'Migration failed; previous application image remains available.' >&2
   exit 1
 fi
-docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" up -d --no-deps app
+docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" up -d --no-deps app scheduler
 for _ in $(seq 1 30); do
   health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' poems-app 2>/dev/null || true)
   [[ "$health" == healthy ]] && break
   sleep 2
 done
 if [[ "$(docker inspect --format '{{.State.Health.Status}}' poems-app 2>/dev/null || true)" != healthy ]]; then rollback_app; echo 'Application failed its internal DB-backed health check.' >&2; exit 1; fi
+for _ in $(seq 1 10); do
+  health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' poems-scheduler 2>/dev/null || true)
+  [[ "$health" == healthy ]] && break
+  sleep 3
+done
+if [[ "$(docker inspect --format '{{.State.Health.Status}}' poems-scheduler 2>/dev/null || true)" != healthy ]]; then rollback_app; echo 'Scheduled publication worker failed its heartbeat check.' >&2; exit 1; fi
 
 "$ROOT/current/scripts/backup-db.sh"
 latest_backup=$(find "$ROOT/backups/daily" -maxdepth 1 -type f -name 'poems-*.dump.enc' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)

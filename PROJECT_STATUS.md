@@ -11,7 +11,7 @@ Initial application foundation and a usable secure writing/publishing slice. Thi
 - Next.js App Router/TypeScript app, responsive editorial home/archive/search/random/individual-poem and collection pages, dark/light toggle, mobile navigation, empty production state, Hindi/Marathi/Urdu language metadata and RTL poem rendering.
 - PostgreSQL and Prisma schema/migration for administrators, database sessions, poems, revisions, collections, site settings, audit events, and login throttles.
 - Password + TOTP login, Argon2id, AES-GCM encrypted TOTP seed, hashed session tokens, origin checks, 12-hour sessions, CLI-only first admin init/reset.
-- Draft creation/edit/publish, archive, restore-to-draft, move-to-trash, published-only public fetches, SEO metadata, sitemap, robots, basic copy/print deterrence, collection creation/visibility/assignment/public pages, and public search limited to published public writing.
+- Draft creation/edit/publish/schedule, archive, restore-to-draft, move-to-trash, published-only public fetches, SEO metadata, sitemap, robots, basic copy/print deterrence, collection creation/visibility/assignment/public pages, public search limited to published public writing, and a health-checked scheduled-publication worker.
 - Isolated Compose source, non-root runtime, separate database network/least-privilege runtime role, protected host configuration template, immutable source-tag image deploy script, health check, local encrypted DB backup/restore and daily timer definitions.
 - GitHub CI source is configured for lint/typecheck/unit/migration/build/audit/Playwright/Docker image checks.
 
@@ -26,7 +26,7 @@ Initial application foundation and a usable secure writing/publishing slice. Thi
 
 ## Not implemented yet
 
-- Category/tag admin management, search and archive filters, scheduling worker, automatic draft recovery, revision restore/compare, password-protected/unlisted/private poem flows, media upload/library.
+- Category/tag admin management, archive filters, automatic draft recovery, revision restore/compare, password-protected/unlisted/private poem flows, media upload/library.
 - Public comments, guestbook, contact/private messages, reader accounts.
 - Consent-first analytics, visitors/live analytics, geolocation, individual poem analytics, exports.
 - Full configurable content protection/settings, protection event telemetry, configured watermark UI, content card and book manuscript generators.

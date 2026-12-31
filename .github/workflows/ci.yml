@@ -42,6 +42,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx tsx scripts/seed-e2e.ts
+      - run: npm run schedule:once
       - run: npm run test:e2e
       - name: Validate Compose configuration
         run: |

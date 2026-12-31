@@ -76,6 +76,31 @@ services:
     mem_limit: 768m
     cpus: 2
 
+  scheduler:
+    image: ${POEMS_IMAGE:?set immutable POEMS_IMAGE}
+    container_name: poems-scheduler
+    restart: unless-stopped
+    command: ["npm", "run", "schedule:worker"]
+    env_file:
+      - /opt/poems/config/app.env
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "node", "-e", "const fs=require('node:fs');try{process.exit(Date.now()-fs.statSync('/tmp/poems-scheduler-heartbeat').mtimeMs<90000?0:1)}catch{process.exit(1)}"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    logging:
+      driver: local
+      options: { max-size: 5m, max-file: "3" }
+    mem_limit: 256m
+    cpus: 0.5
+
 networks:
   tunnel_ingress:
     external: true

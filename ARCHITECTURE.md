@@ -2,7 +2,7 @@
 
 ## Runtime
 
-Cloudflare edge and the existing BruteHost Tunnel route to the private `brutehost-platform_tunnel_ingress` Docker network. `poems-app` serves Next.js on container port 3000; it has no host-published port. PostgreSQL is attached only to an internal Compose database network. The app is not granted a Docker socket or arbitrary external network access.
+Cloudflare edge and the existing BruteHost Tunnel route to the private `brutehost-platform_tunnel_ingress` Docker network. `poems-app` serves Next.js on container port 3000; it has no host-published port. PostgreSQL and the scheduled-publication worker are attached only to an internal Compose database network. The app is not granted a Docker socket or arbitrary external network access.
 
 ## Data
 
@@ -14,7 +14,7 @@ Administrator enrollment is local CLI only. Passwords use Argon2id. TOTP seeds a
 
 ## Content policy
 
-The public site has no poems until the owner publishes one. Only `PUBLISHED + PUBLIC + publishedAt <= now` rows can be read publicly. Scheduled publishing is represented in the schema but no background worker is implemented yet. Privacy-first launch has no optional visitor analytics, reader accounts, comments, contact, or guestbook collection.
+The public site has no poems until the owner publishes one. Only `PUBLISHED + PUBLIC + publishedAt <= now` rows can be read publicly. A separate database-only worker releases due scheduled pieces and reports health through a private temporary heartbeat. Privacy-first launch has no optional visitor analytics, reader accounts, comments, contact, or guestbook collection.
 
 ## Deployment boundary
 

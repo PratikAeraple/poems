@@ -10,12 +10,12 @@ A self-hosted literary publishing platform for original writing by Pratik Aerapl
 - Editorial public homepage, poem archive, title/content search, random published piece, individual reading view, privacy and copyright pages, responsive mobile navigation.
 - Empty-by-default publishing: no fictional poems or analytics are seeded in production.
 - Password + TOTP administrator login, Argon2id password hashing, opaque database-backed sessions, login throttling, same-origin mutations, encrypted TOTP secret.
-- Draft, publish, edit, archive, restore-to-draft, and move-to-trash flows; private draft previews; content revision history with SHA-256 checksums; owner-managed collections with public visibility controls.
+- Draft, publish, schedule, edit, archive, restore-to-draft, and move-to-trash flows; private draft previews; content revision history with SHA-256 checksums; owner-managed collections with public visibility controls.
 - English, Hindi, Marathi, Urdu, Hinglish and other-language fields; original whitespace is retained.
 - Responsive light/dark reader and admin shell, reduced-motion support, local assets, print notice and practical copy/context-menu deterrence for public poems.
-- PostgreSQL, isolated Docker Compose service networks, CI, local encrypted database snapshot scripts; the daily timer is enabled only after the initial backup and isolated restore succeed.
+- PostgreSQL, isolated Docker Compose service networks, a scheduled-publication worker, CI, local encrypted database snapshot scripts; the daily timer is enabled only after the initial backup and isolated restore succeed.
 
-The platform is an incremental project. Scheduled publication worker, reader accounts, comments, guestbook, messaging, consent-based analytics, geographic databases, book/card exports, complete settings UI, and production deployment are not yet implemented. The site does not claim otherwise. Browser protections deter ordinary actions but cannot stop screenshots or guarantee non-extraction of public content.
+The platform is an incremental project. Reader accounts, comments, guestbook, messaging, consent-based analytics, geographic databases, book/card exports, complete settings UI, and production deployment are not yet implemented. The site does not claim otherwise. Browser protections deter ordinary actions but cannot stop screenshots or guarantee non-extraction of public content.
 
 ## Local development
 
