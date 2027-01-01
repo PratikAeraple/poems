@@ -5,7 +5,7 @@ type Mark = { type: string; attrs?: Record<string, unknown> };
 export type RichNode = { type: string; text?: string; attrs?: Record<string, unknown>; marks?: Mark[]; content?: RichNode[] };
 export type RichDocument = { type: "doc"; content: RichNode[] };
 
-const blockTypes = new Set(["paragraph", "heading", "blockquote", "bulletList", "orderedList", "listItem", "horizontalRule", "poemImage"]);
+const blockTypes = new Set(["paragraph", "heading", "blockquote", "bulletList", "orderedList", "listItem", "horizontalRule", "poemImage", "table", "tableRow", "tableCell", "tableHeader"]);
 const marks = new Set(["bold", "italic", "underline", "strike", "superscript", "subscript", "textStyle", "highlight"]);
 const safeFont = /^[A-Za-z0-9 ,'-]{1,80}$/;
 const safeColor = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{1,24})$/;
@@ -42,6 +42,23 @@ export function parseRichDocument(value: unknown): RichDocument | null {
     if (!blockTypes.has(node.type) || (node.content && (!Array.isArray(node.content) || !node.content.every((child) => validate(child, depth + 1))))) return false;
     const attrs = node.attrs ?? {};
     if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) return false;
+    if (node.type === "table") {
+      const rows = node.content ?? [];
+      const columnCount = (row: RichNode) => (row.content ?? []).reduce((sum, cell) => sum + (Number.isInteger(cell.attrs?.colspan) ? Number(cell.attrs?.colspan) : 1), 0);
+      return !Object.keys(attrs).length && rows.length > 0 && rows.length <= 30 && rows.every((row) => row.type === "tableRow" && Boolean(row.content?.length) && row.content!.length <= 8 && columnCount(row) === columnCount(rows[0]) && columnCount(row) <= 8);
+    }
+    if (node.type === "tableRow") return !Object.keys(attrs).length && Boolean(node.content?.length) && node.content!.length <= 8 && node.content!.every((cell) => cell.type === "tableCell" || cell.type === "tableHeader");
+    if (node.type === "tableCell" || node.type === "tableHeader") {
+      const colspan = attrs.colspan ?? 1;
+      const rowspan = attrs.rowspan ?? 1;
+      const colwidth = attrs.colwidth;
+      return Object.keys(attrs).every((key) => ["colspan", "rowspan", "colwidth", "align"].includes(key))
+        && Number.isInteger(colspan) && Number(colspan) >= 1 && Number(colspan) <= 8
+        && Number.isInteger(rowspan) && Number(rowspan) === 1
+        && (colwidth === null || colwidth === undefined || Array.isArray(colwidth) && colwidth.length <= 8 && colwidth.every((width) => Number.isInteger(width) && Number(width) >= 24 && Number(width) <= 1200))
+        && (attrs.align === null || attrs.align === undefined || ["left", "right", "center"].includes(String(attrs.align)))
+        && Boolean(node.content?.length) && node.content!.every((child) => ["paragraph", "heading"].includes(child.type));
+    }
     if (node.type === "poemImage") return true;
     if (Object.keys(attrs).some((key) => !["level", "textAlign", "start", "lineSpacing", "indentLevel", "spacingBefore", "spacingAfter", "textDirection"].includes(key))) return false;
     if (attrs.textAlign !== undefined && attrs.textAlign !== null && !["left", "right", "center", "justify"].includes(String(attrs.textAlign))) return false;
@@ -63,6 +80,7 @@ export function plainTextFromRich(document: RichDocument): string {
   return document.content.map((node) => {
     if (node.type === "poemImage") return node.attrs?.caption ? `[Image: ${node.attrs.caption}]` : "[Image]";
     if (node.type === "horizontalRule") return "---";
+    if (node.type === "table") return (node.content ?? []).map((row) => (row.content ?? []).map((cell) => (cell.content ?? []).map(inlineText).join(" / ")).join("\t")).join("\n");
     if (node.type === "bulletList" || node.type === "orderedList") return (node.content ?? []).map((item, index) => `${node.type === "bulletList" ? "• " : `${index + 1}. `}${(item.content ?? []).map(inlineText).join("")}`).join("\n");
     if (node.type === "blockquote") return (node.content ?? []).map(inlineText).join("\n");
     return inlineText(node);
@@ -117,6 +135,16 @@ function renderNode(node: RichNode, key: string): ReactNode {
     case "listItem": return <li key={key}>{children}</li>;
     case "hardBreak": return <br key={key} />;
     case "horizontalRule": return <hr key={key} />;
+    case "table": return <div className="rich-table-wrap" key={key}><table><tbody>{children}</tbody></table></div>;
+    case "tableRow": return <tr key={key}>{children}</tr>;
+    case "tableCell":
+    case "tableHeader": {
+      const Cell = node.type === "tableHeader" ? "th" : "td";
+      const colspan = Number.isInteger(attrs.colspan) && Number(attrs.colspan) > 1 && Number(attrs.colspan) <= 8 ? Number(attrs.colspan) : undefined;
+      const rowspan = Number.isInteger(attrs.rowspan) && Number(attrs.rowspan) > 1 && Number(attrs.rowspan) <= 30 ? Number(attrs.rowspan) : undefined;
+      const align = attrs.align === "left" || attrs.align === "center" || attrs.align === "right" ? attrs.align : undefined;
+      return <Cell key={key} colSpan={colspan} rowSpan={rowspan} style={{ textAlign: align }}>{children}</Cell>;
+    }
     default: return null;
   }
 }

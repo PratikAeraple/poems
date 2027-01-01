@@ -33,6 +33,7 @@ function blockText(node: RichNode): string {
   if (node.type === "horizontalRule") return "────────────────────────";
   const children = node.content ?? [];
   if (node.type === "bulletList" || node.type === "orderedList") return children.map((item, index) => `${node.type === "bulletList" ? "• " : `${index + 1}. `}${blockText(item)}`).join("\n");
+  if (node.type === "table") return children.map((row) => (row.content ?? []).map((cell) => (cell.content ?? []).map(blockText).join(" / ")).join("  |  ")).join("\n");
   return children.map(blockText).join("");
 }
 

@@ -12,6 +12,7 @@ import Superscript from "@tiptap/extension-superscript";
 import Subscript from "@tiptap/extension-subscript";
 import TextAlign from "@tiptap/extension-text-align";
 import FontFamily from "@tiptap/extension-font-family";
+import { TableKit } from "@tiptap/extension-table";
 import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem, type RichDocument } from "@/lib/rich-content";
 import { writingStats } from "@/lib/writing-stats";
 import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
@@ -81,7 +82,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [findMessage, setFindMessage] = useState("");
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), PoemImage, Underline, TextStyle, WritingTypography, WritingBlockLayout, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
+    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), PoemImage, Underline, TextStyle, WritingTypography, WritingBlockLayout, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TableKit.configure({ table: { resizable: false, renderWrapper: true, cellMinWidth: 72 } }), TextAlign.configure({ types: ["heading", "paragraph"] })],
     content: initial,
     editorProps: { attributes: { class: "writing-studio-content", spellcheck: "true", "aria-label": "Poem writing area" } },
     onUpdate: ({ editor: current }) => {
@@ -171,6 +172,12 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   editor.state.doc.descendants((node, position) => {
     if (node.type.name === "heading") outline.push({ title: node.textContent.slice(0, 100) || "Untitled heading", level: Number(node.attrs.level), position });
   });
+  let activeTableRows = 0;
+  let activeTableColumns = 0;
+  for (let depth = editor.state.selection.$from.depth; depth >= 0; depth--) {
+    const node = editor.state.selection.$from.node(depth);
+    if (node.type.name === "table") { activeTableRows = node.childCount; activeTableColumns = node.firstChild?.childCount ?? 0; break; }
+  }
   const matchingRanges = (current: Editor, query: string) => {
     const segments: EditorTextSegment[] = [];
     current.state.doc.descendants((node, position) => { if (node.isText && node.text) segments.push({ text: node.text, position }); });
@@ -279,6 +286,14 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         {button("Lowercase", false, () => transformSelection("lower"))}
         {button("Title case selection", false, () => transformSelection("title"))}
         <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => { setFindOpen((open) => !open); setMobileToolsOpen(false); }}>Find and replace</button>
+      </div>
+      <div className="writing-tools-group" aria-label="Table tools">
+        <button className="writing-tool" type="button" title="Insert a two-column table with a header row" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run()}>Insert table</button>
+        <button className="writing-tool" type="button" disabled={!activeTableRows || activeTableRows >= 30} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().addRowAfter().run()}>Add table row</button>
+        <button className="writing-tool" type="button" disabled={!activeTableColumns || activeTableColumns >= 8} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().addColumnAfter().run()}>Add table column</button>
+        <button className="writing-tool" type="button" disabled={!activeTableRows} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().toggleHeaderRow().run()}>Toggle header row</button>
+        <select aria-label="Table cell alignment" disabled={!activeTableRows} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} defaultValue="left" onChange={(event) => selectedEditorChain()?.setCellAttribute("align", event.target.value).run()}><option value="left">Cell align · left</option><option value="center">Cell align · centre</option><option value="right">Cell align · right</option></select>
+        <button className="writing-tool" type="button" disabled={!editor.isActive("table")} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().deleteTable().run()}>Delete table</button>
       </div>
       {mediaAssets.length ? <div className="writing-tools-group writing-media-group" aria-label="Insert image"><label className="sr-only" htmlFor="writing-media-choice">Image from media library</label><select id="writing-media-choice" aria-label="Image from media library" value={selectedMediaId} onChange={(event) => setSelectedMediaId(event.target.value)}><option value="">Choose a media image</option>{mediaAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}{asset.isPublic ? " · public" : " · private"}</option>)}</select><button className="writing-tool" type="button" disabled={!selectedMediaId} onClick={() => { const asset = mediaAssets.find((item) => item.id === selectedMediaId); if (!asset) return; editor.chain().focus().insertContent({ type: "poemImage", attrs: { src: `/api/media/${asset.id}`, alt: asset.altText, caption: asset.caption } }).run(); }}>Insert image</button></div> : null}
     </div>

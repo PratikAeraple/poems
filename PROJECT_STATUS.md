@@ -4,9 +4,11 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `7c50447` (`main`); CI `53191796786` is running. Previous isolated browser runs found a Firefox Lora application failure, an overflowing document at 320px, a stale analytics-period selector, and a fixture-dependent chart count. The current source selects text explicitly, reports overflow elements, checks the rendered period label, and asserts measured chart counts without hard-coding fixture totals. A format painter is implemented. Local lint/typecheck, 75 unit tests, audit, and production build pass. Production remains untouched.
+Latest pushed revision: `a2c9956` (`main`). GitHub Actions `53193467981` passed, including Chromium, Firefox, and WebKit. The writer now applies block styles to the preserved selection; the regression suite confirms the selected Punjabi verse supports superscript/subscript. Reading progress records every crossed scroll milestone and treats a short fully visible page as an estimate of 100% visibility. The local structured-table batch passes lint, typecheck, 80 unit tests, production build, and dependency audit. Production remains untouched; the owner will deploy source separately.
 
 ## Latest continuation note — 2027-01-01
+
+Latest verified source checkpoint: `a2c9956` pushed to `main`; Actions `53193467981` succeeded across the full CI workflow. This is source-only work. The local next batch introduces structured tables to the writing studio; it has unit and export tests and awaits final local checks and a new CI run.
 
 The source-only branch continues beyond the historical notes below. `a01101c` is the latest pushed commit at the beginning of this checkpoint; CI run `53163761893` passed all source/database/build/audit stages but its browser stage found a sticky mobile toolbar hit-target issue and shared-fixture concurrency. The current unpushed batch closes the toolbar before the phone-preview interaction and serializes browser projects in CI. It also adds browser-local saved poem links and a safe excerpt-only RSS feed. Local lint, typecheck, 53 unit tests, shell checks, audit, and production build have been run for the save-list batch; RSS and final combined checks are currently being verified. No production deployment or migration has been run.
 

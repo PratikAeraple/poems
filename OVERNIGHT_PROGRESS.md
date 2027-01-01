@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `984c80e` (`main`). CI `53189973415` is validating the local font pack and recent media status test correction. Local source now adds a measured engagement action chart with accurate accessible units and browser coverage; lint/typecheck and all 74 unit tests pass. Production is owner-deployed and unchanged.
+Current pushed source tip: `a2c9956` (`main`). CI `53193467981` passed lint, typecheck, unit/migration/build/audit, and the cross-browser suite; this validates the prior privacy, editor-selection, and analytics scroll milestone work. The current local table editor batch passes lint, typecheck, 80 unit tests, production build, dependency audit, and diff checks; browser verification awaits Actions. Production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -254,3 +254,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED] Native editor selects now snapshot and restore the active text range before changing font, heading, line-spacing, paragraph spacing, or writing direction. This prevents toolbar focus from applying formatting to the wrong paragraph and makes selected text formatting consistent across browser controls. Local lint/typecheck/75 unit tests pass; CI will validate editor behavior.
 - [TESTED] Corrected the upload form’s inaccurate metadata statement. Existing media unit tests create EXIF orientation metadata and verify it is absent from normalized image output; visible upload instructions now match that behavior.
 - [IN PROGRESS] Reading progress now treats a page shorter than the viewport as fully visible and sends all crossed 25/50/75/100% milestones when one scroll event passes several thresholds. A pure helper has unit coverage; it remains explicitly labelled as a visibility estimate rather than proof of reading.
+- [IN PROGRESS] Writing studio table support now inserts and edits accessible tables, validates row/column/cell attributes within strict bounds, renders only semantic `table`/`th`/`td` markup, and preserves table content in text/PDF and Word exports. Parser/render/export tests are added; browser verification is pending.
+- [TESTED] CI `53193467981` passed all browser projects, including the corrected explicit-range superscript/subscript workflow and cross-browser writer font/toolbar assertions. Latest pushed source at that result was `a2c9956`.

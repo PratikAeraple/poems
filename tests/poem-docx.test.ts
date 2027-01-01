@@ -36,6 +36,23 @@ test("Word export preserves safe rich marks and block spacing", async () => {
   assert.match(document, /SHA-256 content checksum/);
 });
 
+test("Word export preserves a small rich table as a bordered Word table", async () => {
+  const bytes = await poemDocx({ title: "A table", author: "Simran", content: "Language\tLine", language: "en", document: { type: "doc", content: [{ type: "table", content: [{ type: "tableRow", content: [
+    { type: "tableHeader", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "Language" }] }] },
+    { type: "tableHeader", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "Line" }] }] },
+  ] }, { type: "tableRow", content: [
+    { type: "tableCell", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "Punjabi" }] }] },
+    { type: "tableCell", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" }] }] },
+  ] }] }] } });
+  const zip = await JSZip.loadAsync(bytes);
+  const document = await zip.file("word/document.xml")?.async("string");
+  assert.ok(document);
+  assert.match(document, /<w:tbl>/);
+  assert.match(document, /<w:tblBorders>/);
+  assert.match(document, /Language/);
+  assert.match(document, /ਸਤ ਸ੍ਰੀ ਅਕਾਲ/);
+});
+
 test("author PDF export builds a paginated PDF from multilingual poem blocks", async () => {
   const bytes = await poemPdf({ title: "ਇੱਕ Title", author: "Simran", content: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ — English\n\nदो पंक्तियाँ اردو", language: "pa", document: { type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 1 }, content: [{ type: "text", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ — English" }] }, { type: "paragraph", content: [{ type: "text", text: "दो पंक्तियाँ اردو" }] }] } });
   assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");

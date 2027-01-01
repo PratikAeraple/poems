@@ -53,10 +53,25 @@ function richParagraph(node: RichNode, font: string, language: string, prefix = 
   return `<w:p><w:pPr>${paragraphStyle}${alignment ? `<w:jc w:val=\"${alignment}\"/>` : ""}${spacing}${indent}${rtl}</w:pPr>${prefix ? run(prefix, font) : ""}${inlineRuns(node.content ?? [], font)}</w:p>`;
 }
 
+function richTable(node: RichNode, font: string, language: string) {
+  const rows = (node.content ?? []).slice(0, 30);
+  const columns = Math.max(1, Math.min(8, ...rows.map((row) => (row.content ?? []).reduce((sum, cell) => sum + (Number.isInteger(cell.attrs?.colspan) ? Number(cell.attrs?.colspan) : 1), 0))));
+  const cellWidth = Math.floor(9360 / columns);
+  const border = "<w:top w:val=\"single\" w:sz=\"4\" w:color=\"D8D1C5\"/><w:left w:val=\"single\" w:sz=\"4\" w:color=\"D8D1C5\"/><w:bottom w:val=\"single\" w:sz=\"4\" w:color=\"D8D1C5\"/><w:right w:val=\"single\" w:sz=\"4\" w:color=\"D8D1C5\"/>";
+  const body = rows.map((row) => `<w:tr>${(row.content ?? []).slice(0, columns).map((cell) => {
+    const colspan = Number.isInteger(cell.attrs?.colspan) ? Math.max(1, Math.min(columns, Number(cell.attrs?.colspan))) : 1;
+    const shading = cell.type === "tableHeader" ? "<w:shd w:fill=\"F1ECE4\"/>" : "";
+    const paragraphs = (cell.content ?? []).map((paragraph) => richParagraph(paragraph, font, language)).join("") || "<w:p/>";
+    return `<w:tc><w:tcPr><w:tcW w:w=\"${cellWidth * colspan}\" w:type=\"dxa\"/>${colspan > 1 ? `<w:gridSpan w:val=\"${colspan}\"/>` : ""}${shading}</w:tcPr>${paragraphs}</w:tc>`;
+  }).join("")}</w:tr>`).join("");
+  return `<w:tbl><w:tblPr><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblBorders>${border}</w:tblBorders></w:tblPr><w:tblGrid>${Array.from({ length: columns }, () => `<w:gridCol w:w=\"${cellWidth}\"/>`).join("")}</w:tblGrid>${body}</w:tbl>`;
+}
+
 function richBody(document: RichDocument, font: string, language: string) {
   const output: string[] = [];
   for (const node of document.content) {
     if (["paragraph", "heading", "blockquote"].includes(node.type)) output.push(richParagraph(node, font, language));
+    else if (node.type === "table") output.push(richTable(node, font, language));
     else if (node.type === "horizontalRule") output.push(`<w:p><w:pPr><w:pBdr><w:bottom w:val=\"single\" w:sz=\"4\" w:space=\"1\" w:color=\"BCA17D\"/></w:pBdr></w:pPr></w:p>`);
     else if (node.type === "bulletList" || node.type === "orderedList") (node.content ?? []).forEach((item, index) => output.push(richParagraph(item, font, language, node.type === "bulletList" ? "• " : `${index + 1}. `)));
     else output.push(richParagraph({ type: "paragraph", content: [node] }, font, language));

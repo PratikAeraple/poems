@@ -418,6 +418,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Document outline", { exact: false }).click();
   await expect(page.locator(".writing-outline button").first()).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.locator(".writing-outline button").first().click();
+  await page.getByRole("button", { name: "Insert table" }).click();
+  await expect(editor.locator("table")).toHaveCount(1);
+  await expect(editor.locator("table tr")).toHaveCount(2);
+  await expect(editor.locator("table th")).toHaveCount(2);
+  await page.getByRole("button", { name: "Add table row" }).click();
+  await expect(editor.locator("table tr")).toHaveCount(3);
+  await page.getByRole("button", { name: "Delete table" }).click();
+  await expect(editor.locator("table")).toHaveCount(0);
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);

@@ -80,3 +80,23 @@ test("structured poem images accept only internal media references and render sa
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "poemImage", attrs: { src: "https://outside.invalid/photo.png", alt: "", caption: "" } }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "poemImage", attrs: { src: "/api/media/clx0123456789abcdefghijkl", alt: "", caption: "", onError: "alert(1)" } }] }), null);
 });
+
+test("bounded structured tables render semantically and preserve a readable text export", () => {
+  const document = parseRichDocument({ type: "doc", content: [{ type: "table", content: [
+    { type: "tableRow", content: [
+      { type: "tableHeader", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "Language" }] }] },
+      { type: "tableHeader", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "Line" }] }] },
+    ] },
+    { type: "tableRow", content: [
+      { type: "tableCell", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "Punjabi" }] }] },
+      { type: "tableCell", attrs: { colspan: 1, rowspan: 1, colwidth: null, align: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" }] }] },
+    ] },
+  ] }] });
+  assert.ok(document);
+  assert.equal(plainTextFromRich(document), "Language\tLine\nPunjabi\tਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  const html = renderToStaticMarkup(createElement(RichPoem, { document }));
+  assert.match(html, /<table><tbody><tr><th>/);
+  assert.match(html, /<td><p>ਸਤ ਸ੍ਰੀ ਅਕਾਲ<\/p><\/td>/);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "table", attrs: { style: "position:fixed" }, content: [{ type: "tableRow", content: [] }] }] }), null);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "table", content: [{ type: "tableRow", content: [{ type: "tableCell", attrs: { rowspan: 2 }, content: [{ type: "paragraph", content: [] }] }] }] }] }), null);
+});

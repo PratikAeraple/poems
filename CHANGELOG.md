@@ -142,3 +142,4 @@
 - Corrected the media upload guidance: normalized images strip embedded camera/location metadata; descriptive alt text and captions are set separately in the library.
 - Stabilized the rich-format browser check by selecting the intended verse text explicitly before applying superscript and subscript.
 - Made scroll-completion estimates account for short pages that fit in the viewport and record every milestone crossed in a single large scroll update.
+- Added safe, structured writing tables with a compact insert/edit toolbar and bounded semantic rendering plus text and Word exports.
