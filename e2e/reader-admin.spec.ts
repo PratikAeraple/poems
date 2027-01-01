@@ -92,7 +92,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const appErrors: string[] = [];
   page.on("pageerror", (error) => {
     const message = error.message;
-    if (!(test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message))) appErrors.push(message);
+    if (!(test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message))) appErrors.push(`${new URL(page.url()).pathname}: ${message}`);
   });
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("test-owner@example.invalid");

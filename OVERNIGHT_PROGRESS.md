@@ -219,6 +219,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Approved comment timestamps are now formatted on the server before crossing into the client component, preventing ICU-dependent server/browser text differences. A new cross-browser CI run will verify this.
 - Local checks and follow-up CI remain pending. Production is unchanged and will be deployed by the owner.
 
+- CI `53186447605` used the prior strict text expectation and reported the editor’s intentional trailing stanza newline after `[Image]`; local assertion now permits trailing whitespace and still requires exactly the image marker. The test also records the URL path with each uncaught browser error so any repeated hydration failure is attributed to its originating route.
+
 
 ### Accessible analytics breakdown interaction — 2027-01-01
 
