@@ -10,7 +10,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Consent-first visitor/session/page tracking; decline and withdrawal; administrator exclusion; validated same-origin endpoints. Existing analytics security, browser, retention, and archive tests.
 - [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.
 - [TESTED] Weekly 7/30-day cohort retention uses first-seen cohorts, return sessions within each window, maturity-specific denominators, and the configured detail-retention boundary. Isolated database/browser assertions passed in CI run `53069532290`.
-- [TODO] Deeper individual page journeys and session/event filtering; table sort/column controls.
+- [IN PROGRESS] Session list now has bounded search across session/visitor references, source, browser, and device filters with server-side 50-row pagination; local lint/typecheck/unit pass. Playwright assertions are added and wait for CI.
+- [TODO] Deeper individual page journeys and event filtering; table sort/column controls.
 - [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
 - [TESTED LOCALLY] Responsive page-view trend chart with keyboard/pointer focusable points, live point readout, peak summary, and table alternative. Lint, typecheck, 36 unit tests, and production build passed; isolated browser CI remains pending.
 - [TODO] More chart families, accessible comparisons, expanded campaign and poem reports.

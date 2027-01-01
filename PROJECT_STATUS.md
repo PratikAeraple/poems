@@ -8,6 +8,8 @@ The repository is at `e870e81a4e5502476464ae1f033e1e3fdbe4b841` before the curre
 
 Current local chart batch adds a responsive, keyboard-focusable daily page-view trend chart and accessible table alternative. Lint, typecheck, 36 unit tests, and production build pass. The chart batch still needs isolated browser CI and a commit. Source phases 3–10 remain substantially incomplete; see `OVERNIGHT_PROGRESS.md` for task statuses.
 
+Session filtering is the active source batch: bounded reference/source/browser/device filtering and server pagination have been added, with an isolated browser assertion pending the next CI run.
+
 No newly deployed production revision is claimed. Deployment is intentionally left to the owner.
 
 ## Current phase

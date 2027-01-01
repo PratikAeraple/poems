@@ -120,6 +120,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".analytics-trend-readout")).toContainText("page view");
   await page.getByText("View daily values as a table").click();
   await expect(page.getByRole("table", { name: "Daily recorded page views" })).toBeVisible();
+  await page.goto("/admin/analytics/sessions?range=all");
+  await page.getByLabel("Session or visitor reference").fill("E2ECHARTS01");
+  await page.getByLabel("Source", { exact: true }).fill("direct");
+  await page.getByRole("button", { name: "Filter sessions" }).click();
+  await expect(page.getByRole("link", { name: "E2ECHARTS01" })).toBeVisible();
+  await expect(page.getByText("1 matching sessions")).toBeVisible();
   await page.goto("/admin/analytics/retention");
   await expect(page.getByRole("heading", { name: "Weekly return cohorts" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "1 (100%)" })).toBeVisible();
