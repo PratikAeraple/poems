@@ -7,6 +7,8 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   expect(campaignWrite.status()).toBe(401);
   const retentionWrite = await page.request.post("/api/admin/analytics/settings", { data: { detailRetentionDays: 120 } });
   expect(retentionWrite.status()).toBe(401);
+  const poemExport = await page.request.get("/api/admin/exports/poem?id=not-a-real-id&format=json");
+  expect(poemExport.status()).toBe(401);
   const events: number[] = [];
   page.on("request", (request) => { if (request.url().endsWith("/api/analytics/events")) events.push(Date.now()); });
   await page.goto("/");

@@ -63,3 +63,4 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 - Additional overnight source work: administrator-configurable, audited protection settings scoped to public poems; Unicode-aware editor word/character/stanza/read-time counts; retained visitor totals now include all retained sessions rather than only the latest 50. No production deployment was attempted.
 - CI verified the configurable protection round-trip across all 3 browser engines (run `53071675262`) and Unicode writing statistics/visitor summaries plus all existing E2E checks (run `53071892701`).
+- Added admin-only individual plain-text, Markdown and JSON poem exports (including structured rich document JSON) with no-store responses and content checksums. Local tests pass; CI browser verification is pending.

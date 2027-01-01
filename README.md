@@ -36,3 +36,6 @@ The existing BruteHost application is deployed behind the existing private Cloud
 ## Ownership and rights
 
 No open-source license is applied. Source and infrastructure are maintained by Pratik Aeraple. Simran owns the published literary identity and original writing. No unpublished writing or production content is included in this repository.
+
+
+Author exports are available under **Admin → Author exports**. Individual text, Markdown, and structured JSON downloads include a content checksum; downloaded files may contain unpublished writing and must be stored privately. See [EXPORTS.md](EXPORTS.md).

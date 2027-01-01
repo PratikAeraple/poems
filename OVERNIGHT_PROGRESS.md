@@ -46,7 +46,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 8 — author publishing tools
 
 - [TODO] Poetry card templates/editor and verified PNG/JPEG export.
-- [TODO] PDF/DOCX/TXT/Markdown/JSON/ZIP author export centre with checksums and safe archives.
+- [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, browser authorization and download assertions are in CI.
+- [TODO] PDF/DOCX/ZIP bulk archive and complete manuscript generator.
 - [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
 
 ## Phase 9 — security, operations, and quality

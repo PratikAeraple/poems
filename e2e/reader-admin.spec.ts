@@ -191,6 +191,17 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("draft", { exact: true }).first()).toBeVisible();
   const draftUrl = page.url();
   const poemId = draftUrl.split("/").at(-1);
+  const textExport = await page.request.get(`/api/admin/exports/poem?id=${poemId}&format=txt`);
+  expect(textExport.status()).toBe(200);
+  expect(textExport.headers()["cache-control"]).toContain("no-store");
+  expect(await textExport.text()).toContain("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  const jsonExport = await page.request.get(`/api/admin/exports/poem?id=${poemId}&format=json`);
+  expect(jsonExport.status()).toBe(200);
+  const exportRecord = await jsonExport.json() as { revisionSha256: string; content: string; contentJson: { type?: string } | null; status: string };
+  expect(exportRecord.revisionSha256).toMatch(/^[a-f0-9]{64}$/);
+  expect(exportRecord.content).toContain("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  expect(exportRecord.contentJson?.type).toBe("doc");
+  expect(exportRecord.status).toBe("DRAFT");
   await page.goto(`/admin/poems/${poemId}/edit`);
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.locator(".admin-page-title .eyebrow")).toContainText("published");

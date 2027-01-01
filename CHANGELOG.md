@@ -49,3 +49,4 @@
 - Added administrator-configurable, audited public poem protection settings for scoped copy, context-menu, drag, shortcut, print, watermark and hidden-tab behavior.
 - Added Unicode-aware live writer counts for words, characters, stanzas and estimated reading minutes; visitor profiles now summarize all retained sessions while showing a bounded recent timeline.
 - Verified the protection settings round trip in Chromium, Firefox and WebKit; hidden-tab concealment remains a separate optional control.
+- Added an administrator-only author export centre for individual Unicode poem text, Markdown and structured JSON downloads.
