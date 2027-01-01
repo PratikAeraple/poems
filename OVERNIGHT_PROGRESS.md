@@ -9,6 +9,7 @@
 - [IMPLEMENTED, LOCAL] Poetry-card canvas overflow is now explicit: exported PNG/JPEG is blocked while any selected lines are omitted, and the author gets a clear instruction to shorten the excerpt or reduce its size. E2E covers the overlong and recovered cases; lint/typecheck/92 unit tests pass, with CI pending.
 - [IMPLEMENTED, LOCAL] The card studio can remove a selected browser-local custom template after confirmation. E2E covers saving and removal; cross-browser CI is pending.
 - [IMPLEMENTED, LOCAL] Release preflight now accepts only the newest exact-SHA `CI` workflow result. Older success no longer overrides a later queued, running, or failed attempt; unit tests cover ordering, workflow filtering, and missing states. Shell checks, lint, typecheck, and 95 unit tests pass; CI pending.
+- CI run `53212293485` exposed a stale E2E summary-text selector after the visitor column panel was relabelled; the browser workflow stopped at that selector before exercising reorder. The selector now matches the visible label; rerun with the latest source.
 
 Current pushed source tip at checkpoint start: `7bd3c11` (`main`). CI `53208825622` passed all checks, Chromium/Firefox/WebKit and production-image runtime smoke. CI `53209394000` exposed a browser-test collision with the existing comment throttle; the regression now uses an isolated context. Production remains owner-operated and unchanged.
 

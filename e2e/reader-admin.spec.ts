@@ -309,12 +309,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
   const visitorTable = page.getByRole("table");
   await expect(visitorTable.getByRole("columnheader", { name: "Browser" })).toBeVisible();
-  await page.getByText("Choose table columns").click();
+  await page.getByText("Choose and order table columns").click();
   await page.getByRole("checkbox", { name: "Browser" }).uncheck();
   await expect(visitorTable.getByRole("columnheader", { name: "Browser" })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("table").getByRole("columnheader", { name: "Browser" })).toHaveCount(0);
-  await page.getByText("Choose table columns").click();
+  await page.getByText("Choose and order table columns").click();
   await page.getByRole("checkbox", { name: "Browser" }).check();
   await expect(page.getByRole("table").getByRole("columnheader", { name: "Browser" })).toBeVisible();
   const visitorHeaders = page.getByRole("table").getByRole("columnheader");
