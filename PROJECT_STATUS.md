@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `d26e1fc` (`main`); CI `53200565539` has passed source, unit, migration, and audit stages and is building. This revision adds synchronous editor-menu closure, visitor protection-event filtering, and a persistent visitor column picker that keeps complete mobile cards. The current local follow-up adds unit-tested validation for stored column preferences; lint/typecheck and 86 unit tests pass. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `332338d` (`main`); CI `53200802710` passed lint, typecheck, 86 unit tests, migration, and audit and is installing browser engines. It includes tested safe visitor column selection. Local print-protection follow-up adds the current year to the replacement notice and verifies print media hides poem text and displays the canonical notice. Local lint/typecheck, 86 unit tests, build, audit, and diff checks pass. Production remains untouched and owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

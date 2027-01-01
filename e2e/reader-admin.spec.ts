@@ -204,6 +204,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".protected-writing")).toHaveClass(/is-unselectable/);
   await expect(page.locator(".is-print-restricted")).toHaveCount(1);
   await expect(page.locator(".print-only")).toHaveCSS("display", "none");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".protected-writing")).toBeHidden();
+  await expect(page.locator(".print-only")).toBeVisible();
+  await expect(page.locator(".print-only")).toContainText(`© ${new Date().getFullYear()} Simran. All rights reserved.`);
+  await expect(page.locator(".print-only")).toContainText("https://poems.brutehack.com/poems/test-poem-synthetic");
+  await page.emulateMedia({ media: "screen" });
   await page.goto("/admin/analytics");
   await expect(page.getByRole("heading", { name: "Reader activity" })).toBeVisible();
   await expect(page.getByText("Only activity from visitors who accepted analytics is included.")).toBeVisible();

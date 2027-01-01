@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import type { ContentProtectionSettings } from "@/lib/content-protection";
 
-export function ProtectedPoem({ children, title, language, authorName = "Simran", canonicalUrl, settings }: { children: ReactNode; title: string; language: string; authorName?: string; canonicalUrl: string; settings: ContentProtectionSettings }) {
+export function ProtectedPoem({ children, title, language, authorName = "Simran", year, canonicalUrl, settings }: { children: ReactNode; title: string; language: string; authorName?: string; year: number; canonicalUrl: string; settings: ContentProtectionSettings }) {
   const [notice, setNotice] = useState(false);
   const [copied, setCopied] = useState(false);
   const [concealed, setConcealed] = useState(false);
@@ -46,7 +46,7 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
     <article className={`poem-protection-frame${concealed ? " poem-concealed" : ""}${active && settings.restrictPrinting ? " is-print-restricted" : ""}`}>
       {active && settings.watermarkEnabled ? <div className={`watermark-tile${settings.repeatedWatermark ? " is-repeated" : ""}`} aria-hidden="true" style={{ opacity: settings.watermarkOpacity, transform: `translate(-50%,-50%) rotate(${settings.watermarkRotation}deg)` }}>{Array.from({ length: settings.repeatedWatermark ? 18 : 1 }, (_, index) => <span key={index}>{watermark}</span>)}</div> : null}
       <div className={`poem-text protected-writing${active && settings.disableSelection ? " is-unselectable" : ""}${active && settings.blockDrag ? " blocks-drag" : ""}`} lang={language} dir={language === "ur" ? "rtl" : "auto"} onCopy={active && settings.blockCopy ? block("copy") : undefined} onCut={active && settings.blockCopy ? block("cut") : undefined} onContextMenu={active && settings.blockContextMenu ? block("context_menu") : undefined} onDragStart={active && settings.blockDrag ? block("drag") : undefined}>{children}</div>
-      {active && settings.restrictPrinting ? <div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© {authorName}. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div> : null}
+      {active && settings.restrictPrinting ? <div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© {year} {authorName}. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div> : null}
     </article>
     <button className="text-link share-link" type="button" onClick={share}>{copied ? "Link copied" : "Share this page"}</button>
     {notice ? <div className="poem-notice" role="status">{settings.warningMessage}<small>© {authorName}. All rights reserved. Please share the original link.</small><button type="button" onClick={share}>Share link</button></div> : null}

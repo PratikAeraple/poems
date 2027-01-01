@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `d26e1fc` (`main`). CI `53200565539` passed lint, typecheck, shell, unit, migration, and audit, and is building. Its browser matrix will verify synchronous editor menu closure, protection-event filtering, and the persistent visitor column picker. A small follow-up extracts bounds-safe browser column preference parsing with unit coverage; current local lint/typecheck and 86 unit tests are passing, with build and CI pending. Production remains owner-operated and unchanged.
+Current pushed source tip: `332338d` (`main`). CI `53200802710` passed lint, typecheck, shell, 86 unit tests, migration, and audit and is installing browser engines. Its browser matrix checks synchronous editor menu closure, protection-event filtering, and the persistent visitor column picker. Local print-protection follow-up now shows the current year in the copyright replacement and tests print-mode concealing poem text and displaying the canonical notice; local lint/typecheck, 86 unit tests, build, audit, and diff checks pass. New CI pending. Production remains owner-operated and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -28,7 +28,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 ## Phase 4 — protection and copyright
 
-- [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
+- [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests. Print mode now has cross-browser regression assertions for poem concealment, replacement notice, current year, and canonical link (current local source; CI pending).
 - [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; E2E/settings CI run `53071675262` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and browser tests passed full CI `53152444923` across Chromium, Firefox, and WebKit. A previous failure was an outdated random fixture expectation and was corrected.
 - [TESTED] Consented, same-origin, deduplicated protection interaction capture (`copy`, `cut`, context menu, drag, print/save shortcuts) stores only event type and poem/page association; the owner can disable logging separately. E2E checked accepted-consent ingestion and that withdrawal prevents later events; CI `53152444923` passed. No clipboard or selected text is sent.
