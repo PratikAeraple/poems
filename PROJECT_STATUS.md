@@ -235,3 +235,5 @@ The latest pushed source tip before the current local checkpoint is `8d768fb`. C
 CI `53188004321` passed the analytics source-page/browser flow after removing the React 19 SVG `<title>` mismatch. A remaining E2E media heading ambiguity is now scoped to the expected “Edit writing” H1. Campaign reporting aggregates only matched saved campaign keys to keep low-volume campaigns visible. The next source batch adds bounded paragraph spacing in the editor, sanitized rich renderer, and document exports; validation pending.
 
 The writing editor now has safe block-level paragraph spacing controls with author DOCX/PDF and public-renderer preservation (commit `5a79908`, local 73/73 unit tests; CI pending). A subsequent local source batch adds constrained `auto/ltr/rtl` block direction, same safety boundaries, and multilingual export handling; browser and CI verification are pending.
+
+The local follow-up adds a small measured top-10 bar visualization to aggregate PDF reports, plus explicit block RTL/LTR direction in the editor and multilingual exports. Unit tests pass; the report/browser CI validation is pending.

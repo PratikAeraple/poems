@@ -85,6 +85,32 @@ export async function analyticsPdf(rows: AnalyticsReportRows, reportName: string
   };
   drawBranding();
   const headings = rows[0] ?? [];
+  const metricColumn = headings.findIndex((value) => /^(?:views|sessions|visitor records)$/i.test(String(value)));
+  if (metricColumn > 0 && rows.length > 1) {
+    const chartRows = rows.slice(1).map((row) => ({ label: String(row[0] ?? "Unknown").replace(/[\r\n\t]+/g, " ").slice(0, 72), value: Number(row[metricColumn]) })).filter((row) => Number.isFinite(row.value) && row.value >= 0).sort((a, b) => b.value - a.value).slice(0, 10);
+    document.fillColor("#1f2937").font("Helvetica-Bold").fontSize(10).text(`Top measured ${String(headings[metricColumn]).toLowerCase()} · top 10`, margin, document.y + 2);
+    document.y += 19;
+    const labelWidth = Math.min(205, pageWidth * 0.32);
+    const countWidth = 46;
+    const barX = margin + labelWidth;
+    const barWidth = Math.max(80, pageWidth - labelWidth - countWidth - 8);
+    const maximum = Math.max(1, ...chartRows.map((row) => row.value));
+    if (chartRows.some((row) => row.value > 0)) {
+      for (const row of chartRows) {
+        const y = document.y + 1;
+        document.fillColor("#334155").font(pdfFontFor(row.label)).fontSize(7).text(row.label, margin, y + 2, { width: labelWidth - 8, height: 13, lineBreak: false, ellipsis: true });
+        document.fillColor("#e8dfd1").rect(barX, y, barWidth, 12).fill();
+        if (row.value > 0) document.fillColor("#733d46").rect(barX, y, Math.max(2, barWidth * row.value / maximum), 12).fill();
+        document.fillColor("#1f2937").font("Helvetica").fontSize(7).text(String(row.value), barX + barWidth + 5, y + 2, { width: countWidth - 5, height: 13, lineBreak: false });
+        document.y = y + 18;
+      }
+    } else {
+      document.fillColor("#64748b").font("Helvetica").fontSize(8).text("No measured activity in this period.", margin, document.y, { width: pageWidth });
+      document.y += 17;
+    }
+    document.fillColor("#64748b").font("Helvetica").fontSize(7).text("Bars use recorded aggregate counts; they do not represent unique identities or unconsented visits.", margin, document.y + 2, { width: pageWidth });
+    document.y += 18;
+  }
   const columnWidth = pageWidth / Math.max(1, headings.length);
   const drawRow = (cells: Array<string | number>, header: boolean) => {
     const height = header ? 25 : 28;

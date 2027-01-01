@@ -129,3 +129,4 @@
 - Analytics visitor histories now paginate sessions, and previous-period page/session totals include archived aggregates without claiming retained unique-browser precision outside the retention window.
 - Corrected the React 19 analytics breakdown SVG hydration mismatch by removing the nested SVG `<title>` while preserving accessible labels and keyboard interaction. Saved campaign reporting now includes retained consented sessions, page views, and mean active duration. The editor adds bounded paragraph spacing controls and preserves them in safe public rendering and author PDF/DOCX exports.
 - Added explicit automatic, left-to-right, and right-to-left writing direction controls for paragraph/heading blocks; safe public rendering and Word/PDF exports honor the selected direction.
+- Aggregate analytics PDF exports now include a top-10 chart built from the same recorded count dimension as the table, and state clearly when the selected period has no activity.
