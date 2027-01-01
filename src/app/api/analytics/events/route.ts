@@ -18,7 +18,7 @@ const SESSION = "poems-analytics-session";
 const heartbeatTimes = new Map<string, number>();
 
 const eventSchema = z.object({
-  kind: z.enum(["pageview", "heartbeat", "milestone", "protection"]),
+  kind: z.enum(["pageview", "heartbeat", "milestone", "protection", "share"]),
   pageId: z.string().uuid().optional(),
   path: z.string().max(512),
   title: z.string().max(160).optional(),
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
     // observes the tombstone and cannot recreate any child records.
     await tx.$queryRaw<{ lock: string }[]>(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${visitorId}, 0))::text AS lock`);
     let publicPoem: { id: string } | null = null;
-    if (parsed.data.kind === "pageview" && path.startsWith("/poems/")) {
+    if ((parsed.data.kind === "pageview" || parsed.data.kind === "share") && path.startsWith("/poems/")) {
       const slug = path.slice("/poems/".length);
       publicPoem = slug && !slug.includes("/") ? await tx.poem.findFirst({ where: { slug, status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: now } }, select: { id: true } }) : null;
       if (!publicPoem) return response(404);
@@ -144,6 +144,15 @@ export async function POST(request: Request) {
       const page = await tx.analyticsPageView.findFirst({ where: { sessionId: session.id, path, poemId: { not: null } }, orderBy: { arrivedAt: "desc" }, select: { id: true, poemId: true } });
       if (!page?.poemId) return response(404);
       await tx.analyticsEvent.createMany({ data: [{ visitorId, sessionId: session.id, pageViewId: page.id, poemId: page.poemId, type: `blocked_${parsed.data.protectionType}`, occurredAt: now }], skipDuplicates: true });
+      return response();
+    }
+
+    if (parsed.data.kind === "share") {
+      if (!session) return response(409);
+      if (!publicPoem) return response(404);
+      const page = await tx.analyticsPageView.findFirst({ where: { sessionId: session.id, path, poemId: publicPoem.id }, orderBy: { arrivedAt: "desc" }, select: { id: true } });
+      if (!page) return response(404);
+      await tx.analyticsEvent.create({ data: { visitorId, sessionId: session.id, pageViewId: page.id, poemId: publicPoem.id, type: "share_link", occurredAt: now } });
       return response();
     }
 

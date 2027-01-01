@@ -34,6 +34,14 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   });
   await page.goto("/poems/test-poem-synthetic");
   expect((await pageView).status()).toBe(204);
+  await page.evaluate(() => Object.defineProperty(navigator, "share", { configurable: true, value: async () => undefined }));
+  const shareEvent = page.waitForResponse((response) => {
+    const request = response.request();
+    if (!request.url().endsWith("/api/analytics/events") || request.method() !== "POST") return false;
+    try { return (JSON.parse(request.postData() ?? "{}") as { kind?: string }).kind === "share"; } catch { return false; }
+  });
+  await page.getByRole("button", { name: "Share this page" }).click();
+  expect((await shareEvent).status()).toBe(204);
   const protection = page.waitForResponse((response) => {
     const request = response.request();
     if (!request.url().endsWith("/api/analytics/events") || request.method() !== "POST") return false;

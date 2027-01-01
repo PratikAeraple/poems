@@ -11,7 +11,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.
 - [TESTED] Weekly 7/30-day cohort retention uses first-seen cohorts, return sessions within each window, maturity-specific denominators, and the configured detail-retention boundary. Isolated database/browser assertions passed in CI run `53069532290`.
 - [TODO] Deeper individual page journeys and event filtering; table sort/column controls.
-- [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
+- [IN PROGRESS] The engagement report now combines consented share events with separate actual like and moderated-comment counts; an E2E case checks an opted-in link share. Broader report/chart comparisons remain TODO.
 - [TESTED] Responsive page-view trend chart with keyboard/pointer focusable points, live point readout, peak summary, and table alternative. CI `53149619632` passed including Chromium/Firefox/WebKit browser assertions.
 - [TESTED] The overview trend compares recorded daily page views and sessions, merging archived session counts with retained details and adding a shared scale, dual legend, and table column. Isolated chart, archive fixture, and recent-event report browser checks passed CI `53153483729`.
 - [TESTED] Server-side session search by session or visitor reference, source/browser/device filters, and 50-row pagination. Isolated browser assertion and CI `53150056205` passed.
@@ -98,3 +98,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).
 
 - 2027-01-01: Added audited public reader comment moderation as a new additive Prisma model/migration, pending-only submission API, approved-only display, no-email form, same-origin and size checks, one-minute browser-token throttling, and responsive owner moderation screen. Added E2E submission/approval coverage and corrected the compact-toolbar post-reload test. Local source validation passed; CI pending.
+
+- 2027-01-01: Connected successful public poem link sharing to consent-gated `share_link` events and added separately counted likes/approved/pending comments to the admin engagement view. Local lint/typecheck/51 unit tests/build pass; CI pending.

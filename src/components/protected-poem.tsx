@@ -36,6 +36,7 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
     try {
       if (navigator.share) await navigator.share({ title, url });
       else { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
+      void fetch("/api/analytics/events", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "share", path: window.location.pathname }), keepalive: true }).catch(() => undefined);
     } catch { /* Dismissal or unavailable share target is not an application error. */ }
   }
   const block = (protectionType: "copy" | "cut" | "context_menu" | "drag") => (event: React.SyntheticEvent) => { event.preventDefault(); showNotice(); recordProtectionEvent(protectionType); };

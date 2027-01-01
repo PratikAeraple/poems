@@ -113,3 +113,5 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Source tip before this batch was `d4d3a23`; CI `53160660628` passed lint/typecheck, Prisma migration, unit tests, build and audit, then exposed an editor E2E assumption: mobile formatting tools intentionally collapse after mount/reload. The E2E flow now explicitly opens them again.
 - Added pending-by-default public comments, same-origin/size/field validation, browser-token rate limiting without stored IP or email, approved-only public rendering, and audited admin moderation. The migration is additive. Prisma format/validate/generate, lint, typecheck, all 51 unit tests, production build and audit pass locally. Full cross-browser/database CI is pending.
 - Production remains untouched by this source assignment. Deployment and migration are for the owner’s later release operation.
+
+- Continued Phase 3: successful poem shares are recorded only through the existing consent-checked analytics route, while likes and moderated comments are shown as separate non-analytics-consent engagement counts. The analytics E2E covers an accepted visitor share.

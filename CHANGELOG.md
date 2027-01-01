@@ -81,3 +81,4 @@
 
 - Added a moderated public poem-comment workflow: consent-independent submission without email/IP collection, same-origin and byte limits, pending-only visibility, one-minute browser-token throttling, audited administrator moderation, and responsive status queues.
 - Corrected the writing recovery E2E workflow to reopen the compact formatting disclosure after its intentional collapsed reset.
+- Connected successful poem link shares to consent-gated analytics and added actual poem-like and comment moderation totals to engagement reporting, clearly separated from analytics-consented events.
