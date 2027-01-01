@@ -103,6 +103,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/system/health");
   await expect(page.locator(".admin-content h2")).toHaveText("System health");
   await expect(page.getByText("Database", { exact: true })).toBeVisible();
+  await page.goto("/admin");
   const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "poems-test-session");
   expect(sessionCookie?.httpOnly).toBe(true);
   expect(sessionCookie?.sameSite).toBe("Strict");
@@ -174,6 +175,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Scroll completion estimate", { exact: true })).toBeVisible();
   await expect(page.getByText("Most popular collection", { exact: true })).toBeVisible();
   await expect(page.getByText("Top traffic source", { exact: true })).toBeVisible();
+  await page.goto("/admin/analytics/geography");
+  await expect(page.getByText(/Location collection is disabled until an authenticated trusted-proxy boundary is available/i)).toBeVisible();
+  await page.goto("/admin/analytics");
   const chartPoint = page.locator(".analytics-trend-point").first();
   await expect(chartPoint).toBeVisible();
   await expect(page.locator(".analytics-trend")).toHaveAttribute("aria-label", /page views and sessions/);

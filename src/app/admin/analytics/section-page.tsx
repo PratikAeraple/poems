@@ -15,7 +15,7 @@ const sections: Record<string, { title: string; description: string }> = {
   sessions: { title: "Individual sessions", description: "Consent-based visits with measured page activity." },
   pages: { title: "Page analytics", description: "Internal page views and visible active time. No external browsing is tracked." },
   poems: { title: "Poem analytics", description: "Public poem opens and approximate reading engagement." },
-  geography: { title: "Geographic analytics", description: "Approximate country totals when Cloudflare supplies a country code. City-level location is unavailable." },
+  geography: { title: "Geographic analytics", description: "Location collection is disabled until an authenticated trusted-proxy boundary is available. No visitor IP or location is currently recorded." },
   devices: { title: "Devices and browsers", description: "Coarse user-agent categories and visitor-selected browser dimensions." },
   sources: { title: "Traffic sources", description: "Referrer domain and allowlisted campaign source, medium, and campaign values." },
   reading: { title: "Reading behaviour", description: "Active visible time and maximum scroll milestones are engagement estimates." },
