@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `5835eac` (`main`). CI `53186029386` is testing image normalization, strict draft persistence assertions, and server-formatted comment dates; its non-browser steps passed and browser execution is in progress. Local uncommitted work adds keyboard/touch/pointer analytics breakdown bars, a live readout, table fallback, and browser coverage. Local lint, typecheck, and 73 unit tests pass; build and next CI run are pending. Production is owner-deployed and unchanged.
+Current pushed source tip: `984c80e` (`main`). CI `53189973415` is validating the local font pack and recent media status test correction. Local source now adds a measured engagement action chart with accurate accessible units and browser coverage; lint/typecheck and all 74 unit tests pass. Production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -16,6 +16,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] The overview trend compares recorded daily page views and sessions, merging archived session counts with retained details and adding a shared scale, dual legend, and table column. Isolated chart, archive fixture, and recent-event report browser checks passed CI `53153483729`.
 - [TESTED] Server-side session search by session or visitor reference, source/browser/device filters, and 50-row pagination. Isolated browser assertion and CI `53150056205` passed.
 - [TODO] More chart families, accessible comparisons, expanded campaign and poem reports.
+- [IN PROGRESS] Consent-based engagement reports now include a measured interactive breakdown chart with complete counts retained in the table and accessible readouts labelled as actions, not sessions. Browser coverage exercises keyboard focus. Local checks passed; CI pending.
 - [TESTED] Authenticated aggregate CSV/XLSX/PDF downloads with formula-safe inline spreadsheet text, report metadata, bundled Devanagari/Gurmukhi/Urdu PDF fonts, openpyxl/PDF parser checks, and CI run `53070528845`.
 - [BLOCKED] Country/city/ISP/IP reporting until an authenticated trusted proxy boundary replaces/isolates shared Tunnel ingress; never trust forwarded headers directly.
 - [TODO] Add geographic database lifecycle/status only after a trusted origin data contract exists.

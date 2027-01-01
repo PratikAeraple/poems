@@ -66,6 +66,12 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
+  await page.goto("/admin/analytics/engagement");
+  await expect(page.getByRole("heading", { name: "Measured engagement actions" })).toBeVisible();
+  const engagementChart = page.getByRole("group", { name: /Measured engagement actions/ });
+  await expect(engagementChart).toBeVisible();
+  await engagementChart.getByRole("button").first().focus();
+  await expect(page.locator(".analytics-breakdown .analytics-trend-readout")).toContainText("recorded actions");
   await page.goto("/admin/analytics/visitors");
   const visitorProfile = page.locator('a[href^="/admin/analytics/visitors/"]:visible').first();
   await expect(visitorProfile).toBeVisible();

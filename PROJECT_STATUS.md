@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `b0895a2cf7a0594bd2a67c6b0ab83f41c49ef1b1`. CI run `53167734664` completed with code/migration/build stages successful and browser assertions failing on the appearance accent target and a stale guestbook retry fixture. Local test fixes now target the accent sample and generate an attempt-specific fixture. The unpushed book-manuscript batch adds an additive schema/migration, snapshot-based project and chapter management, ordering/page-break actions and private EPUB/DOCX/PDF/Markdown/TXT exports. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell checks, audit and production build pass; browser/migration CI is pending. Production remains unchanged.
+Latest pushed revision: `984c80e` (`main`); current font/editor CI run `53189973415` is in progress. The source-only continuation has pushed through self-hosted writing fonts, explicit RTL/LTR blocks and rich export preservation, campaign/analytics PDF charts, layout/browser fixes, media revision-safe deletion, manuscript tools, first-party analytics, and additional features recorded in `OVERNIGHT_PROGRESS.md`. The working tree currently contains an engagement report chart and a regression assertion for its unit labels; local lint, typecheck and 74 unit tests pass. CI-backed browser/migration checks are the release gate. Production remains untouched for owner-operated deployment.
 
 ## Latest continuation note — 2027-01-01
 

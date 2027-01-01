@@ -131,3 +131,5 @@
 - Added explicit automatic, left-to-right, and right-to-left writing direction controls for paragraph/heading blocks; safe public rendering and Word/PDF exports honor the selected direction.
 - Aggregate analytics PDF exports now include a top-10 chart built from the same recorded count dimension as the table, and state clearly when the selected period has no activity.
 - Added locally hosted editorial, sans-serif, and handwriting typefaces to the editor family picker; no font CDN requests are needed.
+- Added an accessible measured engagement chart with accurate action units and keyboard coverage; the detailed count table remains complete.
+- Fixed the media-delete browser assertion to target its specific live status region when an upload status is also present.
