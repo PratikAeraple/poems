@@ -17,6 +17,7 @@ async function main() {
     await db.poem.upsert({ where: { slug }, update: { protectionOverride: Prisma.DbNull }, create: { title: `Synthetic protection fixture ${project}`, slug, content: "This synthetic poem checks its own protection override.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });
   }
   await db.poem.upsert({ where: { slug: "test-poem-scheduled" }, update: {}, create: { title: "A Due Scheduled Test Piece", slug: "test-poem-scheduled", content: "A synthetic scheduled test fixture.", status: "SCHEDULED", scheduledAt: new Date(Date.now() - 60_000), language: "en", writingType: "poem" } });
+  await db.poem.upsert({ where: { slug: "test-poem-private-draft" }, update: { status: "DRAFT", visibility: "PRIVATE", publishedAt: null }, create: { title: "Private draft sitemap fixture", slug: "test-poem-private-draft", content: "This test-only private draft must never be indexed.", status: "DRAFT", visibility: "PRIVATE", language: "en", writingType: "poem" } });
   const old = new Date(Date.now() - 100 * 24 * 60 * 60_000);
   const visitorId = "e2e-analytics-retention-fixture";
   const sessionId = "e2e-analytics-retention-session";

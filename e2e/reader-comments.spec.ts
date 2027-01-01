@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import * as OTPAuth from "otpauth";
 
 test("reader comments require review and an administrator can approve one", async ({ page }) => {
-  const suffix = `${test.info().project.name}-${test.info().retry}-${Date.now()}`;
+  // Keep fixture names stable across Playwright retries so a first attempt's
+  // approved record remains the record asserted by a retry.
+  const suffix = `${test.info().project.name}-${test.info().testId.slice(0, 12)}`;
   const name = `Reader ${suffix}`;
   const body = `A moderated reader comment ${suffix}`;
   await page.goto("/poems/test-poem-synthetic");

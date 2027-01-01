@@ -26,6 +26,11 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const sitemapXml = await sitemap.text();
+  expect(sitemapXml).toContain("/poems/test-poem-synthetic");
+  expect(sitemapXml).not.toContain("/poems/test-poem-private-draft");
   await expect(page.getByRole("progressbar", { name: "Page reading progress" })).toBeVisible();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
   await page.getByRole("button", { name: "Increase text size" }).click();
@@ -222,7 +227,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/publishing/cards");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Poetry cards");
   await expect(page.getByLabel("Template").locator("option")).toHaveCount(10);
-  await page.getByLabel("Poem").selectOption({ label: "A Synthetic Test Poem" });
+  await page.getByLabel("Poem to include in card").selectOption({ label: "A Synthetic Test Poem" });
   await expect(page.locator("canvas[aria-label^='A Synthetic Test Poem']")).toBeVisible();
   await page.getByLabel("Save this design").fill(`Card ${projectName}`);
   await page.getByRole("button", { name: "Save custom template on this device" }).click();
@@ -237,7 +242,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: "Theme and reading layout" })).toBeVisible();
   await expect(page.getByText("LIVE LIGHT PREVIEW")).toBeVisible();
   if (test.info().project.name === "chromium") {
-    await page.locator('input[name="light.accent"]').fill("#2266cc");
+    await page.locator('input[name="light.accent"]').evaluate((node) => {
+      const input = node as HTMLInputElement;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "#2266cc");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     await expect(page.locator(".appearance-preview-grid section").first()).toHaveCSS("color", "rgb(34, 102, 204)");
     await page.getByRole("button", { name: "Save appearance" }).click();
     await expect(page.getByRole("status")).toContainText("Appearance saved");

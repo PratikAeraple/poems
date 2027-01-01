@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip before this local batch: `c721a74` (`main`). CI `53166221145` passed lint, typecheck, shell/unit, migrations, audit, build, and sequential Chromium/Firefox/WebKit test execution. It fixed prior toolbar and guestbook concurrency failures; the remaining single failure was an ambiguous test heading because the shell title and page title both said “Poetry cards”. The assertion now targets the page title. Local-only work adds validated DB-backed appearance preferences; CI for the source batch is pending.
+Current pushed source tip: `d3963a1` (`main`). CI `53166955638` passed lint, typecheck, shell/unit, migrations, audit, and build, then failed in browser checks: the poetry-card test queried a broad `Poem` accessible label, and a guestbook retry generated a different fixture suffix after the first attempt persisted its moderation result. The selectors and retry-stable test fixture were corrected locally. This batch also expands sitemap coverage and tests private-draft exclusion. After the final corrections, local lint/typecheck, 59 unit tests, shell syntax, audit, production build, and diff checks all passed; full CI rerun is pending.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -53,6 +53,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED] `/feed.xml` is a dynamic RSS feed limited to published, public, indexable poems and explicit excerpts (maximum 320 characters); it omits full poem bodies and is advertised through RSS metadata. Unit coverage verifies escaping and excerpt-only output.
 - [IMPLEMENTED] Authenticated `/admin/publishing/cards` renders selected writing into square, portrait, story/status, or bounded custom PNG/JPEG cards; ten starter templates, language-aware fonts, colour/alignment controls, optional attribution, background-image byte-signature/size checks, and device-local custom template storage are implemented. Browser and parser tests are added; current CI is pending.
 - [IMPLEMENTED] Website appearance settings persist validated light/dark color palettes, safe font choices, reading/site widths, and default theme in the existing settings record; same-origin admin saves are audited and update CSS variables at runtime, with live local previews. CI round-trip coverage is added; runtime/deployed status is pending owner release.
+- [IMPLEMENTED] Sitemap now includes public informational pages and visible collections containing public published work; poem records require `indexable` and published/public status. Test fixtures check private drafts are excluded. RSS feed is excerpt-only and linked from metadata.
 
 ## Phase 7 — reader accounts and engagement
 

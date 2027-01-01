@@ -4,6 +4,8 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
+Latest pushed revision: `d3963a11f735bc07ca1b60ab4735ea39a8749449`. CI run `53166955638` passed source, migration, dependency-audit, and production-build stages; E2E exposed an ambiguous poetry-card label and a retry-unstable guestbook test value. Local fixes give the card selector a specific accessible name and keep its fixture identifier stable across retries. Sitemap now covers public informational pages, visible collections with public writing, and indexable published poems, with a test-only private draft exclusion assertion. These corrections are awaiting a new full CI run. Production was not changed.
+
 ## Latest continuation note — 2027-01-01
 
 The source-only branch continues beyond the historical notes below. `a01101c` is the latest pushed commit at the beginning of this checkpoint; CI run `53163761893` passed all source/database/build/audit stages but its browser stage found a sticky mobile toolbar hit-target issue and shared-fixture concurrency. The current unpushed batch closes the toolbar before the phone-preview interaction and serializes browser projects in CI. It also adds browser-local saved poem links and a safe excerpt-only RSS feed. Local lint, typecheck, 53 unit tests, shell checks, audit, and production build have been run for the save-list batch; RSS and final combined checks are currently being verified. No production deployment or migration has been run.
@@ -11,6 +13,8 @@ The source-only branch continues beyond the historical notes below. `a01101c` is
 Source tip now includes `84812c7` (saved poems and excerpt-only RSS). CI `53164832829` completed with successful migration/build/audit stages, but browser tests exposed a later editor-tool toggle and cross-browser shared-fixture concurrency. The latest unpushed source fixes both: the toolbar is opened before Find/Replace and browser projects are explicitly invoked sequentially in CI. A separate authenticated poetry-card studio is implemented locally with ten editable templates, bounded browser-local template saves, and client-side PNG/JPEG output. Unit tests validate template input; lint/typecheck/build/audit and current browser CI are being rerun. No production deployment has been attempted.
 
 CI `53166221145` tested commit `c721a74`: isolated schema/build/audit and the sequential three-browser run passed except one ambiguous poetry-card test selector (both the chrome shell and page used that title). That selector is now narrowed to the page heading. Current local work adds appearance configuration persisted in the existing settings table, with server validation/audit, safe root theme variables, light/dark previews, constrained width/fonts, and system/light/dark default behavior. Unit and admin form round-trip checks are included; the changes remain unpushed until the complete local checks pass.
+
+CI run `53166955638` is validating `d3963a1` with the appearance editor and strict selector fix. The next unpushed update also expands sitemap coverage to public content pages and visible collections, excludes a private draft fixture, and includes browser assertions. No schema changes were added for appearance; production stays unchanged.
 
 The repository is at `e870e81a4e5502476464ae1f033e1e3fdbe4b841` before the current uncommitted chart batch. Latest feature CI `53073412669` passed after anonymous poem appreciation and its additive migration; docs-only CI `53073970307` also passed. Source-only work here does not inspect or change production.
 
