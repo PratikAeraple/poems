@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 2027-01-01
+
+- Added accessible hide/show and reorder controls for analytics visitor table columns, with browser-local persistence and safe fallback when stored preferences are malformed or new columns are added.
+- Added reader self-service display-name editing under the verified account session and same-origin request checks.
+- Added archive-aware previous-period comparisons for preserved poem-view and reading-engagement aggregates; unique visitor comparisons remain withheld when detailed retention makes them incomplete.
+
 ## 2027-01-01
 
 - Added a regression that rejects an orphaned pending comment reply if its parent is no longer approved. The test uses isolated browser throttle state while leaving the anti-abuse policy unchanged (`17e2958`).

@@ -10,3 +10,14 @@ export function parseAnalyticsColumnPreference(raw: string | null, columnCount: 
     return null;
   }
 }
+
+/** Keep a locally saved column order bounded to the current server-provided headers. */
+export function parseAnalyticsColumnOrder(raw: string | null, columnCount: number) {
+  if (!Number.isInteger(columnCount) || columnCount < 1 || columnCount > 100) return [];
+  let candidate: unknown;
+  try { candidate = raw ? JSON.parse(raw) : null; } catch { candidate = null; }
+  const valid = Array.isArray(candidate)
+    ? [...new Set(candidate.filter((item): item is number => Number.isInteger(item) && item >= 0 && item < columnCount))]
+    : [];
+  return [...valid, ...Array.from({ length: columnCount }, (_, index) => index).filter((index) => !valid.includes(index))];
+}

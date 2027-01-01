@@ -317,6 +317,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Choose table columns").click();
   await page.getByRole("checkbox", { name: "Browser" }).check();
   await expect(page.getByRole("table").getByRole("columnheader", { name: "Browser" })).toBeVisible();
+  const visitorHeaders = page.getByRole("table").getByRole("columnheader");
+  await expect(visitorHeaders.nth(5)).toHaveText("Browser");
+  await page.getByRole("button", { name: "Move Browser up" }).click();
+  await expect(visitorHeaders.nth(4)).toHaveText("Browser");
+  await page.reload();
+  await expect(page.getByRole("table").getByRole("columnheader").nth(4)).toHaveText("Browser");
   await page.goto("/admin/analytics/sources");
   const sourceChart = page.getByRole("group", { name: /Recorded traffic sessions/ });
   await expect(sourceChart).toBeVisible();
