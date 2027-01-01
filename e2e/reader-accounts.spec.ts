@@ -21,7 +21,9 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { name: "Hello, Synthetic Reader." })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
-  await page.getByRole("button", { name: "Save to reading list" }).click();
+  const favouriteButton = page.locator(".reader-favourite-control button");
+  if (await favouriteButton.getAttribute("aria-pressed") === "true") await favouriteButton.click();
+  await favouriteButton.click();
   await expect(page.getByRole("button", { name: "Remove from reading list" })).toBeVisible();
   await page.goto("/account");
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();

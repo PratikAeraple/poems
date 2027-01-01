@@ -94,6 +94,13 @@ test("public reading and owner dashboard remain legible across viewport classes"
   for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    if (width <= 960) {
+      await expect(page.locator(".site-header .nav")).toBeHidden();
+      await expect(page.locator(".site-header .mobile-menu")).toBeVisible();
+    } else {
+      await expect(page.locator(".site-header .nav")).toBeVisible();
+      await expect(page.locator(".site-header .mobile-menu")).toBeHidden();
+    }
     const size = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const overflow = [...document.querySelectorAll<HTMLElement>("body *")].map((element) => {

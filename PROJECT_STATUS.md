@@ -5,7 +5,7 @@ Updated: 2027-01-01 (America/Toronto)
 ## Active source-only goal checkpoint — 2027-01-01
 
 - Current pushed source is `618d369` (`main`). Actions `53205896650` passed migration/build and Chromium/Firefox, while WebKit timed out in the existing long editor flow at a draft edit/export wait. Investigate/fix this browser regression before considering the batch settled.
-- Current uncommitted source adds optional reader accounts with isolated sessions, Argon2id, email verification/reset tokens, private favourites, self-service deletion and scheduler cleanup. Signup/reset are intentionally disabled unless SMTP is configured. Local typecheck/build passed with 89/89 unit tests; browser CI and migration validation remain pending.
+- Pushed commit `9fa967c` adds optional reader accounts with isolated sessions, Argon2id, email verification/reset tokens, private favourites, self-service deletion and scheduler cleanup. CI `53208224061` passed that new account flow and all build/migration checks, then exposed an actual 768px public header overflow introduced by the extra nav item. The compact menu now activates through 960px with a regression assertion. Follow-up also tests branded SMTP `From` validation (90/90 unit tests pass) and raises the long WebKit editor-flow budget. Fresh CI is pending.
 - Source development only: do not run production deployment. Owner will use the tested release script after this source goal is complete.
 
 ## Current source checkpoint — 2027-01-01
@@ -171,7 +171,7 @@ Source work continues across Phases 3–10 and is not deployed. Pushed source ti
 
 ## Current source checkpoint (2027-01-01)
 
-Private messages are stored in an additive database model. Public submissions are same-origin, byte-bounded and throttled using a purpose-specific browser token digest. Admins can search/page and set read, unread, archived or spam state. Message deletion/retention, SMTP, reader accounts and media management are still missing. CI `53170358897` and `53171260651` found a book field locator mismatch/ambiguity and narrow-screen appearance grid overflow. An exact locator and parent-width constraints are in the current source follow-up and require CI confirmation. `53171513107` is checking the inbox and confirmed-delete browser path. The dashboard now includes measured counts for pending comments, pending guestbook entries, and unread private messages. No production operation is part of this source goal.
+Private messages are stored in an additive database model. Public submissions are same-origin, byte-bounded and throttled using a purpose-specific browser token digest. Admins can search/page and set read, unread, archived or spam state. Optional reader accounts now support hashed credentials, verified sign-in, private favourites, reset, session revocation, and user-requested deletion. New account registration and recovery depend on protected SMTP configuration and remain unavailable by default. CI `53208224061` is checking the reader migration and cross-browser flow. Production is unchanged and must be deployed only by the owner.
 
 
 ## Operations source additions

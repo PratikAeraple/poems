@@ -1,22 +1,24 @@
 import nodemailer from "nodemailer";
 
 type SmtpConfig = { host: string; port: number; user: string; password: string; from: string; secure: boolean };
+type ReaderMailEnvironment = Readonly<Record<string, string | undefined>>;
 
-function smtpConfig(): SmtpConfig | null {
-  const host = process.env.POEMS_SMTP_HOST?.trim() ?? "";
-  const port = Number(process.env.POEMS_SMTP_PORT ?? "");
-  const user = process.env.POEMS_SMTP_USER ?? "";
-  const password = process.env.POEMS_SMTP_PASSWORD ?? "";
-  const from = process.env.POEMS_SMTP_FROM?.trim() ?? "";
+function smtpConfig(environment: ReaderMailEnvironment = process.env): SmtpConfig | null {
+  const host = environment.POEMS_SMTP_HOST?.trim() ?? "";
+  const port = Number(environment.POEMS_SMTP_PORT ?? "");
+  const user = environment.POEMS_SMTP_USER ?? "";
+  const password = environment.POEMS_SMTP_PASSWORD ?? "";
+  const from = environment.POEMS_SMTP_FROM?.trim() ?? "";
   const email = /^[^\s@<>]{1,128}@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/;
-  if (!host || /[\s/\\]/.test(host) || !Number.isInteger(port) || port < 1 || port > 65535 || !user || !password || !email.test(from)) return null;
-  const secureSetting = process.env.POEMS_SMTP_SECURE;
+  const namedEmail = /^[^<>\r\n]{1,80}\s+<[^\s@<>]{1,128}@[^\s@<>.]+(?:\.[^\s@<>.]+)+>$/;
+  if (!host || /[\s/\\]/.test(host) || !Number.isInteger(port) || port < 1 || port > 65535 || !user || !password || (!email.test(from) && !namedEmail.test(from))) return null;
+  const secureSetting = environment.POEMS_SMTP_SECURE;
   if (secureSetting !== undefined && secureSetting !== "true" && secureSetting !== "false") return null;
   return { host, port, user, password, from, secure: secureSetting === "true" || (secureSetting === undefined && port === 465) };
 }
 
-export function readerEmailConfigured() {
-  return smtpConfig() !== null;
+export function readerEmailConfigured(environment: ReaderMailEnvironment = process.env) {
+  return smtpConfig(environment) !== null;
 }
 
 export async function sendReaderEmail(to: string, subject: string, text: string) {
