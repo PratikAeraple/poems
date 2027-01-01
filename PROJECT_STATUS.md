@@ -98,3 +98,10 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Local validation after the additive PoemLike schema and API work: Prisma schema valid, production build passed, shell syntax passed, 34 unit tests passed, dependency audit reported zero high-or-higher advisories, Compose template validated. Browser/DB migration CI is pending.
 - Authenticated author export centre passed CI run `53072848861` (including private/no-store and Unicode/JSON browser assertions). Anonymous appreciation migration and browser/CSRF tests passed their CI E2E and migration steps in run `53073412669`; the final Docker image step was still running at last check.
 - CI run `53073412669` completed successfully, including Prisma migration deployment to isolated PostgreSQL, lint, typecheck, shell/unit tests, dependency audit, production build, Chromium/Firefox/WebKit browser tests, Compose validation and Docker image build. Latest tested commit at that run: `6ef0f42`.
+
+## 2027-01-01 source continuation
+
+- `283135d` added author-only Word DOCX export; complete CI `53158120995` passed.
+- `100b098` added individual multilingual PDF export; CI `53158495258` is pending.
+- `31da24b` added a responsive mobile toolbar disclosure and structured desktop/phone, light/dark writing previews. Browser assertions cover the 390px mobile tools state and preview modes; local full suite and latest CI remain pending for the newest preview addition.
+- Production deployment remains a separate owner operation; these source changes have not been applied to production.

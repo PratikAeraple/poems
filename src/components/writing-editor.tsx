@@ -12,7 +12,7 @@ import Superscript from "@tiptap/extension-superscript";
 import Subscript from "@tiptap/extension-subscript";
 import TextAlign from "@tiptap/extension-text-align";
 import FontFamily from "@tiptap/extension-font-family";
-import { legacyTextToRich, parseRichDocument, plainTextFromRich, type RichDocument } from "@/lib/rich-content";
+import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem, type RichDocument } from "@/lib/rich-content";
 import { writingStats } from "@/lib/writing-stats";
 import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
 
@@ -35,12 +35,16 @@ const WritingBlockLayout = Extension.create({
   },
 });
 
-export function WritingEditor({ initialText = "", initialDocument }: { initialText?: string; initialDocument?: unknown }) {
+export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran" }: { initialText?: string; initialDocument?: unknown; authorName?: string }) {
   const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
   const initialStats = writingStats(plainTextFromRich(initial));
   const [stats, setStats] = useState(initialStats);
   const [findOpen, setFindOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"off" | "desktop" | "phone">("off");
+  const [previewDark, setPreviewDark] = useState(false);
+  const [previewTitle, setPreviewTitle] = useState("");
+  const [previewLanguage, setPreviewLanguage] = useState("en");
   const [findText, setFindText] = useState("");
   const [replacementText, setReplacementText] = useState("");
   const [findMessage, setFindMessage] = useState("");
@@ -159,6 +163,8 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
     <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />
     <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
     <div id="writing-content" aria-labelledby="writing-label"><EditorContent editor={editor} /></div>
+    <div className="writing-preview-controls"><strong>Publishing preview</strong><div><button className="button secondary" type="button" aria-pressed={previewMode === "desktop"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "desktop" ? "off" : "desktop"); }}>Desktop</button><button className="button secondary" type="button" aria-pressed={previewMode === "phone"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "phone" ? "off" : "phone"); }}>Phone</button><button className="button secondary" type="button" aria-pressed={previewDark} onClick={() => setPreviewDark((dark) => !dark)}>{previewDark ? "Light preview" : "Dark preview"}</button></div></div>
+    {previewMode !== "off" ? <section className={`writing-preview-frame${previewMode === "phone" ? " is-phone" : ""}${previewDark ? " is-dark" : ""}`} aria-label={`${previewMode} publishing preview`}><article className="writing-preview-page"><p className="eyebrow">{previewMode === "phone" ? "Phone preview" : "Desktop preview"}</p><h2>{previewTitle}</h2><p className="poem-meta">By {authorName}</p><div className="poem-text" lang={previewLanguage}><RichPoem document={editor.getJSON() as RichDocument} /></div><p className="legal-note">© {authorName}. All rights reserved.</p></article></section> : null}
     <details className="writing-outline"><summary>Document outline{outline.length ? ` · ${outline.length}` : ""}</summary>{outline.length ? <ol>{outline.map((item, index) => <li key={`${item.position}:${index}`} style={{ marginInlineStart: `${Math.max(0, item.level - 1) * 12}px` }}><button type="button" onClick={() => editor.chain().focus().setTextSelection(item.position + 1).scrollIntoView().run()}>{item.title}</button></li>)}</ol> : <p>Add a heading to create an outline.</p>}</details>
     <div className="writing-status"><span>{stats.words} words</span><span>{stats.characters} characters</span><span>{stats.stanzas} {stats.stanzas === 1 ? "stanza" : "stanzas"}</span><span>{stats.readingMinutes ? `About ${stats.readingMinutes} min reading` : "No reading time yet"}</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
   </div>;
