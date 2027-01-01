@@ -62,6 +62,25 @@ model Admin {
   analyticsCampaigns AnalyticsCampaign[]
   moderatedComments  PoemComment[]       @relation("CommentModerator")
   moderatedGuestbook GuestbookEntry[]    @relation("GuestbookModerator")
+  mediaAssets        MediaAsset[]
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  storedName   String   @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  altText      String   @default("")
+  caption      String   @default("")
+  isPublic     Boolean  @default(false)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+  adminId      String
+  admin        Admin    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([isPublic, createdAt])
 }
 
 model AdminSession {

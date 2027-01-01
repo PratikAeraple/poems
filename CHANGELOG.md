@@ -1,5 +1,10 @@
 # Changelog
 
+## Source development — 2027-01-01
+
+- Added an administrator media library with private-by-default uploads, signature validation, audited access metadata, encrypted media backup retention, and isolated restore validation.
+- Added database media metadata totals to system health and tightened the mobile editor browser test around fixed navigation.
+
 # Phase 3 — Consent-first analytics foundation (2026-12-31)
 - Added additive PostgreSQL analytics visitor/session/page/event schema and signed, opt-in-only consent identifiers. Decline/withdraw removes associated detailed records; admin and API routes are excluded.
 - Added first-party page, visible active-time, scroll milestone, device summary, referrer-domain and UTM collection endpoints with origin checks, payload validation, bot filtering and heartbeat throttling.

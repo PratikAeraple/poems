@@ -417,6 +417,22 @@ export async function updatePoemProtectionOverrideAction(formData: FormData) {
   redirect(`/admin/poems/${id}/edit?protection=saved`);
 }
 
+export async function updateMediaAssetAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const parsed = z.object({ id: z.string().min(1).max(32), altText: z.string().trim().max(300), caption: z.string().trim().max(500), isPublic: z.enum(["true", "false"]) }).safeParse({
+    id: formData.get("id"), altText: formData.get("altText"), caption: formData.get("caption"), isPublic: formData.get("isPublic"),
+  });
+  if (!parsed.success) redirect("/admin/media?error=invalid");
+  await db.$transaction(async (tx) => {
+    await tx.mediaAsset.update({ where: { id: parsed.data.id }, data: { altText: parsed.data.altText, caption: parsed.data.caption, isPublic: parsed.data.isPublic === "true" } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "media.metadata_update", resource: "media", resourceId: parsed.data.id, details: { public: parsed.data.isPublic === "true" } } });
+  });
+  revalidatePath("/admin/media");
+  revalidatePath("/api/media/" + parsed.data.id);
+  redirect("/admin/media?saved=1");
+}
+
 export async function setPoemStatusAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();

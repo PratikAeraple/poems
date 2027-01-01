@@ -1,7 +1,7 @@
 import { stat, readFile } from "node:fs/promises";
 import { z } from "zod";
 
-const backupRecord = z.object({ status: z.literal("verified"), verifiedAt: z.iso.datetime(), file: z.string().regex(/^poems-[0-9]{8}T[0-9]{6}[+-][0-9]{4}\.dump\.enc$/), bytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }).strict();
+const backupRecord = z.object({ status: z.literal("verified"), verifiedAt: z.iso.datetime(), file: z.string().regex(/^poems-[0-9]{8}T[0-9]{6}[+-][0-9]{4}\.dump\.enc$/), bytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), mediaFile: z.string().regex(/^poems-media-[0-9]{8}T[0-9]{6}[+-][0-9]{4}\.tar\.enc$/).optional(), mediaBytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() }).strict();
 export type VerifiedBackupRecord = z.infer<typeof backupRecord>;
 
 /** Read a tiny, sanitized host-published status record; never reads backup files or keys. */

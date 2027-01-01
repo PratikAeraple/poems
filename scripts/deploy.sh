@@ -19,6 +19,7 @@ docker network inspect brutehost-platform_tunnel_ingress >/dev/null || { echo 'E
 IMAGE="poems:$REVISION"
 export POEMS_RELEASE_REVISION="$REVISION"
 install -d -o root -g 1000 -m 0770 "$ROOT/run"
+install -d -o 1000 -g 1000 -m 0750 "$ROOT/media"
 RELEASE="$ROOT/releases/$REVISION"
 COMPOSE_ENV="$ROOT/config/compose.env"
 OLD_RELEASE=$(readlink -f "$ROOT/current")

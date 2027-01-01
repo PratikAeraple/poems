@@ -72,8 +72,10 @@ services:
       - /app/.next/cache
     volumes:
       - /opt/poems/run:/run/poems:ro
+      - /opt/poems/media:/app/media:rw
     environment:
       POEMS_RELEASE_REVISION: ${POEMS_RELEASE_REVISION:-unknown}
+      POEMS_MEDIA_ROOT: /app/media
     logging:
       driver: local
       options: { max-size: 10m, max-file: "3" }

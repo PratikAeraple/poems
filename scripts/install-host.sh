@@ -13,7 +13,7 @@ ROOT=/opt/poems
 RELEASE="$ROOT/releases/$REVISION"
 install -d -m 0755 "$ROOT/releases"
 install -d -o 999 -g 999 -m 0700 "$ROOT/data/postgres"
-install -d -m 0750 "$ROOT/media"
+install -d -o 1000 -g 1000 -m 0750 "$ROOT/media"
 install -d -o root -g 1000 -m 0770 "$ROOT/run"
 install -d -m 0700 "$ROOT/backups/daily" "$ROOT/backups/weekly" "$ROOT/backups/monthly"
 install -d -m 0700 "$ROOT/config"
