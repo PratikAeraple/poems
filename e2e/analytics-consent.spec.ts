@@ -68,6 +68,12 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
+  await page.goto("/admin/analytics/sessions?range=all");
+  await page.getByLabel("Minimum page views").fill("1");
+  await page.getByRole("button", { name: "Filter sessions" }).click();
+  await expect(page).toHaveURL(/minPages=1/);
+  await expect(page.getByLabel("Minimum page views")).toHaveValue("1");
+  await expect(page.locator(".admin-table tbody tr").first()).toBeVisible();
   await page.goto("/admin/analytics?range=month");
   await expect(page.locator(".analytics-panel-title p").first()).toContainText("This month · Toronto");
   await page.goto("/admin/analytics/engagement");

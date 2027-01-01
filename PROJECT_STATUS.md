@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `ecdc3f9` (`main`); Actions `53197087199` failed in the book E2E because two chapter rename forms share the same exact button label. The local fix scopes the locator to the edited form. This source batch also adds validated heading font and default line-spacing preferences with backward-compatible defaults, live previews, and regression coverage. Local lint, typecheck, 83 unit tests, production build, audit, and diff checks pass; the combined source/test changes await push and CI. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `3392449` (`main`); Actions `53197608284` is validating the chapter-form locator and appearance preference round trip. That batch has local lint/typecheck, 83 unit tests, build, audit, and diff-check success. A new unpushed batch adds bounded server-side session filters for minimum page views and active minutes, pagination preservation, and parser/browser tests; local lint, typecheck, 84 unit tests, build, and diff checks pass. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `dd1857e` (`main`). CI `53195201392` passed the cross-browser suite for writer/analytics work. CI `53196816182` failed because both chapter forms use the same exact button text; run `53197087199` confirmed the ambiguity. The locator is now scoped to the chapter form. Added database-backed heading typeface and default poem line-spacing controls with safe defaults for older stored settings, live previews, and unit/browser coverage. Local lint, typecheck, 83 unit tests, production build, dependency audit, and diff checks pass. Fresh cross-browser CI is pending. Production is owner-deployed and unchanged.
+Current pushed source tip: `3392449` (`main`). CI `53197608284` is running the responsive appearance and chapter-form selector checks. Local lint, typecheck, 83 unit tests, production build, dependency audit, and diff checks passed for that batch. A new local analytics batch adds bounded minimum page-view and active-minute filters to session search; local lint/typecheck, 84 unit tests, production build, and diff checks pass. Its Playwright filter assertion is queued for CI. Production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -270,3 +270,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Added safe administrator preferences for the public editorial heading typeface and default poem line spacing. Values are enum/bounds validated before CSS variables are generated; existing appearance JSON receives safe default values without a database migration. Both light/dark previews update immediately, and the global public heading/poem styles consume saved values.
 - Unit tests cover saved-value generation, older-record compatibility, and invalid CSS/font/spacing rejection. Chromium E2E covers live preview and save/reload. Local lint, typecheck, 83 unit tests, build, audit, and diff checks pass; browser/CI verification is pending.
 - Corrected book chapter rename E2E to scope the duplicate button label to the edited chapter form after CI runs `53196529245`, `53196816182`, and `53197087199` exposed the duplicate-label issue.
+
+
+### Analytics session filters — 2027-01-01
+
+- Added server-side minimum page-view and minimum active-minute filters to the consented session table. Inputs are whole-number bounded and invalid query values are ignored; active minutes remain separate from elapsed duration. Pagination links preserve these filters.
+- Added isolated browser coverage for filtering sessions with recorded page activity plus pure boundary tests for query parsing (empty, valid bounds, out-of-range, decimal, exponent, and hostile input). Local lint, typecheck, 84 unit tests, production build and whitespace checks pass. CI is pending; production is unchanged.
