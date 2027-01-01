@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `fed9a92` (`main`). CI `53184765906` passed lint, typecheck, unit tests, migration, audit and build, then showed the image-only draft test could accept the reserved `/admin/poems/new` route as if it were a saved poem. Current local changes require a real poem-detail path, check the structured and plain-text image fields, generate a valid PNG fixture, and test optimization across image formats. They also pass comment display dates from server to client to remove another potential ICU hydration mismatch. Checks and follow-up CI are pending; production is owner-deployed and unchanged.
+Current pushed source tip: `5835eac` (`main`). CI `53186029386` is testing image normalization, strict draft persistence assertions, and server-formatted comment dates; its non-browser steps passed and browser execution is in progress. Local uncommitted work adds keyboard/touch/pointer analytics breakdown bars, a live readout, table fallback, and browser coverage. Local lint, typecheck, and 73 unit tests pass; build and next CI run are pending. Production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -218,3 +218,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Unit coverage verifies orientation and metadata removal, signature/decoder mismatch rejection, dimension bounds, and JPEG/WebP output. The browser flow now generates a valid image, verifies both submitted rich JSON and plain-text image companion fields, and rules out `/admin/poems/new` when asserting a saved draft. This fixes a loose regex that allowed the test to continue without proving persistence.
 - Approved comment timestamps are now formatted on the server before crossing into the client component, preventing ICU-dependent server/browser text differences. A new cross-browser CI run will verify this.
 - Local checks and follow-up CI remain pending. Production is unchanged and will be deployed by the owner.
+
+
+### Accessible analytics breakdown interaction — 2027-01-01
+
+- Breakdown bars are keyboard-focusable and operable with Enter/Space and touch/click. Focus or pointer selection updates a live readout, and an expandable accessible table exposes complete values alongside SVG labels.
+- The browser workflow checks source chart semantics and keyboard readout behavior with seeded test events. This local follow-up awaits build and cross-browser CI.

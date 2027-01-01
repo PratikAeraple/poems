@@ -48,7 +48,7 @@ CI run `53175419885` reported mobile admin overflow immediately after `setViewpo
 
 ## Current phase
 
-Source work continues across Phases 3–10 and is not deployed. Latest source at the start of this image-processing batch was `fed9a92`. Added bounded PNG/JPEG/WebP re-encoding, metadata removal and EXIF orientation; testing is being strengthened to require actual image-only draft persistence. Approved comment date labels are formatted server-side to avoid locale hydration differences. The image-processing batch is local and awaits full checks/CI; no production database or container was changed.
+Source work continues across Phases 3–10 and is not deployed. Pushed source tip is `5835eac`; CI `53186029386` passed non-browser steps and is running isolated browser tests. It includes bounded PNG/JPEG/WebP re-encoding, metadata removal, EXIF orientation, strict image-only draft assertions, and server-formatted approved-comment dates. Local uncommitted work adds interactive accessible analytics breakdown charts and browser coverage; lint/typecheck/73 unit tests pass, while the updated build and CI are pending. No production database or container was changed.
 
 ## Phase 3 source implemented
 

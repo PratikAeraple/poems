@@ -236,7 +236,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
   await page.goto("/admin/analytics/sources");
-  await expect(page.getByRole("img", { name: /Recorded traffic sessions/ })).toBeVisible();
+  const sourceChart = page.getByRole("group", { name: /Recorded traffic sessions/ });
+  await expect(sourceChart).toBeVisible();
+  const sourceBar = sourceChart.getByRole("button").first();
+  await expect(sourceBar).toBeVisible();
+  await sourceBar.focus();
+  await expect(page.locator(".analytics-trend-readout")).toContainText(/recorded sessions/);
   const campaignName = `CI campaign ${projectName}`;
   await page.getByLabel("Campaign name").fill(campaignName);
   await page.getByLabel("Internal destination").fill("/poems/test-poem-synthetic");
