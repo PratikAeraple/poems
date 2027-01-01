@@ -86,6 +86,19 @@ model AdminNotification {
   @@index([adminId, readAt, createdAt])
 }
 
+model SchedulerRun {
+  id            String   @id @default(cuid())
+  task          String   @db.VarChar(40)
+  outcome       String   @db.VarChar(12)
+  startedAt     DateTime @db.Timestamptz(3)
+  finishedAt    DateTime @default(now()) @db.Timestamptz(3)
+  affectedCount Int?
+  errorType     String?  @db.VarChar(40)
+
+  @@index([finishedAt])
+  @@index([task, finishedAt])
+}
+
 model Reader {
   id                String             @id @default(cuid())
   email             String             @unique @db.VarChar(254)

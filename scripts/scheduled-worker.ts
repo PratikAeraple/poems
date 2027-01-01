@@ -19,6 +19,7 @@ async function publishDue() {
   });
   await writeFile(heartbeatPath, `${now.toISOString()}\n`, { mode: 0o600 });
   if (result.count) console.info(`Scheduled publications released: ${result.count}`);
+  return result.count;
 }
 
 let lastAnalyticsRetentionPolicy = "";
@@ -26,7 +27,7 @@ let lastReaderCleanupDay = "";
 async function maintainReaderAccountArtifacts() {
   const now = new Date();
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  if (day === lastReaderCleanupDay) return;
+  if (day === lastReaderCleanupDay) return false;
   const oldToken = new Date(now.getTime() - 24 * 60 * 60_000);
   const oldSession = new Date(now.getTime() - 7 * 24 * 60 * 60_000);
   await db.$transaction(async (tx) => {
@@ -36,6 +37,7 @@ async function maintainReaderAccountArtifacts() {
     await tx.reader.deleteMany({ where: { verifiedAt: null, createdAt: { lt: oldToken } } });
   });
   lastReaderCleanupDay = day;
+  return true;
 }
 async function maintainAnalyticsRetention() {
   const now = new Date();
@@ -46,7 +48,7 @@ async function maintainAnalyticsRetention() {
   const policy = `${day}:${retentionDays}`;
   if (policy === lastAnalyticsRetentionPolicy) {
     await db.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });
-    return;
+    return false;
   }
   const cutoff = analyticsRetentionCutoff(now, retentionDays);
   const inactiveBefore = analyticsInactivityCutoff(now);
@@ -58,17 +60,45 @@ async function maintainAnalyticsRetention() {
     await tx.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });
     await tx.analyticsVisitor.deleteMany({ where: { lastSeenAt: { lt: cutoff } } });
     await tx.adminNotification.deleteMany({ where: { readAt: { lt: new Date(now.getTime() - 90 * 24 * 60 * 60_000) } } });
+    await tx.schedulerRun.deleteMany({ where: { finishedAt: { lt: new Date(now.getTime() - 90 * 24 * 60 * 60_000) } } });
   });
   lastAnalyticsRetentionPolicy = policy;
+  return true;
+}
+
+function errorClass(error: unknown) {
+  return error instanceof Error ? error.name.replace(/[^A-Za-z0-9]/g, "").slice(0, 40) || "Error" : "Unknown";
+}
+
+async function recordRun(task: string, startedAt: Date, outcome: "success" | "failed", affectedCount: number | null, errorType: string | null = null) {
+  try {
+    await db.schedulerRun.create({ data: { task, startedAt, outcome, affectedCount, errorType } });
+  } catch (error) {
+    console.error(`Scheduler run status could not be recorded task=${task} error_type=${errorClass(error)}`);
+  }
+}
+
+async function runTracked(task: string, operation: () => Promise<number | boolean>, recordNoop: boolean) {
+  const startedAt = new Date();
+  try {
+    const result = await operation();
+    const affectedCount = typeof result === "number" ? result : null;
+    if (recordNoop || (typeof result === "number" && result > 0) || result === true) {
+      await recordRun(task, startedAt, "success", affectedCount);
+    }
+  } catch (error) {
+    await recordRun(task, startedAt, "failed", null, errorClass(error));
+    throw error;
+  }
 }
 
 async function main() {
   const once = process.argv.includes("--once");
   try {
     do {
-      await publishDue();
-      await maintainAnalyticsRetention();
-      await maintainReaderAccountArtifacts();
+      await runTracked("scheduled_publish", publishDue, false);
+      await runTracked("analytics_retention", maintainAnalyticsRetention, false);
+      await runTracked("reader_cleanup", maintainReaderAccountArtifacts, false);
       if (once) break;
       await new Promise<void>((resolve) => setTimeout(resolve, intervalMs));
     } while (running);
@@ -78,7 +108,6 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  const kind = error instanceof Error ? error.name.replace(/[^A-Za-z0-9]/g, "").slice(0, 40) || "Error" : "Unknown";
-  console.error(`Scheduled publication worker failed error_type=${kind}`);
+  console.error(`Scheduled publication worker failed error_type=${errorClass(error)}`);
   process.exitCode = 1;
 });

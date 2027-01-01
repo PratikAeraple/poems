@@ -155,6 +155,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator('[data-dashboard-widget="review-queue"]')).toBeVisible();
   await page.goto("/admin/system/health");
   await expect(page.locator(".admin-content h2")).toHaveText("System health");
+  await expect(page.getByRole("heading", { name: "Recent scheduled tasks" })).toBeVisible();
+  await expect(page.locator(".admin-table")).toContainText("analytics retention");
   await expect(page.getByText("Database", { exact: true })).toBeVisible();
   await page.goto("/admin");
   await page.getByRole("button", { name: "Search poems and collections" }).click();
