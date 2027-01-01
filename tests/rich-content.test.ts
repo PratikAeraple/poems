@@ -49,6 +49,15 @@ test("superscript and subscript marks render as semantic allowlisted markup", ()
   assert.match(rendered, /<sub>H<\/sub>/);
 });
 
+test("paragraph spacing and indentation use a bounded safe formatting allowlist", () => {
+  const content = parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 2 }, content: [{ type: "text", text: "A measured stanza" }] }] });
+  assert.ok(content);
+  const rendered = renderToStaticMarkup(createElement(RichPoem, { document: content }));
+  assert.match(rendered, /line-height:1\.5/);
+  assert.match(rendered, /margin-inline-start:2em/);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "calc\(100vh\)", indentLevel: 99 }, content: [] }] }), null);
+});
+
 test("unsupported nodes, unsafe styles, links, and excessive text are rejected", () => {
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "image", attrs: { src: "javascript:alert(1)" } }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);

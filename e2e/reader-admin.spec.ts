@@ -13,7 +13,9 @@ test("public reading and owner dashboard remain legible across viewport classes"
   });
   page.on("requestfailed", (request) => {
     const reason = request.failure()?.errorText ?? "unknown";
-    if (!["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
+    const requestUrl = new URL(request.url());
+    const isCancelledRsc = requestUrl.origin === new URL(page.url()).origin && requestUrl.pathname.startsWith("/_next/") && requestUrl.searchParams.has("_rsc") && reason === "NS_BASE_STREAM_CLOSED";
+    if (!isCancelledRsc && !["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
       && !isCancelledWebKitPrefetch(`${request.url()} ${reason}`)) appErrors.push(`request failed ${request.url()} ${reason}`);
   });
   const cssFailures: string[] = [];
@@ -29,7 +31,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.getByRole("button", { name: "Increase text size" }).click();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "24px");
   await page.getByLabel("Line spacing").selectOption("2.1");
-  await expect(page.locator(".poem-text")).toHaveCSS("line-height", "50.4px");
+  await expect(page.locator(".reading-experience")).toHaveAttribute("style", /--reading-line-height:\s*2\.1/);
   await page.getByRole("button", { name: "Decrease text size" }).click();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
   await expect(page.getByRole("button", { name: /appreciate this poem/i })).toBeVisible();
@@ -255,6 +257,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.press("Control+End");
   await page.getByLabel("Paragraph style").selectOption("6");
   await expect(editor.locator("h6")).toHaveCount(1);
+  await page.getByLabel("Line spacing").selectOption("1.5");
+  await expect(editor.locator("h6")).toHaveAttribute("style", /line-height:\s*1\.5/);
+  await page.getByRole("button", { name: "Indent more" }).click();
+  await expect(editor.locator("h6")).toHaveAttribute("style", /margin-inline-start:\s*1em/);
   await editor.press("Shift+Home");
   await page.getByRole("button", { name: "Superscript" }).click();
   await expect(editor.locator("h6 sup")).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");

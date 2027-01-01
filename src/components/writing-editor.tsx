@@ -18,10 +18,20 @@ import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type T
 
 const fonts = ["Georgia", "Garamond", "Times New Roman", "Arial", "Courier New", "Inter", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
 const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 96];
+const lineSpacingValues = ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"];
 const WritingTypography = Extension.create({
   name: "writingTypography",
   addGlobalAttributes() {
     return [{ types: ["textStyle"], attributes: { fontSize: { default: null, parseHTML: (element: HTMLElement) => { const value = element.style.fontSize; return /^(?:[8-9]|1[0-9]|[2-8][0-9]|9[0-6])px$/.test(value) ? value : null; }, renderHTML: (attributes: Record<string, unknown>) => typeof attributes.fontSize === "string" && /^(?:[8-9]|1[0-9]|[2-8][0-9]|9[0-6])px$/.test(attributes.fontSize) ? { style: `font-size:${attributes.fontSize}` } : {} } } }];
+  },
+});
+const WritingBlockLayout = Extension.create({
+  name: "writingBlockLayout",
+  addGlobalAttributes() {
+    return [{ types: ["paragraph", "heading"], attributes: {
+      lineSpacing: { default: null, parseHTML: (element: HTMLElement) => lineSpacingValues.includes(element.style.lineHeight) ? element.style.lineHeight : null, renderHTML: (attributes: Record<string, unknown>) => typeof attributes.lineSpacing === "string" && lineSpacingValues.includes(attributes.lineSpacing) ? { style: `line-height:${attributes.lineSpacing}` } : {} },
+      indentLevel: { default: 0, parseHTML: (element: HTMLElement) => { const value = Number.parseInt(element.dataset.indentLevel ?? "0", 10); return Number.isInteger(value) && value >= 0 && value <= 6 ? value : 0; }, renderHTML: (attributes: Record<string, unknown>) => Number.isInteger(attributes.indentLevel) && Number(attributes.indentLevel) > 0 && Number(attributes.indentLevel) <= 6 ? { "data-indent-level": String(attributes.indentLevel), style: `margin-inline-start:${attributes.indentLevel}em` } : {} },
+    } }];
   },
 });
 
@@ -35,7 +45,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
   const [findMessage, setFindMessage] = useState("");
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), Underline, TextStyle, WritingTypography, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
+    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), Underline, TextStyle, WritingTypography, WritingBlockLayout, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
     content: initial,
     editorProps: { attributes: { class: "writing-studio-content", spellcheck: "true", "aria-label": "Poem writing area" } },
     onUpdate: ({ editor: current }) => {
@@ -126,6 +136,9 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
         {button("Centre", editor.isActive({ textAlign: "center" }), () => editor.chain().focus().setTextAlign("center").run())}
         {button("Align right", editor.isActive({ textAlign: "right" }), () => editor.chain().focus().setTextAlign("right").run())}
         {button("Justify", editor.isActive({ textAlign: "justify" }), () => editor.chain().focus().setTextAlign("justify").run())}
+        <select aria-label="Line spacing" value={String(editor.getAttributes(editor.isActive("heading") ? "heading" : "paragraph").lineSpacing ?? "1.85")} onChange={(event) => editor.chain().focus().updateAttributes("paragraph", { lineSpacing: event.target.value }).updateAttributes("heading", { lineSpacing: event.target.value }).run()}><option value="1.85">Poetry default · 1.85</option><option value="1">Single spacing</option><option value="1.15">1.15 spacing</option><option value="1.5">1.5 spacing</option><option value="2">Double spacing</option><option value="2.5">2.5 spacing</option><option value="3">Triple spacing</option></select>
+        {button("Indent less", false, () => { const type = editor.isActive("heading") ? "heading" : "paragraph"; const level = Number(editor.getAttributes(type).indentLevel ?? 0); editor.chain().focus().updateAttributes(type, { indentLevel: Math.max(0, level - 1) }).run(); })}
+        {button("Indent more", false, () => { const type = editor.isActive("heading") ? "heading" : "paragraph"; const level = Number(editor.getAttributes(type).indentLevel ?? 0); editor.chain().focus().updateAttributes(type, { indentLevel: Math.min(6, level + 1) }).run(); })}
         {button("Quote", editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run())}
         {button("Bullets", editor.isActive("bulletList"), () => editor.chain().focus().toggleBulletList().run())}
         {button("Numbered list", editor.isActive("orderedList"), () => editor.chain().focus().toggleOrderedList().run())}
