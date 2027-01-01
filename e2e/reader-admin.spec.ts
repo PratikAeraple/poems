@@ -248,6 +248,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Language").selectOption("pa");
   const editor = page.locator(".writing-studio-content");
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("poems:writing:new") !== null)).toBe(true);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Restore writing" })).toBeVisible();
+  await page.getByRole("button", { name: "Restore writing" }).click();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
+  await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   await page.getByRole("button", { name: "Phone", exact: true }).click();
   await expect(page.locator(".writing-preview-frame.is-phone")).toBeVisible();
   await expect(page.locator(".writing-preview-page")).toContainText(draftTitle);

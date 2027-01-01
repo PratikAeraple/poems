@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Extension, type Editor } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -15,6 +15,7 @@ import FontFamily from "@tiptap/extension-font-family";
 import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem, type RichDocument } from "@/lib/rich-content";
 import { writingStats } from "@/lib/writing-stats";
 import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
+import { parseWritingRecovery, serializeWritingRecovery, type WritingRecovery } from "@/lib/writing-recovery";
 
 const fonts = ["Georgia", "Garamond", "Times New Roman", "Arial", "Courier New", "Inter", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
 const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 96];
@@ -35,7 +36,7 @@ const WritingBlockLayout = Extension.create({
   },
 });
 
-export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran" }: { initialText?: string; initialDocument?: unknown; authorName?: string }) {
+export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran", recoveryKey = "new" }: { initialText?: string; initialDocument?: unknown; authorName?: string; recoveryKey?: string }) {
   const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
   const initialStats = writingStats(plainTextFromRich(initial));
   const [stats, setStats] = useState(initialStats);
@@ -45,6 +46,8 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [previewDark, setPreviewDark] = useState(false);
   const [previewTitle, setPreviewTitle] = useState("");
   const [previewLanguage, setPreviewLanguage] = useState("en");
+  const [recovery, setRecovery] = useState<WritingRecovery | null>(null);
+  const restoring = useRef(false);
   const [findText, setFindText] = useState("");
   const [replacementText, setReplacementText] = useState("");
   const [findMessage, setFindMessage] = useState("");
@@ -64,6 +67,49 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       setStats(writingStats(plain));
     },
   });
+
+  const storageKey = `poems:writing:${recoveryKey}`;
+  useEffect(() => {
+    if (!editor) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const form = editor.view.dom.closest("form");
+    const restoreCandidate = () => {
+      try {
+        const raw = sessionStorage.getItem(storageKey);
+        if (raw && new TextEncoder().encode(raw).byteLength <= 128_000) setRecovery(parseWritingRecovery(JSON.parse(raw)));
+      } catch { setRecovery(null); }
+    };
+    const saveSoon = () => {
+      if (restoring.current) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        const candidate = parseWritingRecovery({
+          title: form?.querySelector<HTMLInputElement>('input[name="title"]')?.value ?? "",
+          slug: form?.querySelector<HTMLInputElement>('input[name="slug"]')?.value ?? "",
+          language: form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value ?? "en",
+          document: editor.getJSON(), savedAt: Date.now(),
+        });
+        if (!candidate) return;
+        const serialized = serializeWritingRecovery(candidate);
+        if (!serialized) return;
+        try { sessionStorage.setItem(storageKey, serialized); } catch { /* Recovery is optional when browser storage is unavailable. */ }
+      }, 700);
+    };
+    editor.on("update", saveSoon);
+    form?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[name="title"], input[name="slug"], select[name="language"]').forEach((input) => {
+      input.addEventListener("input", saveSoon);
+      input.addEventListener("change", saveSoon);
+    });
+    restoreCandidate();
+    return () => {
+      if (timer) clearTimeout(timer);
+      editor.off("update", saveSoon);
+      form?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[name="title"], input[name="slug"], select[name="language"]').forEach((input) => {
+        input.removeEventListener("input", saveSoon);
+        input.removeEventListener("change", saveSoon);
+      });
+    };
+  }, [editor, storageKey]);
 
   const toggle = (action: (() => void) | undefined) => { if (action) { action(); editor?.view.focus(); } };
   if (!editor) return <div className="field"><label htmlFor="content">Writing</label><textarea id="content" name="content" defaultValue={initialText} required maxLength={60_000} dir="auto" /></div>;
@@ -117,8 +163,25 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
     }).run();
   };
 
+  const restoreLocalWriting = () => {
+    if (!recovery) return;
+    restoring.current = true;
+    editor.commands.setContent(recovery.document);
+    const form = editor.view.dom.closest("form");
+    const title = form?.querySelector<HTMLInputElement>('input[name="title"]');
+    const slug = form?.querySelector<HTMLInputElement>('input[name="slug"]');
+    const language = form?.querySelector<HTMLSelectElement>('select[name="language"]');
+    if (title) title.value = recovery.title;
+    if (slug) slug.value = recovery.slug;
+    if (language) language.value = recovery.language;
+    try { sessionStorage.removeItem(storageKey); } catch { /* No-op. */ }
+    setRecovery(null);
+    restoring.current = false;
+  };
+
   const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}>{label}</button>;
   return <div className="field writing-studio"><label id="writing-label">Writing</label>
+    {recovery ? <section className="writing-recovery" role="group" aria-label="Local writing recovery"><div><strong>Unsubmitted writing is available in this tab.</strong><span>Saved locally in this browser tab {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(recovery.savedAt))}. It has not been sent to the server.</span></div><button className="button secondary" type="button" onClick={restoreLocalWriting}>Restore writing</button><button className="text-link" type="button" onClick={() => { try { sessionStorage.removeItem(storageKey); } catch { /* No-op. */ } setRecovery(null); }}>Discard recovery</button></section> : <p className="writing-recovery-hint">Unsubmitted writing is recovered from this browser tab for up to seven days.</p>}
     <button className="writing-mobile-toolbar-toggle" type="button" aria-controls="writing-toolbar" aria-expanded={mobileToolsOpen} onClick={() => setMobileToolsOpen((open) => !open)}>{mobileToolsOpen ? "Close formatting tools" : "Formatting tools"}<span aria-hidden="true">{mobileToolsOpen ? "−" : "+"}</span></button>
     <div id="writing-toolbar" className={`writing-toolbar${mobileToolsOpen ? " is-open" : ""}`} role="toolbar" aria-label="Writing format">
       <div className="writing-tools-group" aria-label="Text style">

@@ -103,5 +103,6 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 - `283135d` added author-only Word DOCX export; complete CI `53158120995` passed.
 - `100b098` added individual multilingual PDF export; CI `53158495258` is pending.
-- `31da24b` added a responsive mobile toolbar disclosure and structured desktop/phone, light/dark writing previews. Browser assertions cover the 390px mobile tools state and preview modes; local full suite and latest CI remain pending for the newest preview addition.
+- `31da24b` added a responsive mobile toolbar disclosure; CI is pending. The current local batch also adds structured desktop/phone, light/dark live preview and seven-day per-tab recovery with an E2E restore path. Local lint/typecheck/build and 51 unit tests pass; full CI is pending.
 - Production deployment remains a separate owner operation; these source changes have not been applied to production.
+- CI `53158495258` and browser reruns `53158835813`/`53159218685` found a real PDFKit font-subset `RangeError` and fixed mobile navigation covering editor controls. The source fix bundles licensed TTF files, switches font by Unicode script run, copies fonts into the runtime image, and reserves bottom safe-area space. Local lint/typecheck/51 unit tests/build/audit pass; repeat CI is pending.

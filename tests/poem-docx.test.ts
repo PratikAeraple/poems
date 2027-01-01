@@ -36,7 +36,7 @@ test("Word export preserves safe rich marks and block spacing", async () => {
 });
 
 test("author PDF export builds a paginated PDF from multilingual poem blocks", async () => {
-  const bytes = await poemPdf({ title: "Poetry", author: "Simran", content: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nदो पंक्तियाँ", language: "pa", document: { type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 1 }, content: [{ type: "text", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" }] }, { type: "paragraph", content: [{ type: "text", text: "दो पंक्तियाँ" }] }] } });
+  const bytes = await poemPdf({ title: "ਇੱਕ Title", author: "Simran", content: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ — English\n\nदो पंक्तियाँ اردو", language: "pa", document: { type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 1 }, content: [{ type: "text", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ — English" }] }, { type: "paragraph", content: [{ type: "text", text: "दो पंक्तियाँ اردو" }] }] } });
   assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
   assert.ok(bytes.length > 2_000);
 });

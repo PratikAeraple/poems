@@ -61,6 +61,8 @@
 - Added an administrator-only paginated PDF export for individual poems using the existing PDFKit dependency, with multilingual font selection, stanza layout, private/no-store delivery, and a checksum.
 - Added a narrow-screen writing toolbar disclosure with an accessible expanded state, 44px tool targets, 16px selectors, and a bounded scrollable panel; desktop keeps its persistent toolbar.
 - Added live desktop/phone writing previews using the current structured editor state, selected title/language, configured author branding, and light/dark reading surfaces.
+- Added seven-day bounded writing recovery in per-tab session storage, with validation, explicit restore/discard controls, title/slug/language restoration, and clearing after a successful poem save.
+- Fixed multilingual PDF export font embedding with licensed static TrueType assets and per-script runs; reserved bottom safe-area space so fixed mobile admin navigation does not cover writing controls.
 - Extended engagement analytics disclosure and Playwright coverage for consented protection events and post-withdrawal silence; preserved older JSON settings through a defaulted event-logging field.
 - Corrected editor browser assertions to verify the heading and outline for the actual cursor-active paragraph.
 - Added a per-poem protection override control that can inherit global policy or save validated custom browser deterrence switches; changes are administrator-authenticated and audit logged.
