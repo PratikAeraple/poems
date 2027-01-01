@@ -65,7 +65,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
 
   await page.goto("/admin/publishing/exports");
   await page.getByLabel("Search title").fill("A Synthetic Test Poem");
-  await page.getByLabel("Status").selectOption("PUBLISHED");
+  await page.getByLabel("Status", { exact: true }).selectOption("PUBLISHED");
   await page.getByRole("button", { name: "Filter exports" }).click();
   await expect(page.getByText("1 matching piece", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "PDF" })).toBeVisible();

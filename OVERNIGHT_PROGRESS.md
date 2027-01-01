@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `3392449` (`main`). CI `53197608284` is running the responsive appearance and chapter-form selector checks. Local lint, typecheck, 83 unit tests, production build, dependency audit, and diff checks passed for that batch. A new local analytics batch adds bounded minimum page-view and active-minute filters to session search; local lint/typecheck, 84 unit tests, production build, and diff checks pass. Its Playwright filter assertion is queued for CI. Production is owner-deployed and unchanged.
+Current pushed source tip: `3392449` (`main`). CI `53197608284` confirmed the chapter-form locator fix but failed at the next export filter because “Status” also matched a shell navigation link; the filter label is now exact. The appearance preference round trip passed within the same browser job. CI `53197989695` is validating bounded session filters. Local lint, typecheck, 84 unit tests, production build, and diff checks passed for current source. Production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -276,3 +276,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - Added server-side minimum page-view and minimum active-minute filters to the consented session table. Inputs are whole-number bounded and invalid query values are ignored; active minutes remain separate from elapsed duration. Pagination links preserve these filters.
 - Added isolated browser coverage for filtering sessions with recorded page activity plus pure boundary tests for query parsing (empty, valid bounds, out-of-range, decimal, exponent, and hostile input). Local lint, typecheck, 84 unit tests, production build and whitespace checks pass. CI is pending; production is unchanged.
+
+
+### Cross-browser regression follow-up — 2027-01-01
+
+- CI `53197608284` passed the new appearance controls and chapter rename form interaction, then failed only at the pre-existing export E2E status selector due to the global “Backup status” nav label. The test now targets the exact export field name; awaiting the next CI browser run.

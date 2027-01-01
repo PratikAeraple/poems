@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `3392449` (`main`); Actions `53197608284` is validating the chapter-form locator and appearance preference round trip. That batch has local lint/typecheck, 83 unit tests, build, audit, and diff-check success. A new unpushed batch adds bounded server-side session filters for minimum page views and active minutes, pagination preservation, and parser/browser tests; local lint, typecheck, 84 unit tests, build, and diff checks pass. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `4c2df87` (`main`); Actions `53197989695` is validating bounded analytics session filters. CI `53197608284` confirmed the appearance preference and scoped chapter rename checks, then failed on an ambiguous “Status” label in the book export E2E; an exact label selector is now local. Local lint, typecheck, 84 unit tests, build, audit, and diff checks pass. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 
