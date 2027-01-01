@@ -102,3 +102,4 @@
 - Tightened the mobile appearance panel sizing and made the book-title browser locator exact after CI identified intrinsic grid overflow and ambiguous accessible-name matching.
 
 - Added an ordered, internal-only session journey to individual analytics session details, with previous/next page paths, measured active/elapsed durations, and page links. Unit coverage verifies order and empty sessions.
+- Follow-up CI review: the exact Title field locator passed; the manuscript test then exposed an ambiguous “Move chapter” button match when chapter ordering controls were present. Scoped the action selector to an exact accessible name and capped the appearance settings panel against the mobile viewport after the previous parent-form constraint did not eliminate the observed intrinsic-width overflow.

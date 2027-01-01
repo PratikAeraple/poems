@@ -30,7 +30,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.getByRole("button", { name: "Add chapter" }).click();
   await expect(page.getByRole("heading", { name: "Letters never sent" })).toBeVisible();
   await page.getByLabel("Move A Synthetic Test Poem to chapter").selectOption({ label: "Letters never sent" });
-  await page.getByRole("button", { name: "Move chapter" }).click();
+  await page.getByRole("button", { name: "Move chapter", exact: true }).click();
   await expect(page.getByText("This chapter is empty.")).toHaveCount(1);
   await page.getByRole("button", { name: "Move chapter Letters never sent up" }).click();
   await expect(page.locator(".book-section h4").first()).toHaveText("Letters never sent");
