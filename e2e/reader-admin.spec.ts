@@ -401,7 +401,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor.locator("h6")).toHaveAttribute("dir", "rtl");
   await page.getByRole("button", { name: "Indent more" }).click();
   await expect(editor.locator("h6")).toHaveAttribute("style", /margin-inline-start:\s*1em/);
-  await editor.press("Shift+Home");
+  await editor.locator("h6").evaluate((element) => { const range = document.createRange(); range.selectNodeContents(element); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); });
   await page.getByRole("button", { name: "Superscript" }).click();
   await expect(editor.locator("h6 sup")).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.getByRole("button", { name: "Superscript" }).click();

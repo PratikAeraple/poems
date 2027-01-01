@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { crossedScrollMilestones, estimatedScrollPercent } from "@/lib/analytics-scroll";
 
 type EventPayload = {
   kind: "pageview" | "heartbeat" | "milestone";
@@ -30,7 +31,6 @@ export function AnalyticsTracker() {
   const seconds = useRef(0);
   const lastHeartbeat = useRef(0);
   const maxScroll = useRef(0);
-  const sentMilestones = useRef(new Set<number>());
   const lastActivity = useRef(0);
 
   useEffect(() => {
@@ -40,7 +40,6 @@ export function AnalyticsTracker() {
     seconds.current = 0;
     lastHeartbeat.current = 0;
     maxScroll.current = 0;
-    sentMilestones.current = new Set();
     lastActivity.current = Date.now();
 
     const path = pathname.slice(0, 512);
@@ -66,14 +65,10 @@ export function AnalyticsTracker() {
 
     const measureScroll = () => {
       lastActivity.current = Date.now();
-      const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const percent = Math.max(0, Math.min(100, Math.round((window.scrollY / range) * 100)));
+      const percent = estimatedScrollPercent(document.documentElement.scrollHeight, window.innerHeight, window.scrollY);
+      const reached = crossedScrollMilestones(maxScroll.current, percent);
       maxScroll.current = Math.max(maxScroll.current, percent);
-      const reached = ([25, 50, 75, 100] as const).find((point) => maxScroll.current >= point && !sentMilestones.current.has(point));
-      if (reached) {
-        sentMilestones.current.add(reached);
-        void send({ kind: "milestone", pageId: pageViewId.current, path, scrollPercent: reached, milestone: reached });
-      }
+      for (const milestone of reached) void send({ kind: "milestone", pageId: pageViewId.current, path, scrollPercent: milestone, milestone });
     };
     const markActivity = () => { lastActivity.current = Date.now(); };
     const onVisibility = () => {
@@ -95,6 +90,7 @@ export function AnalyticsTracker() {
     }, 1000);
 
     void send(pagePayload);
+    measureScroll();
     window.addEventListener("scroll", measureScroll, { passive: true });
     window.addEventListener("pointerdown", markActivity, { passive: true });
     window.addEventListener("keydown", markActivity, { passive: true });

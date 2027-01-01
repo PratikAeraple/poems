@@ -140,3 +140,5 @@
 - Updated the public privacy notice to match active private contact messaging and long-term non-identifying aggregate retention; clarified that reader registration/email remains unavailable.
 - Preserved rich-text selection while applying typeface and block-layout settings from native editor dropdowns, and corrected the writing regression flow to format the intended verse.
 - Corrected the media upload guidance: normalized images strip embedded camera/location metadata; descriptive alt text and captions are set separately in the library.
+- Stabilized the rich-format browser check by selecting the intended verse text explicitly before applying superscript and subscript.
+- Made scroll-completion estimates account for short pages that fit in the viewport and record every milestone crossed in a single large scroll update.
