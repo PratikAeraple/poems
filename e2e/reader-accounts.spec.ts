@@ -57,10 +57,11 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   expect(await afterWithdrawal.json()).toEqual({ eligible: false, linked: false });
   const invalidProfile = await page.request.patch("/api/readers/me", { headers: { origin }, data: { displayName: "\u0000" } });
   expect(invalidProfile.status()).toBe(400);
-  await page.getByLabel("Display name").fill("Reader with a new name");
+  const updatedName = `Reader ${randomUUID().slice(0, 8)}`;
+  await page.getByLabel("Display name").fill(updatedName);
   await page.getByRole("button", { name: "Save display name" }).click();
   await expect(page.locator(".account-profile [role=status]")).toContainText("display name was updated");
-  await expect(page.getByRole("heading", { name: "Hello, Reader with a new name." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Hello, ${updatedName}.` })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   const favouriteButton = page.locator(".reader-favourite-control button");
   if (await favouriteButton.getAttribute("aria-pressed") === "true") await favouriteButton.click();

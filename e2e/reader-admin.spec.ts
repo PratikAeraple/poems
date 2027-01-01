@@ -301,6 +301,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(xlsx.status()).toBe(200);
   expect(xlsx.headers()["content-type"]).toContain("spreadsheetml.sheet");
   expect((await xlsx.body()).subarray(0, 2).toString()).toBe("PK");
+  const csv = await page.request.get("/api/admin/analytics/export?dataset=poems&format=csv&range=30d");
+  expect(csv.status()).toBe(200);
+  const csvText = await csv.text();
+  expect(csvText).toContain("Period comparison · poem views");
+  expect(csvText).toContain("Previous equal-length period");
   const pdf = await page.request.get("/api/admin/analytics/export?dataset=poems&format=pdf&range=30d");
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");

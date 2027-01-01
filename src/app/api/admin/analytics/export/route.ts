@@ -5,6 +5,7 @@ import { analyticsWindow } from "@/lib/analytics-report";
 import { analyticsAggregateDayRange } from "@/lib/analytics-aggregate-dates";
 import { analyticsCsv } from "@/lib/analytics-csv";
 import { analyticsPdf, analyticsXlsx } from "@/lib/analytics-exports";
+import { percentChange, previousPeriodWindow } from "@/lib/analytics-comparison";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -74,6 +75,43 @@ export async function GET(request: Request) {
     const poems = ids.length ? await db.poem.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } }) : [];
     const titles = new Map(poems.map((poem) => [poem.id, poem.title]));
     rows = [["Poem title", "Views", "Active seconds", "Average maximum scroll percent", "Completion milestones"], ...[...merged.entries()].sort((a, b) => b[1].views - a[1].views).slice(0, 5000).map(([id, item]) => [titles.get(id) ?? "Removed poem", item.views, item.activeSeconds, item.scrollCount ? Math.round(item.scrollTotal / item.scrollCount) : "", item.completions])];
+  }
+  const previous = previousPeriodWindow(range.from, range.to);
+  if (previous) {
+    const previousWhere = { gte: previous.from, lt: previous.to };
+    let currentTotal = 0;
+    let previousTotal = 0;
+    if (dataset === "countries") {
+      currentTotal = await db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: where } });
+      rows.push(["Period comparison", "Unavailable: country history is not retained in aggregates", ...Array(Math.max(0, rows[0].length - 2)).fill("")]);
+    } else {
+      const kind = dataset === "pages" ? "page" : dataset === "sources" ? "source" : "poem";
+      const countCurrent = dataset === "pages"
+        ? db.analyticsPageView.count({ where: { arrivedAt: where } })
+        : dataset === "sources"
+          ? db.analyticsSession.count({ where: { startedAt: where } })
+          : db.analyticsPageView.count({ where: { arrivedAt: where, category: "poem" } });
+      const countPrevious = dataset === "pages"
+        ? db.analyticsPageView.count({ where: { arrivedAt: previousWhere } })
+        : dataset === "sources"
+          ? db.analyticsSession.count({ where: { startedAt: previousWhere } })
+          : db.analyticsPageView.count({ where: { arrivedAt: previousWhere, category: "poem" } });
+      const currentDays = analyticsAggregateDayRange(range.from, range.to);
+      const previousDays = analyticsAggregateDayRange(previous.from, previous.to);
+      const [currentDetail, previousDetail, currentArchived, previousArchived] = await Promise.all([
+        countCurrent,
+        countPrevious,
+        db.analyticsDailyAggregate.aggregate({ where: { kind, day: currentDays }, _sum: { count: true } }),
+        db.analyticsDailyAggregate.aggregate({ where: { kind, day: previousDays }, _sum: { count: true } }),
+      ]);
+      currentTotal = currentDetail + Number(currentArchived._sum.count ?? BigInt(0));
+      previousTotal = previousDetail + Number(previousArchived._sum.count ?? BigInt(0));
+      const width = Math.max(0, rows[0].length - 2);
+      const label = dataset === "pages" ? "page views" : dataset === "sources" ? "sessions" : "poem views";
+      rows.push([`Period comparison · ${label}`, `Current period · ${currentTotal}`, ...Array(width).fill("")]);
+      rows.push([`Period comparison · ${label}`, `Previous equal-length period · ${previousTotal}`, ...Array(width).fill("")]);
+      rows.push([`Period comparison · ${label}`, `Change · ${percentChange(currentTotal, previousTotal)}`, ...Array(width).fill("")]);
+    }
   }
   const reportName = ({ pages: "Page activity", sources: "Traffic sources", poems: "Poem performance", countries: "Approximate countries" } as const)[dataset as "pages" | "sources" | "poems" | "countries"];
   const generatedAt = new Intl.DateTimeFormat("en-CA", { dateStyle: "full", timeStyle: "long", timeZone: "America/Toronto" }).format(new Date());

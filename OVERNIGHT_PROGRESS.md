@@ -322,6 +322,12 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - CI `53204295596` and `53204711278` isolated browser-only selector assumptions (not migration/app failures); corrected and re-running the full browser matrix.
 
+### Runtime renderer and report comparison follow-up — 2027-01-01
+
+- `68e6e33` extends the production-image smoke test to resolve export/editor runtime modules and execute the sanitized rich renderer inside the read-only test image. CI is pending.
+- Added equal-duration previous-window totals to CSV/XLSX/PDF page, poem, and source reports, combining retained records with their archived aggregate dimensions. Country comparison remains explicitly unavailable because country history is not archived. The report E2E checks exported comparison rows; local lint/typecheck and 97/97 unit tests pass. This source batch is uncommitted and awaits full CI.
+- CI `53215038574` passed migrations/build and Chromium, then Firefox found the shared reader fixture sometimes already had the exact name the test wanted to save. The test now chooses a unique value per run instead of assuming a fixed starting name; current Actions run `53215268947` is progressing through the browser matrix for the pushed base.
+
 
 ### Public tag browsing — 2027-01-01
 

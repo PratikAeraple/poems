@@ -61,7 +61,8 @@ export function analyticsPdfBreakdown(rows: AnalyticsReportRows) {
   const headings = rows[0] ?? [];
   const metricColumn = headings.findIndex((value) => /^(?:views|sessions|visitor records)$/i.test(String(value)));
   if (metricColumn < 1) return null;
-  const items = rows.slice(1).map((row) => ({ label: String(row[0] ?? "Unknown").replace(/[\r\n\t]+/g, " ").slice(0, 72), value: Number(row[metricColumn]) })).filter((row) => Number.isFinite(row.value) && row.value >= 0).sort((a, b) => b.value - a.value).slice(0, 10);
+  const items = rows.slice(1).filter((row) => !String(row[0] ?? "").startsWith("Period comparison"))
+    .map((row) => ({ label: String(row[0] ?? "Unknown").replace(/[\r\n\t]+/g, " ").slice(0, 72), value: Number(row[metricColumn]) })).filter((row) => Number.isFinite(row.value) && row.value >= 0).sort((a, b) => b.value - a.value).slice(0, 10);
   return { metric: String(headings[metricColumn]).toLowerCase(), items };
 }
 
