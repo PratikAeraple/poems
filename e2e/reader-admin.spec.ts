@@ -102,6 +102,29 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByRole("button", { name: "Save protection settings" }).click();
     await expect(page.getByRole("status")).toContainText("saved");
   }
+  const overrideSlug = `test-poem-protection-${test.info().project.name}`;
+  await page.goto("/admin/poems");
+  await page.getByRole("link", { name: `Synthetic protection fixture ${test.info().project.name}` }).click();
+  await page.getByRole("link", { name: "Edit" }).click();
+  await expect(page.getByLabel("Poem protection")).toHaveValue("inherit");
+  if (test.info().project.name === "chromium") {
+    await page.getByLabel("Poem protection").selectOption("custom");
+    await page.getByLabel("Enable protection").uncheck();
+    await page.getByRole("button", { name: "Save poem protection" }).click();
+    await expect(page.getByRole("status")).toContainText("saved");
+    await page.goto(`/poems/${overrideSlug}`);
+    await expect(page.locator(".protected-writing")).not.toHaveClass(/is-unselectable/);
+    await expect(page.locator(".is-print-restricted")).toHaveCount(0);
+    await page.goto("/admin/poems");
+    await page.getByRole("link", { name: `Synthetic protection fixture ${test.info().project.name}` }).click();
+    await page.getByRole("link", { name: "Edit" }).click();
+    await expect(page.getByLabel("Poem protection")).toHaveValue("custom");
+    await page.getByLabel("Poem protection").selectOption("inherit");
+    await page.getByRole("button", { name: "Save poem protection" }).click();
+    await expect(page.getByRole("status")).toContainText("saved");
+  } else {
+    await expect(page.getByLabel("Enable protection")).toBeChecked();
+  }
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.locator(".protected-writing")).toHaveClass(/is-unselectable/);
   await expect(page.locator(".is-print-restricted")).toHaveCount(1);

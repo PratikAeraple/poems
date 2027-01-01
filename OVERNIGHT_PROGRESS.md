@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last update: `e870e81` (`main`; full feature CI `53073412669` and docs CI `53073970307` passed)
+Current source tip at last pushed checkpoint: `d762ea5` (`main`; chart CI `53149619632` and session-filter CI `53150056205` passed)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -13,7 +13,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] Session list now has bounded search across session/visitor references, source, browser, and device filters with server-side 50-row pagination; local lint/typecheck/unit pass. Playwright assertions are added and wait for CI.
 - [TODO] Deeper individual page journeys and event filtering; table sort/column controls.
 - [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
-- [TESTED LOCALLY] Responsive page-view trend chart with keyboard/pointer focusable points, live point readout, peak summary, and table alternative. Lint, typecheck, 36 unit tests, and production build passed; isolated browser CI remains pending.
+- [TESTED] Responsive page-view trend chart with keyboard/pointer focusable points, live point readout, peak summary, and table alternative. CI `53149619632` passed including Chromium/Firefox/WebKit browser assertions.
+- [TESTED] Server-side session search by session or visitor reference, source/browser/device filters, and 50-row pagination. Isolated browser assertion and CI `53150056205` passed.
 - [TODO] More chart families, accessible comparisons, expanded campaign and poem reports.
 - [TESTED] Authenticated aggregate CSV/XLSX/PDF downloads with formula-safe inline spreadsheet text, report metadata, bundled Devanagari/Gurmukhi/Urdu PDF fonts, openpyxl/PDF parser checks, and CI run `53070528845`.
 - [BLOCKED] Country/city/ISP/IP reporting until an authenticated trusted proxy boundary replaces/isolates shared Tunnel ingress; never trust forwarded headers directly.
@@ -24,7 +25,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
 - [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; E2E/settings CI run `53071675262` passed across Chromium, Firefox, and WebKit.
-- [TODO] Per-poem overrides, audited observable events, print notice verification, anti-scraping thresholds and protection event management UI.
+- [IN PROGRESS] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and unit/browser tests are implemented locally. Run full CI after commit.
+- [TODO] Audited observable events, print notice verification, anti-scraping thresholds and protection event management UI.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
 
 ## Phase 5 — writing studio
@@ -72,6 +74,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions (CI `53069532290`).
 - 2027-01-01: Implemented aggregate CSV/XLSX/PDF downloads (CI `53070528845`), configurable protection settings (CI `53071675262`), Unicode writing counts (CI `53071892701`), owner-safe release checks (CI `53072507812`), private poem exports (CI `53072848861`), and anonymous appreciation/unlike (CI `53073412669`).
 - 2027-01-01: Added accessible, interactive responsive daily page-view chart and table fallback. Local lint, typecheck, 36 unit tests, and production build pass; CI verification pending.
+- 2027-01-01: Chart keyboard/table browser assertions passed CI `53149619632`.
+- 2027-01-01: Added bounded session/visitor reference, source, browser, and device filters with 50-row pagination; browser checks passed CI `53150056205`.
+- 2027-01-01: Added source implementation for poem-level inherit/custom protection overrides, audit logging, and isolated fixtures; additive migration and full CI are pending.
 
 - [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).

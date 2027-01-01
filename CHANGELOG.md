@@ -45,7 +45,8 @@
 
 ## Unreleased
 
-- Added bounded session search by session/visitor reference plus source, browser, device filters, and server-side 50-row pagination with filter-preserving navigation.
+- Added a per-poem protection override control that can inherit global policy or save validated custom browser deterrence switches; changes are administrator-authenticated and audit logged.
+- Added filter-preserving server pagination and search/filter controls for analytics sessions.
 - Added a responsive daily page-view line chart with keyboard/pointer point inspection, an accessible live value readout, and a table alternative; values come only from the existing recorded daily counts.
 - Added consented visitor return cohorts and aggregate XLSX/PDF analytics report downloads alongside CSV.
 - Added administrator-configurable, audited public poem protection settings for scoped copy, context-menu, drag, shortcut, print, watermark and hidden-tab behavior.

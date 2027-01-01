@@ -1,4 +1,5 @@
 import argon2 from "argon2";
+import { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import * as OTPAuth from "otpauth";
 import { db } from "../src/lib/db";
@@ -11,6 +12,10 @@ async function main() {
   const secret = OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP");
   const admin = await db.admin.upsert({ where: { email: "test-owner@example.invalid" }, update: {}, create: { email: "test-owner@example.invalid", displayName: "Test Owner", passwordHash: await argon2.hash("not-a-production-password-123", { type: argon2.argon2id }), totpSecretCipher: encryptSecret(secret.base32) } });
   const poem = await db.poem.upsert({ where: { slug: "test-poem-synthetic" }, update: {}, create: { title: "A Synthetic Test Poem", slug: "test-poem-synthetic", content: "Only a fixture,\nfor the automated test.\n\nNot written for production.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });
+  for (const project of ["chromium", "firefox", "webkit"]) {
+    const slug = `test-poem-protection-${project}`;
+    await db.poem.upsert({ where: { slug }, update: { protectionOverride: Prisma.DbNull }, create: { title: `Synthetic protection fixture ${project}`, slug, content: "This synthetic poem checks its own protection override.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });
+  }
   await db.poem.upsert({ where: { slug: "test-poem-scheduled" }, update: {}, create: { title: "A Due Scheduled Test Piece", slug: "test-poem-scheduled", content: "A synthetic scheduled test fixture.", status: "SCHEDULED", scheduledAt: new Date(Date.now() - 60_000), language: "en", writingType: "poem" } });
   const old = new Date(Date.now() - 100 * 24 * 60 * 60_000);
   const visitorId = "e2e-analytics-retention-fixture";

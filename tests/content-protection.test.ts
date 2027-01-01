@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { contentProtectionPreset, defaultContentProtection, parseContentProtection } from "../src/lib/content-protection";
+import { contentProtectionPreset, defaultContentProtection, effectivePoemProtection, parseContentProtection } from "../src/lib/content-protection";
 
 test("maximum protection defaults to bounded public-content deterrence", () => {
   assert.equal(defaultContentProtection.preset, "maximum");
@@ -37,4 +37,19 @@ test("maximum preset cannot be weakened by submitted checkbox values", () => {
     assert.equal(parsed.data.restrictPrinting, true);
     assert.equal(parsed.data.concealWhenHidden, false);
   }
+});
+
+test("poem-level protection inherits site policy until a valid per-poem override is saved", () => {
+  const inherited = effectivePoemProtection(defaultContentProtection, null);
+  assert.equal(inherited, defaultContentProtection);
+  const overridden = effectivePoemProtection(defaultContentProtection, {
+    enabled: true, disableSelection: false, blockContextMenu: false, blockCopy: false,
+    blockDrag: true, restrictPrinting: true, restrictBrowserSave: true,
+    watermarkEnabled: true, repeatedWatermark: false, concealWhenHidden: false,
+  });
+  assert.equal(overridden.preset, "custom");
+  assert.equal(overridden.blockCopy, false);
+  assert.equal(overridden.restrictPrinting, true);
+  assert.equal(overridden.watermarkText, defaultContentProtection.watermarkText);
+  assert.equal(effectivePoemProtection(defaultContentProtection, { enabled: "yes" }), defaultContentProtection);
 });

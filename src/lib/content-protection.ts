@@ -19,7 +19,21 @@ const schema = z.object({
   warningMessage: z.string().trim().min(1).max(180),
 });
 
+const poemOverrideSchema = z.object({
+  enabled: z.boolean(),
+  disableSelection: z.boolean(),
+  blockContextMenu: z.boolean(),
+  blockCopy: z.boolean(),
+  blockDrag: z.boolean(),
+  restrictPrinting: z.boolean(),
+  restrictBrowserSave: z.boolean(),
+  watermarkEnabled: z.boolean(),
+  repeatedWatermark: z.boolean(),
+  concealWhenHidden: z.boolean(),
+});
+
 export type ContentProtectionSettings = z.infer<typeof schema>;
+export type PoemProtectionOverride = z.infer<typeof poemOverrideSchema>;
 
 export const defaultContentProtection: ContentProtectionSettings = {
   preset: "maximum",
@@ -64,4 +78,13 @@ export async function getContentProtection(): Promise<ContentProtectionSettings>
   const row = await db.siteSetting.findUnique({ where: { key: "content-protection" }, select: { value: true } });
   const parsed = parseContentProtection(row?.value);
   return parsed.success ? parsed.data : defaultContentProtection;
+}
+
+export function parsePoemProtectionOverride(value: unknown) {
+  return poemOverrideSchema.safeParse(value);
+}
+
+export function effectivePoemProtection(global: ContentProtectionSettings, value: unknown): ContentProtectionSettings {
+  const override = parsePoemProtectionOverride(value);
+  return override.success ? { ...global, ...override.data, preset: "custom" } : global;
 }

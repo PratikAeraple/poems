@@ -56,29 +56,30 @@ model AdminSession {
 }
 
 model Poem {
-  id              String           @id @default(cuid())
-  title           String
-  slug            String           @unique
-  content         String           @db.Text
-  contentJson     Json?
-  language        String           @default("en")
-  writingType     String           @default("poem")
-  status          PoemStatus       @default(DRAFT)
-  visibility      PoemVisibility   @default(PUBLIC)
-  passwordHash    String?
-  excerpt         String?
-  seoTitle        String?
-  seoDescription  String?
-  indexable       Boolean          @default(true)
-  featured        Boolean          @default(false)
-  originalDate    DateTime?        @db.Date
-  publishedAt     DateTime?        @db.Timestamptz(3)
-  scheduledAt     DateTime?        @db.Timestamptz(3)
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
-  revisions       PoemRevision[]
-  collectionLinks PoemCollection[]
-  likes           PoemLike[]
+  id                 String           @id @default(cuid())
+  title              String
+  slug               String           @unique
+  content            String           @db.Text
+  contentJson        Json?
+  language           String           @default("en")
+  writingType        String           @default("poem")
+  status             PoemStatus       @default(DRAFT)
+  visibility         PoemVisibility   @default(PUBLIC)
+  passwordHash       String?
+  excerpt            String?
+  seoTitle           String?
+  seoDescription     String?
+  indexable          Boolean          @default(true)
+  featured           Boolean          @default(false)
+  protectionOverride Json?
+  originalDate       DateTime?        @db.Date
+  publishedAt        DateTime?        @db.Timestamptz(3)
+  scheduledAt        DateTime?        @db.Timestamptz(3)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
+  revisions          PoemRevision[]
+  collectionLinks    PoemCollection[]
+  likes              PoemLike[]
 
   @@index([status, visibility, publishedAt])
   @@index([status, scheduledAt])

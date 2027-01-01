@@ -6,7 +6,9 @@ Updated: 2027-01-01 (America/Toronto)
 
 The repository is at `e870e81a4e5502476464ae1f033e1e3fdbe4b841` before the current uncommitted chart batch. Latest feature CI `53073412669` passed after anonymous poem appreciation and its additive migration; docs-only CI `53073970307` also passed. Source-only work here does not inspect or change production.
 
-Current local chart batch adds a responsive, keyboard-focusable daily page-view trend chart and accessible table alternative. Lint, typecheck, 36 unit tests, and production build pass. The chart batch still needs isolated browser CI and a commit. Source phases 3–10 remain substantially incomplete; see `OVERNIGHT_PROGRESS.md` for task statuses.
+Pushed source commits `19031f2` and `d762ea5` add the responsive, keyboard-focusable daily page-view trend chart/table alternative and searchable/paginated session filters. CI runs `53149619632` and `53150056205` passed with isolated PostgreSQL and Chromium/Firefox/WebKit tests.
+
+Current local protection batch adds nullable poem-level overrides, audited save controls, inherit/custom UI, public renderer application, and tests. Local lint, typecheck, 37 unit tests, and Prisma validation pass. The additive migration still needs CI application/browser coverage. Source phases 3–10 remain substantially incomplete; see `OVERNIGHT_PROGRESS.md` for task statuses.
 
 Session filtering is the active source batch: bounded reference/source/browser/device filtering and server pagination have been added, with an isolated browser assertion pending the next CI run.
 

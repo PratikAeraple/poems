@@ -6,13 +6,14 @@ import * as OTPAuth from "otpauth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { createSession, requireAdmin, requireSameOrigin, sessionCookieName } from "@/lib/auth";
 import { decryptSecret, hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
 import { parseBranding } from "@/lib/branding";
 import { getSiteBranding } from "@/lib/branding";
-import { parseContentProtection } from "@/lib/content-protection";
+import { parseContentProtection, parsePoemProtectionOverride } from "@/lib/content-protection";
 import { parseRichDocument, plainTextFromRich } from "@/lib/rich-content";
 import { cookies, headers } from "next/headers";
 
@@ -294,6 +295,38 @@ export async function updateContentProtectionAction(formData: FormData) {
   revalidatePath("/admin/settings/content-protection");
   revalidatePath("/poems", "layout");
   redirect("/admin/settings/content-protection?saved=1");
+}
+
+export async function updatePoemProtectionOverrideAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id || id.length > 32) redirect("/admin/poems");
+  const poem = await db.poem.findUnique({ where: { id }, select: { id: true, slug: true } });
+  if (!poem) redirect("/admin/poems");
+  const mode = z.enum(["inherit", "custom"]).safeParse(formData.get("mode"));
+  if (!mode.success) redirect(`/admin/poems/${id}/edit?error=protection`);
+  const next = mode.data === "inherit" ? null : {
+    enabled: formData.get("enabled") === "true",
+    disableSelection: formData.get("disableSelection") === "true",
+    blockContextMenu: formData.get("blockContextMenu") === "true",
+    blockCopy: formData.get("blockCopy") === "true",
+    blockDrag: formData.get("blockDrag") === "true",
+    restrictPrinting: formData.get("restrictPrinting") === "true",
+    restrictBrowserSave: formData.get("restrictBrowserSave") === "true",
+    watermarkEnabled: formData.get("watermarkEnabled") === "true",
+    repeatedWatermark: formData.get("repeatedWatermark") === "true",
+    concealWhenHidden: formData.get("concealWhenHidden") === "true",
+  };
+  const parsed = next === null ? null : parsePoemProtectionOverride(next);
+  if (parsed && !parsed.success) redirect(`/admin/poems/${id}/edit?error=protection`);
+  await db.$transaction(async (tx) => {
+    await tx.poem.update({ where: { id }, data: { protectionOverride: parsed?.success ? parsed.data : Prisma.DbNull } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "poem.protection_override_update", resource: "poem", resourceId: id, details: { mode: mode.data } } });
+  });
+  revalidatePath(`/poems/${poem.slug}`);
+  revalidatePath(`/admin/poems/${id}/edit`);
+  redirect(`/admin/poems/${id}/edit?protection=saved`);
 }
 
 export async function setPoemStatusAction(formData: FormData) {
