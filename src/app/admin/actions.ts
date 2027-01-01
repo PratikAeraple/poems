@@ -318,6 +318,27 @@ export async function createCategoryAction(formData: FormData) {
   }
 }
 
+export async function updateCategoryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const parsed = categorySchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!id.success || !parsed.success) redirect("/admin/categories?error=invalid");
+  const prior = await db.category.findUnique({ where: { id: id.data }, select: { slug: true } });
+  if (!prior) redirect("/admin/categories?error=missing");
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.category.update({ where: { id: id.data }, data: parsed.data });
+      await tx.auditEvent.create({ data: { adminId: admin.id, action: "category.update", resource: "category", resourceId: id.data } });
+    });
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    redirect("/admin/categories?error=slug");
+  }
+  revalidatePath("/categories"); revalidatePath(`/categories/${prior.slug}`); revalidatePath(`/categories/${parsed.data.slug}`); revalidatePath("/poems");
+  redirect("/admin/categories?saved=1");
+}
+
 export async function setCategoryVisibilityAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
@@ -362,6 +383,25 @@ export async function createTagAction(formData: FormData) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     redirect("/admin/tags?error=slug");
   }
+}
+
+export async function updateTagAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const parsed = tagSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!id.success || !parsed.success) redirect("/admin/tags?error=invalid");
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.tag.update({ where: { id: id.data }, data: parsed.data });
+      await tx.auditEvent.create({ data: { adminId: admin.id, action: "tag.update", resource: "tag", resourceId: id.data } });
+    });
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    redirect("/admin/tags?error=slug");
+  }
+  revalidatePath("/poems");
+  redirect("/admin/tags?saved=1");
 }
 
 export async function deleteTagAction(formData: FormData) {

@@ -397,6 +397,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Description").fill("An isolated browser category fixture.");
   await page.getByRole("button", { name: "Create category" }).click();
   await expect(page.getByRole("heading", { name: categoryName })).toBeVisible();
+  const categoryCard = page.getByRole("heading", { name: categoryName }).locator("xpath=../..");
+  await categoryCard.getByLabel("Description").fill("Updated category description in an isolated browser test.");
+  await categoryCard.getByRole("button", { name: "Save category" }).click();
+  await expect(page.getByRole("status").getByText("Category details saved.")).toBeVisible();
   const tagName = `A test tag ${projectName}`;
   const tagSlug = `a-test-tag-${projectName}`;
   await page.goto("/admin/tags");
@@ -404,6 +408,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Web address").fill(tagSlug);
   await page.getByRole("button", { name: "Create tag" }).click();
   await expect(page.getByRole("heading", { name: tagName })).toBeVisible();
+  const tagCard = page.getByRole("heading", { name: tagName }).locator("xpath=../..");
+  await tagCard.getByLabel("Web address").fill(tagSlug + "-edited");
+  await tagCard.getByRole("button", { name: "Save tag" }).click();
+  await expect(page.getByRole("status").getByText("Tag details saved.")).toBeVisible();
   await page.goto("/admin/categories");
   const seededCategory = page.getByRole("heading", { name: "Synthetic Test Category" }).locator("xpath=../..");
   await seededCategory.getByRole("button", { name: "Hide" }).click();

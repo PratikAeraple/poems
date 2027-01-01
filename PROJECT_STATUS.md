@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `1a53aad` (`main`). GitHub Actions `53203039167` passed the full workflow. The CI-confirmed Tiptap nullable-link title fix and per-admin dashboard widget controls are pushed. The current local source batch adds normalized categories/tags, admin management and visibility, poem assignment, public filters and category pages, sitemap routes, and migration/browser coverage. Local lint, typecheck, 89 unit tests, and production build pass; migration/browser CI is pending. Production remains untouched and owner-operated.
+Latest pushed revision: `5b6230f` (`main`). GitHub Actions `53204295596` passed migration, lint, typecheck, unit, audit, and build; cross-browser E2E and image build are running. The latest source adds normalized categories/tags, admin management and visibility, poem assignment, public filters/category pages, and sitemap routes. A local follow-up adds category/tag editing with audit logging and browser assertions; lint, typecheck, 89 unit tests, and production build pass. Production remains untouched and owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

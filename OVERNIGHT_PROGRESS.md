@@ -1,6 +1,6 @@
 # Overnight development progress — Words by Simran
 
-Current pushed source tip: `1a53aad` (`main`); GitHub Actions `53203039167` passed the full workflow. That CI verified the link-attribute parser correction and dashboard widget controls. The current local batch adds normalized categories/tags with an additive migration, admin CRUD and visibility controls, authoring assignment, public filters/category pages, sitemap inclusion, and browser coverage. Local lint, typecheck, all 89 unit tests, production build, and diff checks pass; taxonomy migration/browser CI is next. Production remains owner-operated and unchanged.
+Current pushed source tip: `5b6230f` (`main`); GitHub Actions `53204295596` has passed migration, lint, typecheck, unit, audit, and build steps; cross-browser browser tests and image build are running. The pushed batch adds normalized categories/tags with an additive migration, admin creation, visibility/deletion controls, authoring assignment, public filters/category pages, sitemap inclusion, and browser coverage. A follow-up locally adds category/tag edits with audited updates and browser assertions; lint, typecheck, 89 unit tests, and production build pass. Production remains owner-operated and unchanged.
 Current pushed source tip: `884a0b6` (`main`). CI `53202195208` passed all checks through build but confirmed the editor issue: Tiptap emits link `title: null`, which the server parser rejected because its allowlist omitted `title`. Bounded/null-aware title validation, safe React title rendering, and regression coverage are local and need CI. Public-library filtering is pushed. Dashboard widget customization now supports per-admin browser-local hide/show, reorder and reset with malformed-value normalization; unit and E2E coverage is local, not committed yet. Local lint/typecheck/unit/build should be re-run after this batch. Production remains owner-operated and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
@@ -297,3 +297,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 
 - Additional link-safety test confirms canonical HTTPS destinations render with safe link attributes; local lint, typecheck, 85 unit tests and whitespace checks pass. CI for this assertion is pending.
+
+
+### Taxonomy editing follow-up — 2027-01-01
+
+- Added audited category and tag metadata updates with bounded slug validation and cache revalidation; category edits preserve public relations, and tag edits preserve assignments. Browser coverage updates descriptions and a tag slug. Local lint, typecheck, 89 unit tests, and production build pass. The previous taxonomy commit is still running full CI; follow-up commit/CI pending.
