@@ -257,6 +257,16 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
+  const visitorTable = page.getByRole("table");
+  await expect(visitorTable.getByRole("columnheader", { name: "Browser" })).toBeVisible();
+  await page.getByText("Choose table columns").click();
+  await page.getByRole("checkbox", { name: "Browser" }).uncheck();
+  await expect(visitorTable.getByRole("columnheader", { name: "Browser" })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("table").getByRole("columnheader", { name: "Browser" })).toHaveCount(0);
+  await page.getByText("Choose table columns").click();
+  await page.getByRole("checkbox", { name: "Browser" }).check();
+  await expect(page.getByRole("table").getByRole("columnheader", { name: "Browser" })).toBeVisible();
   await page.goto("/admin/analytics/sources");
   const sourceChart = page.getByRole("group", { name: /Recorded traffic sessions/ });
   await expect(sourceChart).toBeVisible();

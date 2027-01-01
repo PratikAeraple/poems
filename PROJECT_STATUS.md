@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `1f66013` (`main`); CI `53199550799` passed lint, typecheck, unit, migration, and audit stages and is building before browser checks. This revision fixes the writer toolbar’s proven overlapping open-menu defect and adds measured engagement totals to the analytics overview. The current local source adds an allowlisted filter for recent protection interactions with an empty-state browser assertion; lint/typecheck pass and CI is pending. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `6ef27a5` (`main`); CI `53199799638` passed source, migration, audit, and build, but browser verification repeated the link-menu overlap. The delayed toggle handler was insufficient; current local source closes sibling menus synchronously on summary click. It also adds persistent visitor-table column selection while keeping all SSR columns and complete mobile cards. Local lint/typecheck/unit checks pass; build and follow-up CI are pending. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 
