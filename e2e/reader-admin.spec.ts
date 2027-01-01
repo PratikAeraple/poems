@@ -154,6 +154,20 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByLabel("Poem protection")).toHaveValue("inherit");
   if (test.info().project.name === "chromium") {
     await page.getByLabel("Poem protection").selectOption("custom");
+    await page.getByLabel("Watermark text").fill("© {author} · one poem");
+    await page.getByLabel("Copy warning").fill("Please share this poem's original link.");
+    await page.getByLabel("Watermark opacity").fill("0.11");
+    await page.getByLabel("Watermark rotation").fill("-20");
+    await page.getByRole("button", { name: "Save poem protection" }).click();
+    await expect(page.getByRole("status")).toContainText("saved");
+    await page.goto(`/poems/${overrideSlug}`);
+    await expect(page.locator(".watermark-tile")).toContainText("© Simran · one poem");
+    await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /opacity:\s*0\.11/);
+    await page.locator(".protected-writing").dispatchEvent("copy");
+    await expect(page.getByRole("status")).toContainText("Please share this poem's original link.");
+    await page.goto("/admin/poems");
+    await page.getByRole("link", { name: `Synthetic protection fixture ${test.info().project.name}` }).click();
+    await page.getByRole("link", { name: "Edit" }).click();
     await page.getByLabel("Enable protection").uncheck();
     await page.getByRole("button", { name: "Save poem protection" }).click();
     await expect(page.getByRole("status")).toContainText("saved");

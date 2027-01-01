@@ -30,6 +30,10 @@ const poemOverrideSchema = z.object({
   restrictBrowserSave: z.boolean(),
   watermarkEnabled: z.boolean(),
   repeatedWatermark: z.boolean(),
+  watermarkText: z.string().trim().min(1).max(160).optional(),
+  watermarkOpacity: z.number().min(0.03).max(0.25).optional(),
+  watermarkRotation: z.number().min(-60).max(60).optional(),
+  warningMessage: z.string().trim().min(1).max(180).optional(),
   concealWhenHidden: z.boolean(),
 });
 

@@ -400,6 +400,10 @@ export async function updatePoemProtectionOverrideAction(formData: FormData) {
     restrictBrowserSave: formData.get("restrictBrowserSave") === "true",
     watermarkEnabled: formData.get("watermarkEnabled") === "true",
     repeatedWatermark: formData.get("repeatedWatermark") === "true",
+    watermarkText: String(formData.get("watermarkText") ?? "").trim(),
+    watermarkOpacity: Number(formData.get("watermarkOpacity")),
+    watermarkRotation: Number(formData.get("watermarkRotation")),
+    warningMessage: String(formData.get("warningMessage") ?? "").trim(),
     concealWhenHidden: formData.get("concealWhenHidden") === "true",
   };
   const parsed = next === null ? null : parsePoemProtectionOverride(next);

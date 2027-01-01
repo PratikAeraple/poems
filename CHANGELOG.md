@@ -116,3 +116,4 @@
 - Corrected archive browser coverage to assert the seeded synthetic poem's current JSON source; saved revision content remains covered by the focused archive unit test.
 - Added accessible horizontal breakdown charts to device, traffic-source, and poem analytics pages, using actual filtered records and retaining the underlying tables.
 - Corrected the editor browser test to verify superscript and subscript on the actual selected Punjabi text after replacement.
+- Added bounded per-poem watermark text/opacity/rotation and copy-warning overrides with an admin preview and public rendering coverage.

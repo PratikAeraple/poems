@@ -67,10 +67,16 @@ test("poem-level protection inherits site policy until a valid per-poem override
     enabled: true, disableSelection: false, blockContextMenu: false, blockCopy: false,
     blockDrag: true, restrictPrinting: true, restrictBrowserSave: true,
     watermarkEnabled: true, repeatedWatermark: false, concealWhenHidden: false,
+    watermarkText: "© {author} · selected poem", watermarkOpacity: 0.11, watermarkRotation: -20,
+    warningMessage: "Please share this poem's original link.",
   });
   assert.equal(overridden.preset, "custom");
   assert.equal(overridden.blockCopy, false);
   assert.equal(overridden.restrictPrinting, true);
-  assert.equal(overridden.watermarkText, defaultContentProtection.watermarkText);
+  assert.equal(overridden.watermarkText, "© {author} · selected poem");
+  assert.equal(overridden.watermarkOpacity, 0.11);
+  assert.equal(overridden.watermarkRotation, -20);
+  assert.equal(overridden.warningMessage, "Please share this poem's original link.");
+  assert.equal(effectivePoemProtection(defaultContentProtection, { enabled: true, watermarkOpacity: 0.9 }), defaultContentProtection);
   assert.equal(effectivePoemProtection(defaultContentProtection, { enabled: "yes" }), defaultContentProtection);
 });
