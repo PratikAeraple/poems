@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `be70078` (`main`; CI `53155806416` exposed substring matching in the Title field test. Exact-label tests, atomic concurrent-edit checks, and their two-session browser test are in the current local batch.)
+Current source tip at last pushed checkpoint: `b254f3e` (`main`; CI `53157007338` is running for block layout, public reading controls, concurrent edit guards, and revision compare/restore. One stale-edit E2E selector was too broad and is corrected locally.)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -37,7 +37,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
 - [IN PROGRESS] Exact Unicode find/replace, selection-scoped case conversion, and superscript/subscript controls are implemented. Run `53155806416` showed the title field test still used substring matching; exact-label locators are now used. Earlier WebKit fractional line-height and cancelled RSC checks were corrected; the newest local batch includes block layout tests and concurrent editing conflict handling.
 - [TODO] Remaining editor tool groups, mobile panels, preview modes, and crash recovery.
-- [IN PROGRESS] Authenticated revision preflight plus atomic server guard now rejects stale saves while preserving the current form for reconciliation; two-session E2E is added. Local lint/typecheck, 46 unit tests, production build, audit, and diff checks pass; cross-browser CI is pending.
+- [IN PROGRESS] Authenticated revision preflight plus atomic server guard rejects stale saves while preserving the current form for reconciliation. The E2E check now targets the specific conflict alert because Next’s route announcer also uses role `alert`; new CI is pending.
 - [IN PROGRESS] Admin revision history now compares a saved version side-by-side with current writing and can restore it as a new revision with confirmation and stale-version protection. Cross-browser test covers create, compare, restore, and retained history; CI is pending.
 
 ## Phase 6 — website and customization

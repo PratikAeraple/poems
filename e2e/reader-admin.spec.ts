@@ -307,7 +307,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page).toHaveURL(`/admin/poems/${poemId}`);
   await staleEditor.getByLabel("Title", { exact: true }).fill(`${draftTitle} stale overwrite`);
   await staleEditor.getByRole("button", { name: "Save draft" }).click();
-  await expect(staleEditor.getByRole("alert")).toContainText("changed in another session");
+  await expect(staleEditor.locator(".edit-conflict-alert")).toContainText("changed in another session");
   await expect(staleEditor.getByLabel("Title", { exact: true })).toHaveValue(`${draftTitle} stale overwrite`);
   await staleEditor.close();
   await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
