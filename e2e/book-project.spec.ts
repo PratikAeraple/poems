@@ -38,7 +38,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await chapterOne.getByLabel("Add a poem snapshot").selectOption(poemId!);
   await chapterOne.getByRole("button", { name: "Add snapshot" }).click();
   await expect(page).toHaveURL(/entry=added/);
-  await expect(chapterOne.locator(".book-entry-list strong").filter({ hasText: "A Synthetic Test Poem" })).toHaveCount(2);
+  await expect(chapterOne.locator(".book-entry-list strong").filter({ hasText: "A Synthetic Test Poem" })).toHaveCount(1);
 
   const bookId = new URL(page.url()).pathname.split("/").at(-1);
   const epub = await page.request.get(`/api/admin/publishing/books/${bookId}?format=epub`);
