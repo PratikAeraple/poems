@@ -38,6 +38,17 @@ test("all six heading levels and safe highlight colors render as semantic markup
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "heading", attrs: { level: 7 }, content: [] }] }), null);
 });
 
+test("superscript and subscript marks render as semantic allowlisted markup", () => {
+  const content = parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [
+    { type: "text", text: "2", marks: [{ type: "superscript" }] },
+    { type: "text", text: "H", marks: [{ type: "subscript" }] },
+  ] }] });
+  assert.ok(content);
+  const rendered = renderToStaticMarkup(createElement(RichPoem, { document: content }));
+  assert.match(rendered, /<sup>2<\/sup>/);
+  assert.match(rendered, /<sub>H<\/sub>/);
+});
+
 test("unsupported nodes, unsafe styles, links, and excessive text are rejected", () => {
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "image", attrs: { src: "javascript:alert(1)" } }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);

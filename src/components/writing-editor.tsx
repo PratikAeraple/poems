@@ -8,11 +8,13 @@ import Underline from "@tiptap/extension-underline";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
+import Superscript from "@tiptap/extension-superscript";
+import Subscript from "@tiptap/extension-subscript";
 import TextAlign from "@tiptap/extension-text-align";
 import FontFamily from "@tiptap/extension-font-family";
 import { legacyTextToRich, parseRichDocument, plainTextFromRich, type RichDocument } from "@/lib/rich-content";
 import { writingStats } from "@/lib/writing-stats";
-import { findEditorTextRanges, type EditorTextSegment } from "@/lib/editor-find";
+import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
 
 const fonts = ["Georgia", "Garamond", "Times New Roman", "Arial", "Courier New", "Inter", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
 const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 96];
@@ -33,7 +35,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
   const [findMessage, setFindMessage] = useState("");
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), Underline, TextStyle, WritingTypography, Color, Highlight.configure({ multicolor: true }), FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
+    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), Underline, TextStyle, WritingTypography, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
     content: initial,
     editorProps: { attributes: { class: "writing-studio-content", spellcheck: "true", "aria-label": "Poem writing area" } },
     onUpdate: ({ editor: current }) => {
@@ -84,6 +86,21 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
     }).run();
     setFindMessage(`Replaced ${ranges.length} ${ranges.length === 1 ? "match" : "matches"}.`);
   };
+  const transformSelection = (mode: TextCase) => {
+    const selection = editor.state.selection;
+    if (selection.empty) return;
+    const segments: Array<{ from: number; to: number; text: string }> = [];
+    editor.state.doc.descendants((node, position) => {
+      if (!node.isText || !node.text) return;
+      const from = Math.max(position, selection.from);
+      const to = Math.min(position + node.text.length, selection.to);
+      if (to > from) segments.push({ from, to, text: transformTextCase(node.text.slice(from - position, to - position), mode) });
+    });
+    editor.chain().command(({ tr }) => {
+      for (const segment of segments.reverse()) tr.insertText(segment.text, segment.from, segment.to);
+      return true;
+    }).run();
+  };
 
   const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}>{label}</button>;
   return <div className="field writing-studio"><label id="writing-label">Writing</label>
@@ -98,6 +115,8 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
         {button("Italic", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "Ctrl/⌘ I")}
         {button("Underline", editor.isActive("underline"), () => editor.chain().focus().toggleUnderline().run(), "Ctrl/⌘ U")}
         {button("Strike", editor.isActive("strike"), () => editor.chain().focus().toggleStrike().run())}
+        {button("Superscript", editor.isActive("superscript"), () => editor.chain().focus().toggleSuperscript().run())}
+        {button("Subscript", editor.isActive("subscript"), () => editor.chain().focus().toggleSubscript().run())}
         {button("Highlight", editor.isActive("highlight"), () => editor.chain().focus().toggleHighlight().run())}
         <label className="writing-color" title="Text colour">Text colour<input aria-label="Text colour" type="color" value={editor.getAttributes("textStyle").color ?? "#262421"} onChange={(event) => editor.chain().focus().setColor(event.target.value).run()} /></label>
         <label className="writing-color" title="Highlight colour">Highlight colour<input aria-label="Highlight colour" type="color" value={editor.getAttributes("highlight").color ?? "#f5d76e"} onChange={(event) => editor.chain().focus().setHighlight({ color: event.target.value }).run()} /></label>
@@ -115,6 +134,9 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
         {button("Undo", false, () => editor.chain().focus().undo().run(), "Ctrl/⌘ Z")}
         {button("Redo", false, () => editor.chain().focus().redo().run(), "Ctrl/⌘ Shift Z")}
         {button("Clear formatting", false, () => editor.chain().focus().unsetAllMarks().clearNodes().run())}
+        {button("Uppercase", false, () => transformSelection("upper"))}
+        {button("Lowercase", false, () => transformSelection("lower"))}
+        {button("Title case", false, () => transformSelection("title"))}
         <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => setFindOpen((open) => !open)}>Find and replace</button>
       </div>
     </div>

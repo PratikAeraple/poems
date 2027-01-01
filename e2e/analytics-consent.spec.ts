@@ -43,6 +43,11 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   const protectionResponse = await protection;
   expect(protectionResponse.status()).toBe(204);
   expect(JSON.parse(protectionResponse.request().postData() ?? "{}")).toEqual({ kind: "protection", path: "/poems/test-poem-synthetic", protectionType: "context_menu" });
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".protected-writing")).toHaveCSS("display", "none");
+  await expect(page.locator(".print-only")).toBeVisible();
+  await expect(page.locator(".print-only")).toContainText("This literary work is protected by copyright.");
+  await page.emulateMedia({ media: "screen" });
   await page.goto("/poems/test-poem-synthetic#analytics-preferences");
   await page.getByRole("button", { name: "Decline" }).click();
   await expect(page.getByRole("heading", { name: "A little privacy choice" })).toBeHidden();

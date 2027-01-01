@@ -50,6 +50,9 @@
 - Added a retention-bounded recent protection interaction table with poem link and Toronto timestamp, alongside aggregate event counts.
 - Extended the interactive analytics trend to compare daily page views and sessions on a shared accessible scale, including archived session totals and a table alternative.
 - Added exact-text Unicode find/replace to the writing studio with next-match selection, single/all replacement, and a hard match cap.
+- Added selection-scoped uppercase, lowercase, and title-case actions that transform text nodes while retaining their inline mark structure.
+- Added official Tiptap superscript and subscript controls, reusing the existing safe semantic renderer allowlist.
+- Added cross-browser print-media regression coverage confirming public poem text is replaced by its copyright notice.
 - Extended engagement analytics disclosure and Playwright coverage for consented protection events and post-withdrawal silence; preserved older JSON settings through a defaulted event-logging field.
 - Corrected editor browser assertions to verify the heading and outline for the actual cursor-active paragraph.
 - Added a per-poem protection override control that can inherit global policy or save validated custom browser deterrence switches; changes are administrator-authenticated and audit logged.

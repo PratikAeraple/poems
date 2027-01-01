@@ -72,9 +72,9 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 ## 2027-01-01 overnight continuation
 
-- Current source work extends beyond the older notes below: consented and deduplicated protection interaction events, owner-controlled event logging, engagement counts, per-poem overrides, heading/highlight/outline editor work, interactive analytics chart, session filters, and the tests are present in the working branch. The current source batch is not yet pushed; local lint, typecheck, unit tests (40), build and dependency audit passed. Latest CI before this batch failed only because a browser assertion expected the wrong active editor paragraph; it is corrected locally and must pass a fresh CI run.
-- Follow-up source commits `c701a72` (full CI `53152444923` passed) and `579c9be` (full CI `53152774981` passed) now include consented protection-event capture, a logging toggle, event reporting, a live watermark preview, and the corrected editor assertions. Current uncommitted analytics work compares page views and sessions in the trend chart and has passed lint, typecheck, 41 unit tests, and a production build; browser CI is pending.
-- Current latest successful CI is `53153483729`, which verified the dual-metric trend, archived session counts, and recent protection-event report. The following uncommitted writing-studio batch adds bounded Unicode find/replace; lint, typecheck, 43 unit tests and production build pass locally, with cross-browser CI pending.
+- Source commits `c701a72` (CI `53152444923`) and `579c9be` (CI `53152774981`) passed full three-browser CI. They include consented protection-event capture, an owner-controlled logging toggle, event reporting, a live watermark preview, per-poem overrides, and corrected editor assertions.
+- Source commit `9087009` passed full CI `53153483729`, verifying the dual-metric trend, archived session counts, and recent protection-event report.
+- Source tip `ea459f7` passed full CI `53153997391`, including find/replace across the browser matrix. The next uncommitted batch adds case conversion, superscript/subscript controls, and print-media protection assertions; local lint, typecheck, 45 unit tests, build, and audit pass, and a full CI run is pending.
 
 - Added mature 7-day and 30-day consented return cohorts (commit `2b9681236d5dcdc88b485637b67612d7269f629a`; CI run `53069532290` passed).
 - Added aggregated CSV, XLSX and PDF analytics report routes and report links. XLSX formula-like strings are emitted as safe inline text. CI run `53070528845` passed.

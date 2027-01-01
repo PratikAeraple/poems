@@ -1,5 +1,12 @@
 export type EditorTextSegment = { text: string; position: number };
 export type EditorTextRange = { from: number; to: number };
+export type TextCase = "upper" | "lower" | "title";
+
+export function transformTextCase(value: string, mode: TextCase): string {
+  if (mode === "upper") return value.toLocaleUpperCase();
+  if (mode === "lower") return value.toLocaleLowerCase();
+  return value.toLocaleLowerCase().replace(/(^|[\s([{“"'’-])([\p{L}\p{N}])/gu, (_match, prefix: string, initial: string) => `${prefix}${initial.toLocaleUpperCase()}`);
+}
 
 /** Find exact text within editor text nodes and return ProseMirror document positions. */
 export function findEditorTextRanges(segments: EditorTextSegment[], query: string): EditorTextRange[] {

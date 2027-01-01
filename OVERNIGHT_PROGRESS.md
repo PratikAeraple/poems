@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `11f33aa` (`main`; chart CI `53149619632` and session-filter CI `53150056205` passed; editor CI `53151426800` failed on a test assertion about the active paragraph; correction is in the current working tree)
+Current source tip at last pushed checkpoint: `ea459f7` (`main`; CI `53153997391` is running; previous full runs `53152444923`, `53152774981`, and `53153483729` passed)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -35,7 +35,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
-- [IN PROGRESS] Exact Unicode find/replace over structured editor text nodes, with next-match selection, single/all replacement, a 5,000-match safety bound, and responsive search controls is implemented and locally tested (43 unit tests, lint, typecheck, build); cross-browser CI is pending.
+- [IN PROGRESS] Exact Unicode find/replace over structured editor text nodes (single/all, 5,000-match cap), selection-scoped case conversion, and official superscript/subscript controls are implemented. Cross-browser E2E now covers replacement, semantic marks, case conversion, and public print notice; local checks pass, CI pending.
 - [TODO] Remaining editor tool groups, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization
