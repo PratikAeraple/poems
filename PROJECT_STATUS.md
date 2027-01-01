@@ -52,3 +52,11 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 1. Continue the outstanding Phase 3 work: long-term aggregates, fuller cohort/retention and engagement analytics, additional filters, geographic data behind a trustworthy proxy boundary, interactive graphs, and richer reports.
 2. From the clean project checkout, the owner must run `sudo ./scripts/deploy.sh` to create/verify the production backup, apply the additive migration, deploy, and run the script's post-deploy health and isolated restore checks.
 3. Verify live consent withdrawal, analytics ingestion, admin pages, and scheduled cleanup after deployment; Phase 3 must remain marked incomplete until these checks and the remaining features are completed.
+
+
+## 2027-01-01 overnight continuation
+
+- Added mature 7-day and 30-day consented return cohorts (commit `2b9681236d5dcdc88b485637b67612d7269f629a`; CI run `53069532290` passed).
+- Added aggregated CSV, XLSX and PDF analytics report routes and report links. XLSX formula-like strings are emitted as safe inline text. CI run `53070528845` passed.
+- Added the first configurable content-protection policy page and persisted, audited setting, with public poem rendering scoped to that policy. Local lint/typecheck/build/unit checks passed (30 tests); this batch is not yet committed or production verified.
+- Remaining priorities: trusted ingress boundary for client IP/location (currently not trusted/enabled), detailed visitor/session pages and verified geographic data, remaining reader/engagement/media/publishing features, broader test and release automation. Production deployment was not attempted.

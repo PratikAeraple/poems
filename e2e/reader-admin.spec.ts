@@ -80,6 +80,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("cell", { name: "Signed in" }).first()).toBeVisible();
   await page.goto("/admin/settings");
   await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
+  await page.goto("/admin/settings/content-protection");
+  await expect(page.getByRole("heading", { name: "Content protection" })).toBeVisible();
+  await expect(page.getByLabel("Watermark text")).toHaveValue("© {author} · poems.brutehack.com");
+  await expect(page.getByLabel("Restrict text selection")).toBeChecked();
+  await page.goto("/poems/test-poem-synthetic");
+  await expect(page.locator(".protected-writing")).toHaveClass(/is-unselectable/);
+  await expect(page.locator(".is-print-restricted")).toHaveCount(1);
+  await expect(page.locator(".print-only")).toHaveCSS("display", "none");
   await page.goto("/admin/analytics");
   await expect(page.getByRole("heading", { name: "Reader activity" })).toBeVisible();
   await expect(page.getByText("Only activity from visitors who accepted analytics is included.")).toBeVisible();

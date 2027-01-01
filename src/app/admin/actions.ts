@@ -12,6 +12,7 @@ import { decryptSecret, hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
 import { parseBranding } from "@/lib/branding";
 import { getSiteBranding } from "@/lib/branding";
+import { parseContentProtection } from "@/lib/content-protection";
 import { parseRichDocument, plainTextFromRich } from "@/lib/rich-content";
 import { cookies, headers } from "next/headers";
 
@@ -262,6 +263,37 @@ export async function updateBrandingAction(formData: FormData) {
   revalidatePath("/admin", "layout");
   revalidatePath("/manifest.webmanifest");
   redirect("/admin/settings?saved=1");
+}
+
+export async function updateContentProtectionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const bool = (key: string) => formData.get(key) === "true";
+  const parsed = parseContentProtection({
+    preset: formData.get("preset"),
+    enabled: bool("enabled"),
+    disableSelection: bool("disableSelection"),
+    blockContextMenu: bool("blockContextMenu"),
+    blockCopy: bool("blockCopy"),
+    blockDrag: bool("blockDrag"),
+    restrictPrinting: bool("restrictPrinting"),
+    restrictBrowserSave: bool("restrictBrowserSave"),
+    watermarkEnabled: bool("watermarkEnabled"),
+    repeatedWatermark: bool("repeatedWatermark"),
+    concealWhenHidden: bool("concealWhenHidden"),
+    watermarkText: formData.get("watermarkText"),
+    watermarkOpacity: Number(formData.get("watermarkOpacity")),
+    watermarkRotation: Number(formData.get("watermarkRotation")),
+    warningMessage: formData.get("warningMessage"),
+  });
+  if (!parsed.success) redirect("/admin/settings/content-protection?error=invalid");
+  await db.$transaction(async (tx) => {
+    await tx.siteSetting.upsert({ where: { key: "content-protection" }, create: { key: "content-protection", value: parsed.data }, update: { value: parsed.data } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "content_protection.update", resource: "site-setting", resourceId: "content-protection", details: { preset: parsed.data.preset } } });
+  });
+  revalidatePath("/admin/settings/content-protection");
+  revalidatePath("/poems", "layout");
+  redirect("/admin/settings/content-protection?saved=1");
 }
 
 export async function setPoemStatusAction(formData: FormData) {

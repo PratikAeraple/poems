@@ -6,6 +6,7 @@ import { ProtectedPoem } from "@/components/protected-poem";
 import { db } from "@/lib/db";
 import { getSiteBranding } from "@/lib/branding";
 import { parseRichDocument, RichPoem } from "@/lib/rich-content";
+import { getContentProtection } from "@/lib/content-protection";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -23,8 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PoemPage({ params }: Props) {
   const { slug } = await params;
-  const [poem, branding] = await Promise.all([findPoem(slug), getSiteBranding()]);
+  const [poem, branding, protection] = await Promise.all([findPoem(slug), getSiteBranding(), getContentProtection()]);
   if (!poem) notFound();
   const rich = parseRichDocument(poem.contentJson);
-  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
+  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`} settings={protection}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
 }

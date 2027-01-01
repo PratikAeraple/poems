@@ -64,3 +64,6 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - 2027-01-01: Initialized this checklist from actual source documentation. Production remains untouched.
 - 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions. Current independent task: verify authenticated CSV/XLSX/PDF response files through isolated CI, then continue to protection controls and user-facing settings.
+
+- [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (TESTED locally; E2E included in next CI run; production not deployed).
+- [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).

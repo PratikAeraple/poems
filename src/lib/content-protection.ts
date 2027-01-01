@@ -1,0 +1,67 @@
+import { z } from "zod";
+import { db } from "@/lib/db";
+
+const schema = z.object({
+  preset: z.enum(["standard", "strict", "maximum", "custom"]),
+  enabled: z.boolean(),
+  disableSelection: z.boolean(),
+  blockContextMenu: z.boolean(),
+  blockCopy: z.boolean(),
+  blockDrag: z.boolean(),
+  restrictPrinting: z.boolean(),
+  restrictBrowserSave: z.boolean(),
+  watermarkEnabled: z.boolean(),
+  repeatedWatermark: z.boolean(),
+  concealWhenHidden: z.boolean(),
+  watermarkText: z.string().trim().min(1).max(160),
+  watermarkOpacity: z.number().min(0.03).max(0.25),
+  watermarkRotation: z.number().min(-60).max(60),
+  warningMessage: z.string().trim().min(1).max(180),
+});
+
+export type ContentProtectionSettings = z.infer<typeof schema>;
+
+export const defaultContentProtection: ContentProtectionSettings = {
+  preset: "maximum",
+  enabled: true,
+  disableSelection: true,
+  blockContextMenu: true,
+  blockCopy: true,
+  blockDrag: true,
+  restrictPrinting: true,
+  restrictBrowserSave: true,
+  watermarkEnabled: true,
+  repeatedWatermark: true,
+  concealWhenHidden: false,
+  watermarkText: "© {author} · poems.brutehack.com",
+  watermarkOpacity: 0.07,
+  watermarkRotation: -30,
+  warningMessage: "Some words are meant to be felt, not copied.",
+};
+
+const presets: Record<Exclude<ContentProtectionSettings["preset"], "custom">, Partial<ContentProtectionSettings>> = {
+  standard: { enabled: true, disableSelection: false, blockContextMenu: false, blockCopy: false, blockDrag: false, restrictPrinting: false, restrictBrowserSave: false, watermarkEnabled: true, repeatedWatermark: false, concealWhenHidden: false },
+  strict: { enabled: true, disableSelection: true, blockContextMenu: true, blockCopy: true, blockDrag: true, restrictPrinting: true, restrictBrowserSave: true, watermarkEnabled: true, repeatedWatermark: true, concealWhenHidden: false },
+  maximum: { enabled: true, disableSelection: true, blockContextMenu: true, blockCopy: true, blockDrag: true, restrictPrinting: true, restrictBrowserSave: true, watermarkEnabled: true, repeatedWatermark: true, concealWhenHidden: true },
+};
+
+export function contentProtectionPreset(value: unknown, preset: ContentProtectionSettings["preset"]) {
+  const parsed = schema.safeParse(value);
+  const base = parsed.success ? parsed.data : defaultContentProtection;
+  return preset === "custom" ? { ...base, preset } : { ...base, ...presets[preset], preset };
+}
+
+export function parseContentProtection(value: unknown) {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) return parsed;
+  if (parsed.data.preset === "standard" || parsed.data.preset === "strict" || parsed.data.preset === "maximum") {
+    return schema.safeParse({ ...parsed.data, ...presets[parsed.data.preset] });
+  }
+  return parsed;
+}
+
+export async function getContentProtection(): Promise<ContentProtectionSettings> {
+  const row = await db.siteSetting.findUnique({ where: { key: "content-protection" }, select: { value: true } });
+  const parsed = parseContentProtection(row?.value);
+  return parsed.success ? parsed.data : defaultContentProtection;
+}

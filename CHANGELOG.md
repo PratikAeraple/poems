@@ -41,3 +41,9 @@
 - Created an empty-by-default public literary site and a password + TOTP-protected owner writing workspace.
 - Added PostgreSQL/Prisma models, draft/public state boundaries, revision checksums, security headers, Docker Compose isolation, CI, and encrypted database snapshot/isolated restore scripts.
 - No real writing or visitor data is included. Production deployment remains pending.
+
+
+## Unreleased
+
+- Added consented visitor return cohorts and aggregate XLSX/PDF analytics report downloads alongside CSV.
+- Added administrator-configurable, audited public poem protection settings for scoped copy, context-menu, drag, shortcut, print, watermark and hidden-tab behavior.

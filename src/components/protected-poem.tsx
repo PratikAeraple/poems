@@ -2,23 +2,32 @@
 
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
+import type { ContentProtectionSettings } from "@/lib/content-protection";
 
-export function ProtectedPoem({ children, title, language, authorName = "Simran", canonicalUrl }: { children: ReactNode; title: string; language: string; authorName?: string; canonicalUrl: string }) {
+export function ProtectedPoem({ children, title, language, authorName = "Simran", canonicalUrl, settings }: { children: ReactNode; title: string; language: string; authorName?: string; canonicalUrl: string; settings: ContentProtectionSettings }) {
   const [notice, setNotice] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [concealed, setConcealed] = useState(false);
   const showNotice = useCallback(() => { setNotice(true); window.setTimeout(() => setNotice(false), 3600); }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey)) return;
       const key = event.key.toLowerCase();
-      if (!["c", "x", "a", "s", "p"].includes(key)) return;
+      const restricted = settings.enabled && ((settings.blockCopy && ["c", "x", "a"].includes(key)) || (settings.restrictBrowserSave && ["s", "p"].includes(key)));
+      if (!restricted) return;
       const selection = window.getSelection();
       const article = document.querySelector(".protected-writing");
       if (article && selection?.rangeCount && article.contains(selection.anchorNode)) { event.preventDefault(); showNotice(); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showNotice]);
+  }, [settings.enabled, settings.blockCopy, settings.restrictBrowserSave, showNotice]);
+  useEffect(() => {
+    if (!settings.enabled || !settings.concealWhenHidden) return;
+    const update = () => setConcealed(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, [settings.enabled, settings.concealWhenHidden]);
   async function share() {
     const url = window.location.href;
     try {
@@ -27,9 +36,15 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
     } catch { /* Dismissal or unavailable share target is not an application error. */ }
   }
   const block = (event: React.SyntheticEvent) => { event.preventDefault(); showNotice(); };
+  const watermark = settings.watermarkText.replaceAll("{author}", authorName);
+  const active = settings.enabled;
   return <>
-    <article className="poem-protection-frame"><div className="watermark-tile" aria-hidden="true">© {authorName} · poems.brutehack.com</div><div className="poem-text protected-writing" lang={language} dir={language === "ur" ? "rtl" : "auto"} onCopy={block} onCut={block} onContextMenu={block} onDragStart={block}>{children}</div><div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© {authorName}. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div></article>
+    <article className={`poem-protection-frame${concealed ? " poem-concealed" : ""}${active && settings.restrictPrinting ? " is-print-restricted" : ""}`}>
+      {active && settings.watermarkEnabled ? <div className={`watermark-tile${settings.repeatedWatermark ? " is-repeated" : ""}`} aria-hidden="true" style={{ opacity: settings.watermarkOpacity, transform: `translate(-50%,-50%) rotate(${settings.watermarkRotation}deg)` }}>{Array.from({ length: settings.repeatedWatermark ? 18 : 1 }, (_, index) => <span key={index}>{watermark}</span>)}</div> : null}
+      <div className={`poem-text protected-writing${active && settings.disableSelection ? " is-unselectable" : ""}${active && settings.blockDrag ? " blocks-drag" : ""}`} lang={language} dir={language === "ur" ? "rtl" : "auto"} onCopy={active && settings.blockCopy ? block : undefined} onCut={active && settings.blockCopy ? block : undefined} onContextMenu={active && settings.blockContextMenu ? block : undefined} onDragStart={active && settings.blockDrag ? block : undefined}>{children}</div>
+      {active && settings.restrictPrinting ? <div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© {authorName}. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div> : null}
+    </article>
     <button className="text-link share-link" type="button" onClick={share}>{copied ? "Link copied" : "Share this page"}</button>
-    {notice ? <div className="poem-notice" role="status">Some words are meant to be felt, not copied.<small>© {authorName}. All rights reserved. Please share the original link.</small><button type="button" onClick={share}>Share link</button></div> : null}
+    {notice ? <div className="poem-notice" role="status">{settings.warningMessage}<small>© {authorName}. All rights reserved. Please share the original link.</small><button type="button" onClick={share}>Share link</button></div> : null}
   </>;
 }
