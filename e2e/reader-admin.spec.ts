@@ -382,6 +382,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.press("Shift+Home");
   await page.getByRole("button", { name: "Uppercase" }).click();
   await expect(editor).toContainText("WORDS BY SIMRAN");
+  await page.getByRole("button", { name: "Formatting tools" }).click();
   await page.getByText("Document outline", { exact: false }).click();
   await expect(page.locator(".writing-outline button").first()).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.locator(".writing-outline button").first().click();

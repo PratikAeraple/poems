@@ -36,8 +36,9 @@ test("admin image uploads are validated and private media stays private", async 
   await expect(page).toHaveURL(/saved=1/);
   expect((await publicContext.get(url!)).status()).toBe(200);
   await page.goto("/admin/poems/new");
-  await page.getByLabel("Title", { exact: true }).fill("E2E media writing " + Date.now());
-  await page.getByLabel("Web address").fill("e2e-media-writing-" + Date.now());
+  const writingSuffix = Date.now();
+  await page.getByLabel("Title", { exact: true }).fill("E2E media writing " + writingSuffix);
+  await page.getByLabel("Web address").fill("e2e-media-writing-" + writingSuffix);
   await page.getByLabel("Image from media library").selectOption({ label: name + " · public" });
   await page.getByRole("button", { name: "Insert image" }).click();
   await expect(page.locator(".writing-studio-content figure[data-poem-image]")).toBeVisible();
@@ -50,8 +51,14 @@ test("admin image uploads are validated and private media stays private", async 
   await updatedCard.getByRole("button", { name: "Save media details" }).click();
   await expect(page).toHaveURL(/saved=1/);
   expect((await publicContext.get(url!)).status()).toBe(404);
-  await page.goto(draftUrl + "/edit");
-  await page.getByRole("button", { name: "Save and publish" }).click();
+  await page.goto(draftUrl);
+  await expect(page.getByRole("heading", { name: /E2E media writing/ })).toBeVisible();
+  await page.getByRole("link", { name: "Edit" }).click();
+  await expect(page.getByRole("heading", { name: /Edit/ })).toBeVisible();
+  const publishButton = page.getByRole("button", { name: "Save and publish" });
+  await expect(publishButton).toBeVisible();
+  await publishButton.scrollIntoViewIfNeeded();
+  await publishButton.click();
   await expect(page).toHaveURL(/error=media/);
   await expect(page.getByRole("alert")).toContainText("Make each inserted image public");
   await publicContext.dispose();

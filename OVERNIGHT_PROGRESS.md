@@ -170,3 +170,10 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Media/writer follow-up local validation: 68 unit tests pass including image-node URL sanitization and unsafe encrypted-tar link rejection; lint/typecheck/build/audit pass. Full CI is pending.
 
 - Phase 3 follow-up: visitor profiles now paginate session history rather than silently showing only the newest 50; sessions with more than 100 pages disclose the bounded display. Previous-period page/session comparisons now merge archived totals, while unique-browser comparison is withheld when retention makes it incomplete. Added unit coverage for completeness and nonnegative aggregation; full CI is pending.
+
+
+### Source checkpoint — media, editor E2E, and release restore validation (2027-01-01)
+
+- CI `53181778273` isolated two E2E issues: the media test left the required slug blank, so HTML validation kept it on `/admin/poems/new` (the broad URL assertion accepted the reserved route); the writer outline click was intercepted by the expanded sticky mobile formatting group. The test now supplies a unique valid slug, follows the saved draft’s actual Edit link, asserts the edit page and publish control, and collapses formatting tools before opening the outline.
+- Owner-run release source now verifies both fresh encrypted database and media snapshots using isolated restore targets before reporting success. The media restore check uses a temporary directory below the restricted backup tree and removes it after validation; no production deployment was run. `BACKUP.md` and `DEPLOYMENT.md` describe this behavior.
+- Local `npm run test:shell` and `git diff --check` pass. Full cross-browser CI is pending after push.

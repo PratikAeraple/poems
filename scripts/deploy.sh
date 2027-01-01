@@ -106,8 +106,18 @@ fi
 
 "$ROOT/current/scripts/backup-db.sh"
 latest_backup=$(find "$ROOT/backups/daily" -maxdepth 1 -type f -name 'poems-*.dump.enc' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
-[[ -n "$latest_backup" ]]
+if [[ -z "$latest_backup" ]]; then rollback_app; echo 'No verified database backup was produced.' >&2; exit 1; fi
 "$ROOT/current/scripts/restore-db.sh" "$latest_backup"
+latest_media_backup=$(find "$ROOT/backups/media/daily" -maxdepth 1 -type f -name 'poems-media-*.tar.enc' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+if [[ -z "$latest_media_backup" ]]; then rollback_app; echo 'No verified media backup was produced.' >&2; exit 1; fi
+media_restore_parent=$(mktemp -d "$ROOT/backups/.media-restore-check.XXXXXX")
+if ! "$ROOT/current/scripts/restore-media.sh" "$latest_media_backup" "$media_restore_parent/restored"; then
+  rm -rf -- "$media_restore_parent"
+  rollback_app
+  echo 'Encrypted media snapshot failed its isolated restore check.' >&2
+  exit 1
+fi
+rm -rf -- "$media_restore_parent"
 service_unit=/etc/systemd/system/poems-backup.service
 if [[ ! -f "$service_unit" ]] || ! cmp -s "$ROOT/current/systemd/poems-backup.service" "$service_unit"; then
   if [[ -f "$service_unit" ]]; then cp -a "$service_unit" "$ROOT/config/poems-backup.service.previous"; chmod 0600 "$ROOT/config/poems-backup.service.previous"; fi
@@ -119,4 +129,4 @@ systemctl is-enabled --quiet poems-backup.timer || { rollback_app; echo 'Poems b
 systemctl is-active --quiet poems-backup.timer || { rollback_app; echo 'Poems backup timer is not active.' >&2; exit 1; }
 systemctl list-timers --all poems-backup.timer
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" ps
-printf 'Deployed source %s as %s; internal and public HTTPS health, scheduler, backup timer, and isolated encrypted restore passed.\n' "$REVISION" "$IMAGE"
+printf 'Deployed source %s as %s; internal/public HTTPS health, scheduler, backup timer, and isolated database/media restores passed.\n' "$REVISION" "$IMAGE"

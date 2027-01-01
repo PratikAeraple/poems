@@ -186,3 +186,10 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 - Production remains unchanged. This session is source development only; the owner will perform the later deployment.
 
 - Phase 3 source follow-up paginates visitor session history and merges archived page/session counts into comparison periods. It suppresses unique-browser comparisons when the previous period crosses detail-retention boundaries. Unit coverage is added; local lint/typecheck/unit/build checks pass (70 unit tests); browser CI is pending.
+
+
+### Source checkpoint — media, editor E2E, and release restore validation (2027-01-01)
+
+- CI `53181778273` isolated two E2E issues: the media test left the required slug blank, so HTML validation kept it on `/admin/poems/new` (the broad URL assertion accepted the reserved route); the writer outline click was intercepted by the expanded sticky mobile formatting group. The test now supplies a unique valid slug, follows the saved draft’s actual Edit link, asserts the edit page and publish control, and collapses formatting tools before opening the outline.
+- Owner-run release source now verifies both fresh encrypted database and media snapshots using isolated restore targets before reporting success. The media restore check uses a temporary directory below the restricted backup tree and removes it after validation; no production deployment was run. `BACKUP.md` and `DEPLOYMENT.md` describe this behavior.
+- Local `npm run test:shell` and `git diff --check` pass. Full cross-browser CI is pending after push.
