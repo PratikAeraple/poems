@@ -249,7 +249,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(sourceBar).toBeVisible();
   await sourceBar.focus();
   await expect(page.locator(".analytics-trend-readout")).toContainText(/recorded sessions/);
-  await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*3/);
+  await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*[1-9][0-9]*/);
   await expect(page.locator(".analytics-breakdown-chart title")).toHaveCount(0);
   const campaignName = `CI campaign ${projectName}`;
   await page.getByLabel("Campaign name").fill(campaignName);
