@@ -28,5 +28,10 @@ test("public contact submits privately and an administrator can triage the inbox
   await expect(item).toContainText(body);
   await item.getByRole("button", { name: "Mark read" }).click();
   await expect(page).toHaveURL(/status=READ&updated=1/);
-  await expect(page.locator(".private-message-card").filter({ hasText: subject })).toBeVisible();
+  const readItem = page.locator(".private-message-card").filter({ hasText: subject });
+  await expect(readItem).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await readItem.getByRole("button", { name: "Delete permanently" }).click();
+  await expect(page).toHaveURL(/deleted=1/);
+  await expect(page.locator(".private-message-card").filter({ hasText: subject })).toHaveCount(0);
 });

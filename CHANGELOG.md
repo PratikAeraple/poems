@@ -97,3 +97,4 @@
 
 - Added a private contact inbox: validated same-origin public submission, bounded input, honeypot, purpose-specific browser-token throttling, no automatic SMTP, authenticated search/status filtering/pagination, and audited read/archive/spam actions. Added an additive private-message migration and cross-origin/public-submission/admin-triage browser coverage. Pending isolated CI.
 - Fixed the manuscript E2E field label to match the accessible “Title” control, and corrected narrow mobile appearance palette sizing after CI exposed overflow. Production remains untouched.
+- Added confirmed permanent deletion for individual private inbox messages with a content-free audit event and browser coverage. Automatic message retention is still not implemented.

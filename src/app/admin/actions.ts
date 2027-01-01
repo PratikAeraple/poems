@@ -656,3 +656,18 @@ export async function setPrivateMessageStatusAction(formData: FormData) {
   revalidatePath("/admin/messages");
   redirect(`/admin/messages?status=${status.data}&updated=1`);
 }
+
+export async function deletePrivateMessageAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  if (!id.success) redirect("/admin/messages?error=invalid");
+  const message = await db.privateMessage.findUnique({ where: { id: id.data }, select: { id: true } });
+  if (!message) redirect("/admin/messages?error=missing");
+  await db.$transaction([
+    db.privateMessage.delete({ where: { id: message.id } }),
+    db.auditEvent.create({ data: { adminId: admin.id, action: "private_message.deleted", resource: "private_message", resourceId: message.id } }),
+  ]);
+  revalidatePath("/admin/messages");
+  redirect("/admin/messages?deleted=1");
+}
