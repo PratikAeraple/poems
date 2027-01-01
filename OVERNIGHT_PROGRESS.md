@@ -25,7 +25,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
 - [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; E2E/settings CI run `53071675262` passed across Chromium, Firefox, and WebKit.
-- [IN PROGRESS] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and unit/browser tests are implemented locally. Run full CI after commit.
+- [IN PROGRESS] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and unit/browser tests are implemented. CI `53150648759` caught an existing random-poem assertion that omitted new synthetic public fixture slugs; the assertion now includes all seeded fixture choices. The next CI run must verify migration and override round-trip.
 - [TODO] Audited observable events, print notice verification, anti-scraping thresholds and protection event management UI.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
 
@@ -78,6 +78,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Chart keyboard/table browser assertions passed CI `53149619632`.
 - 2027-01-01: Added bounded session/visitor reference, source, browser, and device filters with 50-row pagination; browser checks passed CI `53150056205`.
 - 2027-01-01: Added source implementation for poem-level inherit/custom protection overrides, audit logging, and isolated fixtures; additive migration and full CI are pending.
+- 2027-01-01: CI `53150648759` failed on the existing random-route e2e expectation after adding published test-only override fixtures; expanded the test's allowed seeded slugs. This was test fixture coverage, not an application runtime failure.
 
 - [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).
