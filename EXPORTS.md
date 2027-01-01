@@ -8,3 +8,7 @@
 - **JSON** includes the plain-text representation and validated structured editor JSON, along with status, visibility, author and timestamps. It omits database IDs and password hashes.
 
 The checksum identifies the exported plain-text content; it is not represented as guaranteed legal proof of authorship. These files can contain private or unpublished writing. Save them in a private location. Bulk archives, full manuscript generation and media export are not part of this feature yet.
+
+## Full author archive
+
+The administrator-only **Download full archive** action packages up to 500 current poem records as UTF-8 Markdown and structured JSON, including drafts/private/unpublished status metadata and SHA-256 content checksums. The API has a 25 MiB combined source limit, denies unauthenticated requests, and uses private no-store headers. Rich editor JSON is preserved in JSON files. The archive does not yet include revision history or media files; those remain separate backlog items. Keep the downloaded ZIP private.

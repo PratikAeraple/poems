@@ -82,3 +82,5 @@
 - Added a moderated public poem-comment workflow: consent-independent submission without email/IP collection, same-origin and byte limits, pending-only visibility, one-minute browser-token throttling, audited administrator moderation, and responsive status queues.
 - Corrected the writing recovery E2E workflow to reopen the compact formatting disclosure after its intentional collapsed reset.
 - Connected successful poem link shares to consent-gated analytics and added actual poem-like and comment moderation totals to engagement reporting, clearly separated from analytics-consented events.
+- Added a bounded administrator-only full writing archive download containing structured JSON, Unicode Markdown, metadata, and SHA-256 integrity entries; the archive includes current private/draft records and is delivered with no-store headers.
+- Added an administrator-only ZIP archive for current poem sources, with a manifest, checksums, Unicode Markdown and structured JSON, bounded by 500 records and 25 MiB of source text.

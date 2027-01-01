@@ -13,7 +13,7 @@ test("reader comments require review and an administrator can approve one", asyn
   await page.getByLabel("Display name").fill(name);
   await page.getByLabel("Comment").fill(body);
   await page.getByRole("button", { name: "Submit for review" }).click();
-  await expect(page.getByRole("status")).toContainText("waiting for review");
+  await expect(page.locator(".comment-success")).toContainText("waiting for review");
   await expect(page.locator(".poem-comment-list")).not.toContainText(body);
 
   await page.goto("/admin/login");
@@ -23,6 +23,10 @@ test("reader comments require review and an administrator can approve one", asyn
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  const archive = await page.request.get("/api/admin/exports/archive");
+  expect(archive.status()).toBe(200);
+  expect(archive.headers()["content-type"]).toContain("application/zip");
+  expect(archive.headers()["cache-control"]).toContain("no-store");
   await page.goto("/admin/comments?status=PENDING");
   const item = page.locator(".comment-moderation-item").filter({ hasText: body });
   await expect(item).toBeVisible();

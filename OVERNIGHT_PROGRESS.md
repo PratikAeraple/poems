@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `d4d3a23` (`main`). CI `53160660628` cleared lint, typecheck, Prisma migration, unit tests, production build, audit, seed, and scheduler checks; browser tests exposed one stale test assumption (the mobile formatting disclosure correctly resets closed after reload). That test has been corrected locally. A moderated comments source batch is now under implementation and CI verification.
+Current pushed source tip: `2d22789` (`main`). CI `53160660628` and `53161748061` passed database/build/security checks and exposed E2E-only stability/locator issues; fixes plus a bounded ZIP author archive are in the current local batch. Local lint/typecheck/build/audit and 52 unit tests pass; full CI rerun pending.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -62,7 +62,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, and CI run `53072848861` passed browser authorization and download assertions in all three browser projects.
 - [TESTED] Admin-only Word DOCX export packages Unicode, blank lines, validated rich marks and bounded block styles, RTL metadata, and a content checksum. Local checks pass; CI `53158120995` passed the complete cross-browser and production-image workflow.
 - [IN PROGRESS] Admin-only PDF export uses existing PDFKit, licensed static TTF fonts, script-specific text runs, stanza layout, authorization and private/no-store delivery. The first CI matrix found WOFF2 subset exceptions; the local TTF fix passes 51 unit tests, build, lint, typecheck and audit. CI with the font assets is pending.
-- [TODO] ZIP bulk archive and complete manuscript generator.
+- [IN PROGRESS] Full author ZIP archive now exports current poem JSON and Markdown with metadata and checksums, including private/draft records. It has 500-record and 25 MiB source bounds, and a ZIP round-trip unit test plus authenticated/unauthenticated route E2E checks. It does not yet contain revision history or media. CI pending.
 - [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
 
 ## Phase 9 — security, operations, and quality
@@ -100,3 +100,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Added audited public reader comment moderation as a new additive Prisma model/migration, pending-only submission API, approved-only display, no-email form, same-origin and size checks, one-minute browser-token throttling, and responsive owner moderation screen. Added E2E submission/approval coverage and corrected the compact-toolbar post-reload test. Local source validation passed; CI pending.
 
 - 2027-01-01: Connected successful public poem link sharing to consent-gated `share_link` events and added separately counted likes/approved/pending comments to the admin engagement view. Local lint/typecheck/51 unit tests/build pass; CI pending.
+
+- 2027-01-01: Added a bounded, administrator-only current-source ZIP archive with structured JSON, Markdown, manifest, timestamps and checksums; unit and route authorization coverage added. Local CI checks pending.
+
+- CI review: `53161748061` browser failures were assertion/interaction stability issues, not build or migration failures. The mobile preview click now uses reduced-motion emulation and explicit scroll, the analytics disclosure test targets its native `<details>` element, and the comment assertion targets its own live region.
+
+- CI `53161748061` E2E failures were isolated to selectors and mobile scroll actionability; the app build, typecheck, Prisma migration, unit suite, and dependency audit were successful. Fixes have not yet been CI confirmed.

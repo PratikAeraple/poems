@@ -67,6 +67,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
 });
 
 test("administrator authentication, responsive shell and draft publishing workflow", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const projectName = `${test.info().project.name}-${test.info().retry}`;
   const collectionName = `A test collection ${projectName}`;
   const collectionSlug = `a-test-collection-${projectName}`;
@@ -161,8 +162,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await chartPoint.focus();
   await expect(page.locator(".analytics-trend-readout")).toContainText("page view");
   await expect(page.locator(".analytics-trend-readout")).toContainText("session");
-  await page.getByText("View daily values as a table").click();
-  await expect(page.getByRole("table", { name: "Daily recorded page views and sessions" })).toBeVisible();
+  const trendData = page.locator(".analytics-trend-data");
+  await trendData.locator("summary").click();
+  await expect(trendData).toHaveAttribute("open", "");
+  await expect(trendData.getByRole("table", { name: "Daily recorded page views and sessions" })).toBeVisible();
   await page.goto("/admin/analytics/engagement");
   await expect(page.getByRole("heading", { name: "Recent protection interactions" })).toBeVisible();
   await expect(page.getByRole("row", { name: /context menu.*A Synthetic Test Poem/ })).toBeVisible();
@@ -256,6 +259,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   // The compact formatting disclosure is intentionally collapsed on every mount.
   await page.getByRole("button", { name: "Formatting tools" }).click();
+  await page.locator(".writing-preview-controls").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Phone", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Phone", exact: true }).click();
   await expect(page.locator(".writing-preview-frame.is-phone")).toBeVisible();
   await expect(page.locator(".writing-preview-page")).toContainText(draftTitle);

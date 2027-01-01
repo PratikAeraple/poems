@@ -115,3 +115,10 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Production remains untouched by this source assignment. Deployment and migration are for the owner’s later release operation.
 
 - Continued Phase 3: successful poem shares are recorded only through the existing consent-checked analytics route, while likes and moderated comments are shown as separate non-analytics-consent engagement counts. The analytics E2E covers an accepted visitor share.
+
+- Phase 8 source continuation: added `/api/admin/exports/archive`, a bounded owner-only ZIP containing current structured JSON/Markdown records and an integrity manifest. It deliberately omits revision history and media; unit/browser verification is pending.
+
+- CI `53161748061` passed lint, typecheck, 51 unit tests, isolated migration, build, and audit. E2E exposed test-only issues: reduced-motion/smooth-scroll flakiness in the mobile preview, direct expansion of the chart table details, and two `role=status` elements in comment tests. Locally corrected those assertions and added a full author ZIP export.
+- Latest source work adds the full current-writing ZIP export with 500-record/25 MiB bounds and Unicode/rich JSON unit coverage; share analytics and comments counts are separated accurately by consent behavior. Local lint/typecheck/build/52 unit tests/audit pass; cross-browser CI pending.
+
+- The new archive batch passes local build, typecheck, lint, audit and 52 unit tests. CI currently needs to rerun the corrected cross-browser tests; the current source branch includes the corrections but is not yet CI-verified.
