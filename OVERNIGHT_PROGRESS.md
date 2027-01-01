@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last update: `6ef0f42` (`main`; full CI run `53073412669` passed)
+Current source tip at last update: `e870e81` (`main`; full feature CI `53073412669` and docs CI `53073970307` passed)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -12,7 +12,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Weekly 7/30-day cohort retention uses first-seen cohorts, return sessions within each window, maturity-specific denominators, and the configured detail-retention boundary. Isolated database/browser assertions passed in CI run `53069532290`.
 - [TODO] Deeper individual page journeys and session/event filtering; table sort/column controls.
 - [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
-- [TODO] More useful accessible charts, comparisons, campaign and poem reports.
+- [TESTED LOCALLY] Responsive page-view trend chart with keyboard/pointer focusable points, live point readout, peak summary, and table alternative. Lint, typecheck, 36 unit tests, and production build passed; isolated browser CI remains pending.
+- [TODO] More chart families, accessible comparisons, expanded campaign and poem reports.
 - [TESTED] Authenticated aggregate CSV/XLSX/PDF downloads with formula-safe inline spreadsheet text, report metadata, bundled Devanagari/Gurmukhi/Urdu PDF fonts, openpyxl/PDF parser checks, and CI run `53070528845`.
 - [BLOCKED] Country/city/ISP/IP reporting until an authenticated trusted proxy boundary replaces/isolates shared Tunnel ingress; never trust forwarded headers directly.
 - [TODO] Add geographic database lifecycle/status only after a trusted origin data contract exists.
@@ -40,7 +41,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 7 — reader accounts and engagement
 
 - [TODO] Reader auth/verification/reset and privacy preferences; keep separate from admin auth.
-- [IMPLEMENTED] Anonymous poem appreciation/unlike with a purpose-specific HttpOnly cookie, one-way stored browser digest, duplicate prevention, and public published-poem scoping. Additive schema migration and browser interaction/CSRF assertions; local schema/build/unit verification done, CI pending. Not connected to optional analytics.
+- [TESTED] Anonymous poem appreciation/unlike with a purpose-specific HttpOnly cookie, one-way stored browser digest, duplicate prevention, and public published-poem scoping. Additive schema migration and browser interaction/CSRF assertions passed CI `53073412669`. Not connected to optional analytics.
 - [TODO] Reader accounts, moderation, comments, guestbook, private messages, inbox, notifications, SMTP-disabled safe behavior, and engagement analytics integration.
 - [TODO] Media library with persistent protected uploads, content validation and safe lifecycle.
 
@@ -60,14 +61,16 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 ## Phase 10 — final QA and release
 
-- [TESTED] Existing CI: isolated PostgreSQL migration, lint, typecheck, unit suite, Playwright across Chromium/Firefox/WebKit, Compose validation and production image build. Last known successful run `53066974009` at the baseline.
+- [TESTED] Existing CI: isolated PostgreSQL migration, lint, typecheck, unit suite, Playwright across Chromium/Firefox/WebKit, Compose validation and production image build. Latest full feature CI run `53073412669`; latest docs-only run `53073970307`.
 - [TODO] Add integration/runtime suites as features land, remove fixtures from production-facing workflows, run full visual/regression matrix and validate exports.
 - [BLOCKED] Production verification awaits one owner-run deployment after the source release is fully tested.
 
 ## Change log for this assignment
 
-- 2027-01-01: Initialized this checklist from actual source documentation. Production remains untouched.
-- 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions. Current independent task: verify authenticated CSV/XLSX/PDF response files through isolated CI, then continue to protection controls and user-facing settings.
+- 2027-01-01: Refreshed this checklist against source tip `e870e81`; production remains untouched.
+- 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions (CI `53069532290`).
+- 2027-01-01: Implemented aggregate CSV/XLSX/PDF downloads (CI `53070528845`), configurable protection settings (CI `53071675262`), Unicode writing counts (CI `53071892701`), owner-safe release checks (CI `53072507812`), private poem exports (CI `53072848861`), and anonymous appreciation/unlike (CI `53073412669`).
+- 2027-01-01: Added accessible, interactive responsive daily page-view chart and table fallback. Local lint, typecheck, 36 unit tests, and production build pass; CI verification pending.
 
-- [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (TESTED locally; E2E included in next CI run; production not deployed).
+- [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).

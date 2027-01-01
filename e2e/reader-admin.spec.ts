@@ -114,6 +114,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Scroll completion estimate", { exact: true })).toBeVisible();
   await expect(page.getByText("Most popular collection", { exact: true })).toBeVisible();
   await expect(page.getByText("Top traffic source", { exact: true })).toBeVisible();
+  const chartPoint = page.locator(".analytics-trend-point").first();
+  await expect(chartPoint).toBeVisible();
+  await chartPoint.focus();
+  await expect(page.locator(".analytics-trend-readout")).toContainText("page view");
+  await page.getByText("View daily values as a table").click();
+  await expect(page.getByRole("table", { name: "Daily recorded page views" })).toBeVisible();
   await page.goto("/admin/analytics/retention");
   await expect(page.getByRole("heading", { name: "Weekly return cohorts" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "1 (100%)" })).toBeVisible();

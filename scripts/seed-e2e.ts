@@ -19,6 +19,15 @@ async function main() {
   await db.analyticsVisitor.upsert({ where: { id: visitorId }, update: { withdrawnAt: null, firstSeenAt: old, lastSeenAt: old }, create: { id: visitorId, reference: "E2ERETAIN01", firstSeenAt: old, lastSeenAt: old } });
   await db.analyticsSession.upsert({ where: { id: sessionId }, update: { startedAt: old, lastActiveAt: old, endedAt: old, activeSeconds: 42, pageViews: 1 }, create: { id: sessionId, reference: randomUUID().slice(0, 12).toUpperCase(), visitorId, startedAt: old, lastActiveAt: old, endedAt: old, entryPath: `/poems/${poem.slug}`, exitPath: `/poems/${poem.slug}`, source: "e2e-archive-source", activeSeconds: 42, pageViews: 1 } });
   await db.analyticsPageView.upsert({ where: { id: pageViewId }, update: { arrivedAt: old, lastActiveAt: old, activeSeconds: 42, maxScrollPercent: 100 }, create: { id: pageViewId, sessionId, path: `/poems/${poem.slug}`, title: poem.title, category: "poem", poemId: poem.id, arrivedAt: old, lastActiveAt: old, activeSeconds: 42, maxScrollPercent: 100 } });
+  // A recent, isolated page-view record gives the overview chart a real synthetic
+  // point for keyboard and screen-reader browser assertions.
+  const chartNow = new Date();
+  const chartVisitorId = "e2e-analytics-chart-visitor";
+  const chartSessionId = "e2e-analytics-chart-session";
+  const chartPageId = "e2e-analytics-chart-page";
+  await db.analyticsVisitor.upsert({ where: { id: chartVisitorId }, update: { withdrawnAt: null, firstSeenAt: chartNow, lastSeenAt: chartNow }, create: { id: chartVisitorId, reference: "E2ECHART01", firstSeenAt: chartNow, lastSeenAt: chartNow } });
+  await db.analyticsSession.upsert({ where: { id: chartSessionId }, update: { startedAt: chartNow, lastActiveAt: chartNow, endedAt: chartNow, pageViews: 1 }, create: { id: chartSessionId, reference: "E2ECHARTS01", visitorId: chartVisitorId, startedAt: chartNow, lastActiveAt: chartNow, endedAt: chartNow, entryPath: "/", exitPath: "/", source: "direct", pageViews: 1 } });
+  await db.analyticsPageView.upsert({ where: { id: chartPageId }, update: { arrivedAt: chartNow, lastActiveAt: chartNow }, create: { id: chartPageId, sessionId: chartSessionId, path: "/", title: "Synthetic chart fixture", category: "page", arrivedAt: chartNow, lastActiveAt: chartNow } });
   await db.analyticsEvent.createMany({ data: [{ visitorId, sessionId, pageViewId, poemId: poem.id, type: "scroll_100", occurredAt: old }], skipDuplicates: true });
   const secondSessionId = "e2e-analytics-retention-session2";
   await db.analyticsSession.upsert({ where: { id: secondSessionId }, update: { startedAt: old, lastActiveAt: old, endedAt: old, activeSeconds: 18, pageViews: 1 }, create: { id: secondSessionId, reference: randomUUID().slice(0, 12).toUpperCase(), visitorId, startedAt: old, lastActiveAt: old, endedAt: old, entryPath: `/poems/${poem.slug}`, exitPath: `/poems/${poem.slug}`, source: "e2e-archive-source", activeSeconds: 18, pageViews: 1 } });
