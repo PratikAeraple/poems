@@ -36,8 +36,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
 - [IN PROGRESS] Exact Unicode find/replace, selection-scoped case conversion, and superscript/subscript controls are implemented. Run `53155806416` showed the title field test still used substring matching; exact-label locators are now used. Earlier WebKit fractional line-height and cancelled RSC checks were corrected; the newest local batch includes block layout tests and concurrent editing conflict handling.
-- [TODO] Remaining editor tool groups, mobile panels, preview modes, recovery, and revision comparison/restore.
+- [TODO] Remaining editor tool groups, mobile panels, preview modes, and crash recovery.
 - [IN PROGRESS] Authenticated revision preflight plus atomic server guard now rejects stale saves while preserving the current form for reconciliation; two-session E2E is added. Local lint/typecheck, 46 unit tests, production build, audit, and diff checks pass; cross-browser CI is pending.
+- [IN PROGRESS] Admin revision history now compares a saved version side-by-side with current writing and can restore it as a new revision with confirmation and stale-version protection. Cross-browser test covers create, compare, restore, and retained history; CI is pending.
 
 ## Phase 6 — website and customization
 

@@ -160,6 +160,36 @@ export async function updatePoemAction(formData: FormData) {
   redirect(`/admin/poems/${id}`);
 }
 
+export async function restorePoemRevisionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const revisionId = String(formData.get("revisionId") ?? "");
+  const expectedUpdatedAt = new Date(String(formData.get("expectedUpdatedAt") ?? ""));
+  if (!id || id.length > 32 || !revisionId || revisionId.length > 32 || Number.isNaN(expectedUpdatedAt.getTime())) redirect("/admin/poems?error=invalid");
+  const [poem, revision] = await Promise.all([
+    db.poem.findUnique({ where: { id }, select: { id: true, updatedAt: true, slug: true } }),
+    db.poemRevision.findFirst({ where: { id: revisionId, poemId: id } }),
+  ]);
+  if (!poem || !revision) redirect("/admin/poems?error=missing");
+  const document = parseRichDocument(revision.contentJson);
+  const content = document ? plainTextFromRich(document) : revision.content;
+  const revisionContent = document ? JSON.stringify(document) : content;
+  const digest = createHash("sha256").update(`${revision.title}\0${revisionContent}`).digest("hex");
+  const saved = await db.$transaction(async (tx) => {
+    const update = await tx.poem.updateMany({ where: { id, updatedAt: expectedUpdatedAt }, data: { title: revision.title, content, contentJson: document ? document as object : Prisma.DbNull } });
+    if (update.count !== 1) return false;
+    const latest = await tx.poemRevision.findFirst({ where: { poemId: id }, orderBy: { version: "desc" }, select: { version: true, sha256: true } });
+    const version = (latest?.version ?? 0) + 1;
+    if (latest?.sha256 !== digest) await tx.poemRevision.create({ data: { poemId: id, adminId: admin.id, version, title: revision.title, content, contentJson: document ? document as object : Prisma.DbNull, sha256: digest } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "poem.restore_revision", resource: "poem", resourceId: id, details: { sourceVersion: revision.version, createdVersion: latest?.sha256 === digest ? latest.version : version } } });
+    return true;
+  });
+  if (!saved) redirect(`/admin/poems/${id}/revisions/${revisionId}?error=conflict`);
+  revalidatePath("/"); revalidatePath("/poems"); revalidatePath(`/poems/${poem.slug}`);
+  redirect(`/admin/poems/${id}?restored=${revision.version}`);
+}
+
 const collectionSchema = z.object({ title: z.string().trim().min(1).max(120), slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), description: z.string().trim().max(2000) });
 
 export async function createCollectionAction(formData: FormData) {
