@@ -85,6 +85,8 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("heading", { name: "A Due Scheduled Test Piece" })).toBeVisible();
   await page.goto("/search?q=Synthetic");
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await page.goto("/search?q=must");
+  await expect(page.getByRole("link", { name: "Private draft sitemap fixture" })).toHaveCount(0);
   await page.goto("/random");
   await expect(page).toHaveURL(/\/poems\/(test-poem-(synthetic|scheduled|protection-(chromium|firefox|webkit))|a-private-test-draft-(chromium|firefox|webkit)-[01])$/);
   await page.setViewportSize({ width: 390, height: 844 });

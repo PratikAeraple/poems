@@ -5,6 +5,7 @@
 - Analytics report exports now include equal-duration previous-period totals for pages, poems, and traffic sources using retained records and archived aggregate totals. Country history comparison is called out as unavailable because that dimension is not retained.
 - Production-image runtime smoke now resolves editor, image, and export modules and runs a sanitized rich-content parsing check inside the read-only image.
 - System health records recent scheduler task outcomes with sanitized error classes and bounded 90-day retention.
+- Public poem search uses a parameterized PostgreSQL full-text query backed by an additive GIN index while preserving public-only filtering.
 
 - Added accessible hide/show and reorder controls for analytics visitor table columns, with browser-local persistence and safe fallback when stored preferences are malformed or new columns are added.
 - Added reader self-service display-name editing under the verified account session and same-origin request checks.

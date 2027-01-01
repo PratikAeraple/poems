@@ -328,6 +328,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Added equal-duration previous-window totals to CSV/XLSX/PDF page, poem, and source reports, combining retained records with their archived aggregate dimensions. Country comparison remains explicitly unavailable because country history is not archived. The report E2E checks exported comparison rows; local lint/typecheck and 97/97 unit tests pass. This source batch is uncommitted and awaits full CI.
 - CI `53215038574` passed migrations/build and Chromium, then Firefox found the shared reader fixture sometimes already had the exact name the test wanted to save. The test now chooses a unique value per run instead of assuming a fixed starting name; current Actions run `53215268947` is progressing through the browser matrix for the pushed base.
 - Next source batch adds an additive `SchedulerRun` table, 90-day bounded sanitized task history for publication/retention/reader cleanup, and a read-only recent-run table on System health. E2E expects actual scheduler history after CI’s isolated worker run; migration/browser/runtime validation is pending.
+- Follow-on Phase 9 search work replaces three unindexed substring scans with a parameterized PostgreSQL `simple` text-search query and additive GIN expression index. The query repeats the public published/public visibility guard and selects only public result fields; E2E checks normal discovery and private-draft exclusion. Validation is pending CI.
 
 
 ### Public tag browsing — 2027-01-01
