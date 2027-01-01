@@ -80,7 +80,7 @@ test("reader comments require review and an administrator can approve one", asyn
   await pendingReply.getByRole("button", { name: "Approve" }).click();
   await expect(page).toHaveURL(/updated=1/);
   await page.goto("/poems/test-poem-synthetic");
-  await expect(page.locator(".poem-comment-replies")).toContainText(reply);
+  await expect(page.locator(".poem-comment").filter({ hasText: body }).locator(".poem-comment-replies")).toContainText(reply);
   const lateReply = `A reply after parent change ${suffix}`;
   const lateContext = await page.context().browser()!.newContext();
   const latePage = await lateContext.newPage();

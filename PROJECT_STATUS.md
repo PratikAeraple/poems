@@ -4,10 +4,8 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Active source-only goal checkpoint — 2027-01-01
 
-- Current pushed source is `7bd3c11` (`main`). CI `53208825622` passed lint, typecheck, 90 unit tests, additive migration, Chromium/Firefox/WebKit, Compose and production-image runtime smoke. It includes account deletion cascade coverage and one-level moderated replies.
-- CI `53209394000` exposed a reply E2E collision with the existing per-browser comment throttle, not an application failure. The test is isolated into another context and product throttling remains unchanged. Run `53209947766` is validating that commit.
-- Current local test addition verifies an approved parent becoming rejected prevents approval or public rendering of a pending reply. Lint, typecheck, all 90 unit tests and `git diff --check` pass locally.
-- Commit `17e2958` pushes this reply-parent regression; CI `53210292137` is validating it. An additional uncommitted Phase 3 batch adds archive-aware previous-period poem-view, active-reading and completion comparisons with an isolated aggregate fixture; 91 local unit tests and the production build pass, and cross-browser Actions will validate the database-backed view.
+- Current pushed source is `7c786ee` (`main`). CI `53210292137` passed the account deletion and nested comment workflows across Chromium, Firefox, and WebKit, as well as migration and production-image smoke. CI `53209947766` caught stale E2E assumptions around a previously published fixture and duplicate retained comments; both assertions are being corrected without changing product behavior.
+- Analytics comparison source now covers archived-aware poem views, active-reading seconds, and completion estimates. Local lint/typecheck, 91 unit tests, shell checks, dependency audit, and production build pass. CI `53210952773` is running the isolated database and browser checks.
 - Continue source-only work; do not run production deployment. Owner will use the release script after this development goal is complete.
 
 ## Current source checkpoint — 2027-01-01
