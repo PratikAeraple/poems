@@ -29,6 +29,15 @@ test("font sizing is restricted to a bounded pixel range", () => {
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "unsafe", marks: [{ type: "textStyle", attrs: { fontSize: "2000px" } }] }] }] }), null);
 });
 
+test("all six heading levels and safe highlight colors render as semantic markup", () => {
+  const document = parseRichDocument({ type: "doc", content: [{ type: "heading", attrs: { level: 6 }, content: [{ type: "text", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", marks: [{ type: "highlight", attrs: { color: "#f5d76e" } }] }] }] });
+  assert.ok(document);
+  const html = renderToStaticMarkup(createElement(RichPoem, { document }));
+  assert.match(html, /^<h6>/);
+  assert.match(html, /background-color:#f5d76e/);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "heading", attrs: { level: 7 }, content: [] }] }), null);
+});
+
 test("unsupported nodes, unsafe styles, links, and excessive text are rejected", () => {
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "image", attrs: { src: "javascript:alert(1)" } }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);

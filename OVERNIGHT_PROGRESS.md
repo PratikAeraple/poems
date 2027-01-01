@@ -34,6 +34,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TODO] Editor tool groups, formatting extensions, find/replace, outline, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
+- [IN PROGRESS] Writing toolbar now exposes Tiptap H1–H6 and highlight colour controls; rich rendering already allowlists/rendered all six heading levels. Punjabi draft browser assertions added; full CI pending.
 
 ## Phase 6 — website and customization
 

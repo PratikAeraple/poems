@@ -223,6 +223,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await expect(page.locator(".writing-status")).toContainText("7 words");
   await expect(page.locator(".writing-status")).toContainText("2 stanzas");
+  await page.getByLabel("Paragraph style").selectOption("6");
+  await expect(editor.locator("h6")).toHaveCount(1);
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
@@ -253,6 +255,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
   await page.goto(`/poems/${draftSlug}`);
   await expect(page.locator(".poem-text strong").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  await expect(page.locator(".poem-text h6").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   await page.goto("/admin/collections");
   const collectionRow = page.locator(".collection-admin-row").filter({ has: page.getByRole("heading", { name: collectionName }) });
   await collectionRow.getByRole("button", { name: "Hide" }).click();

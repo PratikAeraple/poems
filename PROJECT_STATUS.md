@@ -10,6 +10,8 @@ Pushed source commits `19031f2` and `d762ea5` add the responsive, keyboard-focus
 
 Current local protection batch adds nullable poem-level overrides, audited save controls, inherit/custom UI, public renderer application, and tests. Local lint, typecheck, 37 unit tests, and Prisma validation pass. The additive migration still needs CI application/browser coverage. Source phases 3–10 remain substantially incomplete; see `OVERNIGHT_PROGRESS.md` for task statuses.
 
+The editor follow-up now exposes all six heading levels plus safe text-highlight colour selection. The rich renderer unit coverage confirms semantic H6 and safe highlight output. Local lint/typecheck and all 38 unit tests pass; E2E/CI is pending.
+
 Session filtering is the active source batch: bounded reference/source/browser/device filtering and server pagination have been added, with an isolated browser assertion pending the next CI run.
 
 No newly deployed production revision is claimed. Deployment is intentionally left to the owner.

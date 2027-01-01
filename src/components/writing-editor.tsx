@@ -28,7 +28,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
   const [stats, setStats] = useState(initialStats);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit, Underline, TextStyle, WritingTypography, Color, Highlight.configure({ multicolor: true }), FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
+    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), Underline, TextStyle, WritingTypography, Color, Highlight.configure({ multicolor: true }), FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
     content: initial,
     editorProps: { attributes: { class: "writing-studio-content", spellcheck: "true", "aria-label": "Poem writing area" } },
     onUpdate: ({ editor: current }) => {
@@ -51,7 +51,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
     <div className="writing-toolbar" role="toolbar" aria-label="Writing format">
       <div className="writing-tools-group" aria-label="Text style">
         <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
-        <select aria-label="Paragraph style" value={editor.isActive("heading", { level: 1 }) ? "1" : editor.isActive("heading", { level: 2 }) ? "2" : "p"} onChange={(event) => event.target.value === "p" ? editor.chain().focus().setParagraph().run() : editor.chain().focus().toggleHeading({ level: Number(event.target.value) as 1 | 2 }).run()}><option value="p">Paragraph</option><option value="1">Title</option><option value="2">Heading</option></select>
+        <select aria-label="Paragraph style" value={[1, 2, 3, 4, 5, 6].find((level) => editor.isActive("heading", { level }))?.toString() ?? "p"} onChange={(event) => event.target.value === "p" ? editor.chain().focus().setParagraph().run() : editor.chain().focus().toggleHeading({ level: Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 }).run()}><option value="p">Paragraph</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={String(level)}>{level === 1 ? "Title · H1" : `Heading ${level}`}</option>)}</select>
         <select aria-label="Font size" value={editor.getAttributes("textStyle").fontSize ?? ""} onChange={(event) => event.target.value ? editor.chain().focus().setMark("textStyle", { fontSize: event.target.value }).run() : editor.chain().focus().setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run()}><option value="">Default size</option>{fontSizes.map((size) => <option key={size} value={`${size}px`}>{size} px</option>)}</select>
       </div>
       <div className="writing-tools-group" aria-label="Formatting">
@@ -59,7 +59,9 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
         {button("Italic", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "Ctrl/⌘ I")}
         {button("Underline", editor.isActive("underline"), () => editor.chain().focus().toggleUnderline().run(), "Ctrl/⌘ U")}
         {button("Strike", editor.isActive("strike"), () => editor.chain().focus().toggleStrike().run())}
+        {button("Highlight", editor.isActive("highlight"), () => editor.chain().focus().toggleHighlight().run())}
         <label className="writing-color" title="Text colour">Text colour<input aria-label="Text colour" type="color" value={editor.getAttributes("textStyle").color ?? "#262421"} onChange={(event) => editor.chain().focus().setColor(event.target.value).run()} /></label>
+        <label className="writing-color" title="Highlight colour">Highlight colour<input aria-label="Highlight colour" type="color" value={editor.getAttributes("highlight").color ?? "#f5d76e"} onChange={(event) => editor.chain().focus().setHighlight({ color: event.target.value }).run()} /></label>
       </div>
       <div className="writing-tools-group" aria-label="Alignment and lists">
         {button("Align left", editor.isActive({ textAlign: "left" }), () => editor.chain().focus().setTextAlign("left").run())}

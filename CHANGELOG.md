@@ -46,6 +46,7 @@
 ## Unreleased
 
 - Added a per-poem protection override control that can inherit global policy or save validated custom browser deterrence switches; changes are administrator-authenticated and audit logged.
+- Expanded the writing toolbar to Heading 1 through Heading 6 and added highlight colour selection using the existing safe rich-text marks.
 - Added filter-preserving server pagination and search/filter controls for analytics sessions.
 - Added a responsive daily page-view line chart with keyboard/pointer point inspection, an accessible live value readout, and a table alternative; values come only from the existing recorded daily counts.
 - Added consented visitor return cohorts and aggregate XLSX/PDF analytics report downloads alongside CSV.
