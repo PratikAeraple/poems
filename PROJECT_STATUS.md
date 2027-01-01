@@ -28,7 +28,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, or Excel/PDF export. Retention is configurable from 7 to 365 days. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories default to 90 days and are removed according to the configured policy. Reports over older dates are empty. Aggregates are not retained long term.
-- GitHub Actions run `53062203359` passed on `5b74c49`, including isolated PostgreSQL migration, lint, typecheck, 21 unit tests, build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. Run `53062893698` failed only because the three browser projects shared a mutable retention setting in one test database; this was a test isolation race, and a fix that limits the write to Chromium is pending a fresh CI run. Production migration, backup, and deployment remain unverified.
+- GitHub Actions run `53063496307` passed on `d1d97ea`, including isolated PostgreSQL migration, lint, typecheck, 23 unit tests, production build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. Run `53062893698` exposed a shared-database browser test race; the test now limits the write to Chromium and passed. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 
@@ -37,13 +37,13 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Generated SQL compared with `prisma migrate diff` against the pre-change schema: matched.
 - `npm run lint`: passed without errors.
 - `npm run typecheck`: passed.
-- `npm run test:unit`: 23 passed, 0 failed after retention-policy tests were added.
+- `npm run test:unit`: 23 passed, 0 failed.
 - `npm run build`: passed and listed all analytics page/API routes.
-- `npm audit --audit-level=high`: 0 vulnerabilities. Compose validation requires the project placeholder env file; no production env values are available in this checkout. A direct local Playwright run could not start because its required isolated PostgreSQL-backed web server was unavailable; GitHub Actions is the configured isolated browser/migration environment. Earlier CI passed the 9 Playwright tests across Chromium/Firefox/WebKit, isolated PostgreSQL migration, Compose configuration, and Docker image build. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
+- `npm audit --audit-level=high`: 0 vulnerabilities. Compose configuration passed in CI using the committed placeholder env file. The direct local Playwright run could not start because its PostgreSQL-backed web server was unavailable; GitHub Actions runs browser tests against isolated PostgreSQL. CI run `53063496307` passed 9 browser scenarios across Chromium/Firefox/WebKit and a Docker image build. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
 
 ## Git and production
 
-- Branch `main`, latest pushed revision: `fbccc1411ab926e60c5196c16303312267be5c44`; the shared-database browser-test fix and its status note are local and uncommitted. Historical `Dockerfile`, CLI, and admin action work is preserved.
+- Branch `main`, latest pushed revision: `d1d97ea226e7c7220310958fefc06fc1d2d0998a`. Historical `Dockerfile`, CLI, and admin action work is preserved.
 - Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
 ## Next actions
