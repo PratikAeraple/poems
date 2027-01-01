@@ -6,7 +6,7 @@ Cloudflare edge and the existing BruteHost Tunnel route to the private `brutehos
 
 ## Data
 
-PostgreSQL stores administrators, hashed session tokens, poems, revisions, settings, administrator audit records, and (after explicit reader consent) pseudonymous analytics visitors, sessions, page views, and scroll milestones. Analytics cookies are signed with a domain-separated key derived from the existing TOTP encryption key. Consent withdrawal immediately deletes sessions, page history, and events and leaves a redacted 24-hour revocation tombstone so in-flight requests cannot recreate withdrawn analytics. Draft and non-public poem rows are filtered server-side from all public route queries. Revisions retain SHA-256 checksums and author/timestamps as operational history, not guaranteed legal proof.
+PostgreSQL stores administrators, hashed session tokens, poems, revisions, settings, administrator audit records, anonymous per-browser poem appreciations (only after the reader presses the control), and (after explicit reader consent) pseudonymous analytics visitors, sessions, page views, and scroll milestones. Analytics cookies are signed with a domain-separated key derived from the existing TOTP encryption key. Consent withdrawal immediately deletes sessions, page history, and events and leaves a redacted 24-hour revocation tombstone so in-flight requests cannot recreate withdrawn analytics. Draft and non-public poem rows are filtered server-side from all public route queries. Revisions retain SHA-256 checksums and author/timestamps as operational history, not guaranteed legal proof. Authenticated author exports preserve the stored structured editor JSON and provide UTF-8 text/Markdown with a checksum of the plain-text body.
 
 ## Authentication
 
@@ -15,6 +15,8 @@ Administrator enrollment is local CLI only. Passwords use Argon2id. TOTP seeds a
 ## Content policy
 
 Only `PUBLISHED + PUBLIC + publishedAt <= now` rows can be read publicly. A separate database-only worker releases due scheduled pieces, marks sessions ended after 30 minutes idle, deletes withdrawn tombstones after 24 hours, and deletes detailed analytics history older than 90 days. Analytics excludes administrator routes, does not collect raw IP addresses, and only stores paths/telemetry after signed opt-in. The current live view and aggregate pages are server-authorized. City/ISP/IP geolocation, individual engagement integrations, chart-rich PDF reports, scheduled report delivery, reader accounts, comments, contact, and guestbook are not implemented. Detailed retention controls, Toronto-day aggregate archives, and bounded weekly 7/30-day consented return cohorts are implemented.
+
+Global public poem protection is stored as the `content-protection` site-setting and loaded for each poem request. Restrictions are scoped to public poem content; browser deterrence cannot prevent operating-system capture or guarantee that delivered text cannot be extracted.
 
 ## Deployment boundary
 

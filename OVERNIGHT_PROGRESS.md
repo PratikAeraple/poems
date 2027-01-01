@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last update: `b4688fc` (`main`; feature test batch is now being prepared)
+Current source tip at last update: `6ef0f42` (`main`; full CI run `53073412669` passed)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -47,7 +47,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 8 — author publishing tools
 
 - [TODO] Poetry card templates/editor and verified PNG/JPEG export.
-- [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, browser authorization and download assertions are in CI.
+- [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, and CI run `53072848861` passed browser authorization and download assertions in all three browser projects.
 - [TODO] PDF/DOCX/ZIP bulk archive and complete manuscript generator.
 - [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
 
