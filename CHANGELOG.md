@@ -108,3 +108,9 @@
 - Added an authenticated administrator search palette for poem and collection titles/addresses, with a bounded no-store API, keyboard shortcut, dialog focus management, and a searchable collection destination. Also corrected the mobile editor so opening Find/Replace closes the sticky formatting toolbar that had covered its controls; browser tests cover these flows.
 - Extended the bounded private author archive with retained poem revision JSON/Markdown, saved-by administrator attribution, timestamps, and persisted revision checksums. Added 500-revision/25 MiB safeguards and archive round-trip/browser coverage.
 - Stabilized the admin responsive browser assertion by waiting for two animation frames after each viewport change before measuring horizontal overflow; the captured mobile rendering had fit, while the immediate measurement returned stale geometry.
+
+## Source QA follow-up — 2027-01-01
+
+- Fixed mobile admin header width at 420px and below while preserving an accessible administrator role label.
+- Corrected mobile writing E2E toolbar state before paragraph formatting assertions.
+- Corrected archive browser coverage to assert the seeded synthetic poem's current JSON source; saved revision content remains covered by the focused archive unit test.

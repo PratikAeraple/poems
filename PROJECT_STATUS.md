@@ -169,3 +169,5 @@ Private messages are stored in an additive database model. Public submissions ar
 ## Operations source additions
 
 The in-progress source adds `/admin/system/health` and `/admin/system/backups`. They report only application-visible DB and worker facts plus a sanitized backup verification record. Compose shares `/opt/poems/run` with the app mounted read-only; the scheduler writes its heartbeat, and the host backup unit publishes metadata without exposing keys or archives. `deploy.sh` preserves the prior project unit before refreshing it. Actual host status remains unverified until the owner runs the release. Media backup is not implemented.
+
+- Latest local source checkpoint (2027-01-01): fixed the mobile toolbar E2E sequence so paragraph controls are reopened before use, corrected the author-archive E2E to verify the fixture's current source (revision preservation is unit-tested separately), and compacted the admin role label on narrow phones without hiding it from assistive technology. Lint, TypeScript, 65 unit tests, and production build pass locally. A prior Actions run is still being observed; the new batch awaits push/CI. Production is not touched.

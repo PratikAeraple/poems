@@ -50,8 +50,11 @@ test("reader comments require review and an administrator can approve one", asyn
   expect(archive.headers()["content-type"]).toContain("application/zip");
   expect(archive.headers()["cache-control"]).toContain("no-store");
   const archiveZip = await JSZip.loadAsync(await archive.body());
-  const sourceRevision = await archiveZip.file("revisions/test-poem-synthetic/v1.json")?.async("string");
-  expect(sourceRevision).toContain("A Synthetic Test Poem");
+  // The shared synthetic poem fixture has no saved revision until an editor
+  // workflow creates one. Verify the current source is present here; archived
+  // revision preservation is covered by the focused unit test.
+  const sourcePoem = await archiveZip.file("poems/test-poem-synthetic.json")?.async("string");
+  expect(sourcePoem).toContain("A Synthetic Test Poem");
   await page.goto("/admin/comments?status=PENDING");
   const item = page.locator(".comment-moderation-item").filter({ hasText: body });
   await expect(item).toBeVisible();

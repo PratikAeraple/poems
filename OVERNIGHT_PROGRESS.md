@@ -1,8 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `954aeaf` (`main`). CI `53172767099` confirmed the book selector and baseline suite, then exposed two remaining issues: the book E2E assertion must account for the second snapshot, and the appearance select's intrinsic width still overflows at 375px. Both local fixes are present. A new owner-only operations batch adds system health and verified backup metadata pages, a read-only runtime status mount, release revision reporting, and backup service integration. Production remains untouched.
-Local lint, typecheck, 65 unit tests, shell checks, dependency audit, and optimized build pass. The build tracing warning for fixed host status paths has been removed with a narrowly scoped external-file tracing annotation. Latest feature CI remains `53172767099` (failed on the two now-corrected UI assertions); the operations batch has not yet been pushed or tested by Actions.
+Current pushed source tip before this work: `b03964b` (`main`). Action run `53176112859` is validating that tip. The preceding failed run `53175775547` showed three actionable issues: the writer E2E tried to select a paragraph style after correctly closing its mobile toolbar; a comments E2E assumed a synthetic poem already had saved revisions; and the narrow admin header role label exceeded the 375px layout. Local fixes are present: reopen the toolbar before style assertions, check the archive current-poem entry while revision archival remains unit-tested, and visually collapse the role label on narrow phones while retaining its accessible name. Local lint, typecheck, 65 unit tests, and optimized build pass after these fixes.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -146,3 +145,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Added saved poem revision history (structured JSON and Markdown, admin attribution, stored checksum) to the private author archive with a 500-revision and 25 MiB source bound; added ZIP unit and browser assertions. Local checks pass; isolated CI pending.
 
 - 2027-01-01: CI `53175419885` passed migration, lint, typecheck, unit, audit, and build and exercised browser source; it detected immediate post-resize stale bounds in the admin viewport assertion (the captured 375px screenshot itself fit). Added a two-animation-frame settle before measurement and pushed as a test correction.
+
+## Checkpoint — 2027-01-01
+
+- [IN PROGRESS] Corrected the three browser regressions reported by CI `53175775547`; local lint/typecheck/unit/build pass. Added an explicit regression assertion path for archive current source (revisions have focused unit coverage) and corrected mobile toolbar state in the browser scenario.
+- [IN PROGRESS] CI run `53176112859` validates the preceding source tip; this local fix batch is ready for commit and will receive a new CI run after push.
+- [TODO] Continue remaining Phase 3–10 source backlog after this CI checkpoint; production remains owner-deployed and is not part of this goal.

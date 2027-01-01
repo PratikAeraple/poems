@@ -343,6 +343,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Replace", exact: true }).click();
   await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
   await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Formatting tools" }).click();
   await editor.press("Control+End");
   await page.getByLabel("Paragraph style").selectOption("6");
   await expect(editor.locator("h6")).toHaveCount(1);
