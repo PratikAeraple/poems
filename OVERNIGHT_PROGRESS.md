@@ -309,3 +309,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Added `scripts/runtime-smoke.sh` and a CI step after image build. The check refuses anything except `POEMS_TEST_MODE=1` and database `poems_test`, runs the image read-only with no published host ports, validates the actual health endpoint and public route, Prisma/admin CLI dependencies, scheduled worker, and writable media tmpfs, then removes its container. Local shell/lint/type checks pass; Docker runtime result is pending GitHub Actions.
 
 - CI `53204295596` and `53204711278` isolated browser-only selector assumptions (not migration/app failures); corrected and re-running the full browser matrix.
+
+
+### Public tag browsing — 2027-01-01
+
+- Added public tag directory and paginated individual tag pages, plus navigation and sitemap entries. Queries are derived exclusively from currently public published poems; empty/nonexistent tag slugs do not reveal non-public content. E2E checks the seeded tag landing page, linked public poem, and sitemap. Local lint/typecheck, 89 unit tests, production build, and diff checks pass; full cross-browser CI is pending.

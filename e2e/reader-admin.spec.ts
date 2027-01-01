@@ -39,6 +39,9 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.goto("/categories/synthetic-test-category");
   await expect(page.getByRole("heading", { name: "Synthetic Test Category" })).toBeVisible();
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await page.goto("/tags/synthetic-test-tag");
+  await expect(page.getByRole("heading", { name: "#Synthetic Test Tag" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Synthetic Test Category" })).toHaveAttribute("href", "/categories/synthetic-test-category");
@@ -47,6 +50,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   expect(sitemap.status()).toBe(200);
   const sitemapXml = await sitemap.text();
   expect(sitemapXml).toContain("/poems/test-poem-synthetic");
+  expect(sitemapXml).toContain("/tags/synthetic-test-tag");
   expect(sitemapXml).not.toContain("/poems/test-poem-private-draft");
   await expect(page.getByRole("progressbar", { name: "Page reading progress" })).toBeVisible();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
