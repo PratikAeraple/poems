@@ -23,6 +23,13 @@ async function main() {
   const secondSessionId = "e2e-analytics-retention-session2";
   await db.analyticsSession.upsert({ where: { id: secondSessionId }, update: { startedAt: old, lastActiveAt: old, endedAt: old, activeSeconds: 18, pageViews: 1 }, create: { id: secondSessionId, reference: randomUUID().slice(0, 12).toUpperCase(), visitorId, startedAt: old, lastActiveAt: old, endedAt: old, entryPath: `/poems/${poem.slug}`, exitPath: `/poems/${poem.slug}`, source: "e2e-archive-source", activeSeconds: 18, pageViews: 1 } });
   await db.analyticsPageView.upsert({ where: { id: "e2e-analytics-retention-page2" }, update: { arrivedAt: old, lastActiveAt: old, activeSeconds: 18, maxScrollPercent: 50 }, create: { id: "e2e-analytics-retention-page2", sessionId: secondSessionId, path: `/poems/${poem.slug}`, title: poem.title, category: "poem", poemId: poem.id, arrivedAt: old, lastActiveAt: old, activeSeconds: 18, maxScrollPercent: 50 } });
+  const cohortFirstSeen = new Date(Date.now() - 15 * 24 * 60 * 60_000);
+  const cohortReturn = new Date(cohortFirstSeen.getTime() + 5 * 24 * 60 * 60_000);
+  const cohortVisitorId = "e2e-analytics-retention-cohort";
+  await db.analyticsVisitor.upsert({ where: { id: cohortVisitorId }, update: { withdrawnAt: null, firstSeenAt: cohortFirstSeen, lastSeenAt: cohortReturn }, create: { id: cohortVisitorId, reference: "E2ECOHORT01", firstSeenAt: cohortFirstSeen, lastSeenAt: cohortReturn } });
+  for (const [id, startedAt] of [["e2e-analytics-cohort-first", cohortFirstSeen], ["e2e-analytics-cohort-return", cohortReturn]] as const) {
+    await db.analyticsSession.upsert({ where: { id }, update: { startedAt, lastActiveAt: startedAt, endedAt: startedAt, pageViews: 1 }, create: { id, reference: randomUUID().slice(0, 12).toUpperCase(), visitorId: cohortVisitorId, startedAt, lastActiveAt: startedAt, endedAt: startedAt, entryPath: "/", exitPath: "/", source: "direct", pageViews: 1 } });
+  }
   console.log(`Synthetic fixtures are ready for ${admin.email}.`);
 }
 

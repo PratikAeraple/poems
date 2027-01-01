@@ -1,0 +1,66 @@
+# Overnight development progress — Words by Simran
+
+Last reviewed: 2027-01-01 America/Toronto
+Source baseline: `8507e06b1a09c57c9f45ea1bc11561a775aba203` (`main`)
+
+Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
+
+## Phase 3 — first-party analytics
+
+- [TESTED] Consent-first visitor/session/page tracking; decline and withdrawal; administrator exclusion; validated same-origin endpoints. Existing analytics security, browser, retention, and archive tests.
+- [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.
+- [IMPLEMENTED] Weekly 7/30-day cohort retention uses first-seen cohorts, return sessions within each window, maturity-specific denominators, and the configured detail-retention boundary. [IN PROGRESS] Isolated DB and browser assertions pending.
+- [TODO] Deeper individual page journeys and session/event filtering; table sort/column controls.
+- [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
+- [TODO] More useful accessible charts, comparisons, campaign and poem reports.
+- [TODO] XLSX and PDF report exports.
+- [BLOCKED] Country/city/ISP/IP reporting until an authenticated trusted proxy boundary replaces/isolates shared Tunnel ingress; never trust forwarded headers directly.
+- [TODO] Add geographic database lifecycle/status only after a trusted origin data contract exists.
+- [TODO] Full analytics functional/privacy tests and deployment verification.
+
+## Phase 4 — protection and copyright
+
+- [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
+- [TODO] Admin-configurable presets and per-poem policies, configurable repeated/session watermark, audited observable events, print notice verification, anti-scraping thresholds and management UI.
+- [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
+
+## Phase 5 — writing studio
+
+- [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
+- [TODO] Editor tool groups, formatting extensions, find/replace, outline, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
+
+## Phase 6 — website and customization
+
+- [TESTED] Existing public literary site, dynamic Simran branding settings, responsive admin shell and public poem/collection/search routes.
+- [TODO] Broader reading controls, reading progress, richer public page polish, complete appearance controls/live preview, customizable dashboard widgets.
+- [TODO] Visual QA coverage for new screens; physical-device testing remains unavailable.
+
+## Phase 7 — reader accounts and engagement
+
+- [TODO] Reader auth/verification/reset and privacy preferences; keep separate from admin auth.
+- [TODO] Likes, moderation, comments, guestbook, private messages, inbox, notifications, SMTP-disabled safe behavior, and analytics event integration.
+- [TODO] Media library with persistent protected uploads, content validation and safe lifecycle.
+
+## Phase 8 — author publishing tools
+
+- [TODO] Poetry card templates/editor and verified PNG/JPEG export.
+- [TODO] PDF/DOCX/TXT/Markdown/JSON/ZIP author export centre with checksums and safe archives.
+- [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
+
+## Phase 9 — security, operations, and quality
+
+- [TESTED] Existing admin password/TOTP/session controls, role checks, protected private content, encrypted database backup/isolated restore scripts, health endpoint, isolated Docker networks and dependency audit baseline.
+- [TODO] Defensive security review of all new routes and uploads, query/index/performance review, restricted backup/media dashboards and operational signals.
+- [TODO] A reviewed `release.sh` entry point only if it preserves the existing owner-run backup/deploy guarantees; no untrusted CI deployment.
+- [BLOCKED] Production container/DB inspection, backup execution, migrations and deployment require attended host privileges. Keep production unchanged meanwhile.
+
+## Phase 10 — final QA and release
+
+- [TESTED] Existing CI: isolated PostgreSQL migration, lint, typecheck, unit suite, Playwright across Chromium/Firefox/WebKit, Compose validation and production image build. Last known successful run `53066974009` at the baseline.
+- [TODO] Add integration/runtime suites as features land, remove fixtures from production-facing workflows, run full visual/regression matrix and validate exports.
+- [BLOCKED] Production verification awaits one owner-run deployment after the source release is fully tested.
+
+## Change log for this assignment
+
+- 2027-01-01: Initialized this checklist from actual source documentation. Production remains untouched.
+- 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions. Current independent task: run the cohort query/UI assertion against isolated PostgreSQL and browsers, then continue to aggregate report exports and protection controls.

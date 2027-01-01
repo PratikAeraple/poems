@@ -88,6 +88,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Scroll completion estimate", { exact: true })).toBeVisible();
   await expect(page.getByText("Most popular collection", { exact: true })).toBeVisible();
   await expect(page.getByText("Top traffic source", { exact: true })).toBeVisible();
+  await page.goto("/admin/analytics/retention");
+  await expect(page.getByRole("heading", { name: "Weekly return cohorts" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "1 (100%)" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Not mature" }).last()).toBeVisible();
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
   await page.goto("/admin/analytics/sources");
