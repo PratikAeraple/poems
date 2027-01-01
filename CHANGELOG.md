@@ -7,6 +7,7 @@
 - Added archive-aware previous-period comparisons for preserved poem-view and reading-engagement aggregates; unique visitor comparisons remain withheld when detailed retention makes them incomplete.
 - Prevented poetry-card exports from silently omitting lines when the selected writing exceeds the current canvas layout; the interface now explains the overflow and disables PNG/JPEG export until the selection fits.
 - Added a confirmation-protected removal flow for saved custom poetry-card templates in the current browser.
+- Hardened release CI gating to use the newest exact-revision run of the project's `CI` workflow, so a prior passing run cannot mask a newer in-progress or failed attempt.
 
 ## 2027-01-01
 

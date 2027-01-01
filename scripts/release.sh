@@ -30,7 +30,7 @@ if ! command -v curl >/dev/null 2>&1 || ! command -v node >/dev/null 2>&1; then
   exit 2
 fi
 ci_json=$(curl --fail --silent --show-error --connect-timeout 5 --max-time 20 "https://api.github.com/repos/PratikAeraple/poems/actions/runs?head_sha=${revision}&per_page=100")
-ci_result=$(printf '%s' "$ci_json" | node -e 'let input="";process.stdin.setEncoding("utf8");process.stdin.on("data",part=>input+=part);process.stdin.on("end",()=>{try{const doc=JSON.parse(input);const runs=(doc.workflow_runs??[]).filter(run=>run.head_sha===process.argv[1]&&run.name!=="pages build and deployment");runs.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));const run=runs.find(item=>item.status==="completed");process.stdout.write(run?`${run.status}:${run.conclusion}`:"missing")}catch{process.stdout.write("invalid")}})' "$revision")
+ci_result=$(printf '%s' "$ci_json" | node "$SOURCE/scripts/ci-status.mjs" "$revision")
 [[ "$ci_result" == 'completed:success' ]] || { echo "The exact source revision does not have a completed successful Actions run (status: ${ci_result})." >&2; exit 2; }
 
 echo 'Running source lint, type validation, unit tests, production build and dependency audit.'
