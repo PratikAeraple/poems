@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import * as OTPAuth from "otpauth";
+import { parseRichDocument } from "@/lib/rich-content";
 
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const anonymousAdminSearch = await page.request.get("/api/admin/search?q=synthetic", { maxRedirects: 0 });
@@ -27,6 +28,14 @@ test("public reading and owner dashboard remain legible across viewport classes"
   expect(await homeResponse?.headerValue("content-security-policy")).not.toContain("upgrade-insecure-requests");
   await expect(page.getByRole("heading", { name: /some things are easier to write than to say/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
+  const libraryYear = new Date().getFullYear();
+  await page.goto(`/poems?q=Synthetic&language=en&type=poem&year=${libraryYear}&sort=title`);
+  await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Private draft sitemap fixture" })).toHaveCount(0);
+  await page.getByLabel("Language").selectOption("");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
   const sitemap = await page.request.get("/sitemap.xml");
@@ -487,8 +496,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
   await page.getByLabel(collectionName).check();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
+  await expect(page.getByLabel("Web address")).toHaveValue(draftSlug);
+  const submittedDocument = JSON.parse(await page.locator('input[name="contentJson"]').inputValue()) as unknown;
+  expect(parseRichDocument(submittedDocument), "The editor produced a document rejected by the server allowlist").not.toBeNull();
   await page.getByRole("button", { name: "Save draft" }).click();
-  await expect(page).toHaveURL(/\/admin\/poems\/[^/]+$/);
+  await expect(page).toHaveURL(/\/admin\/poems\/[a-z0-9]{20,30}$/);
   await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
   await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
   await expect(page.getByText("draft", { exact: true }).first()).toBeVisible();
