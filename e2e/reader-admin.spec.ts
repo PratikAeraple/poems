@@ -81,7 +81,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/settings");
   await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
   await page.goto("/admin/settings/content-protection");
-  await expect(page.getByRole("heading", { name: "Content protection" })).toBeVisible();
+  await expect(page.locator(".admin-page-title h2")).toHaveText("Content protection");
   await expect(page.getByLabel("Watermark text")).toHaveValue("© {author} · poems.brutehack.com");
   await expect(page.getByLabel("Restrict text selection")).toBeChecked();
   if (test.info().project.name === "chromium") {
