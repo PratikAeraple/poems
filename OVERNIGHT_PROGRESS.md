@@ -1,8 +1,8 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `00d0592` (`main`). CI `53170358897` found a stale book title locator and mobile appearance overflow. Run `53171260651` confirmed the locator was ambiguous (matched Title, Subtitle, and Chapter title), and repeated the palette overflow. Source now uses an exact textbox name and constrains the editor grid/form widths. Run `53171513107` is currently checking the private inbox and deletion path; its checkout predates the latest responsive/overview follow-up. Production remains untouched.
-
+Current pushed source tip: `f4eac1f` (`main`). CI `53170358897`, `53171260651`, and `53171513107` found stale/ambiguous manuscript button locators and mobile settings overflow; the private contact + admin triage/deletion flow passed in the Chromium job. The current source uses exact accessible button names and a viewport-bounded appearance panel. Run `53172767099` is validating this correction. Production remains untouched.
+Current source includes the snapshot-based book studio/EPUB-DOCX-PDF exports; a private contact form and audited admin inbox with deletion; measured reader-review counts on the admin overview; and session internal-page journeys. Local lint, typecheck, 64 unit tests, shell checks, audit, and build have passed. Isolated CI/browser verification is in progress. No production data or deployment has been touched.
 Current local batch creates additive `BookProject`, `BookSection`, and snapshot-based `BookEntry` models, an authenticated admin studio for project details, chapters, chapter/poem ordering and page breaks, and private EPUB, DOCX, PDF, Markdown, and TXT export routes. Unicode/stanza tests cover EPUB package structure and XML escaping, DOCX trim/page breaks, and print PDF trim. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell syntax, and dependency audit pass for the manuscript source. The local optimized build is running. A new private contact/inbox batch adds same-origin bounded submissions, no SMTP, purpose-specific throttling, authenticated triage, and E2E coverage; source checks and CI are pending. No production data or deployment has been touched.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
@@ -133,10 +133,10 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [IMPLEMENTED] Public contact form with same-origin validation, a strict request-byte limit, field validation, honeypot, and 60-second browser-token throttle. The token is random and only its one-way digest is stored. No SMTP is used.
 - [IMPLEMENTED] Administrator-only private inbox with search, status filter, pagination, Toronto timestamps, and audited read/unread/archive/spam/delete actions. Message content and contact values are excluded from audit rows. Permanent delete has a confirmation dialog.
-- [IMPLEMENTED] Additive `PrivateMessage` model and migration; public route has no read endpoint. Retention/deletion policy is still outstanding.
-- [IN PROGRESS] Chromium/Firefox/WebKit CI coverage for cross-origin denial, public submission, and administrator triage; local lint/typecheck/unit/build checks are being run.
+- [IMPLEMENTED] Additive `PrivateMessage` model and migration; public route has no read endpoint. Deletion is administrator-triggered and audited; automatic retention remains outstanding.
+- [TESTED] Chromium CI verified cross-origin denial, public submission, administrator inbox review, and confirmed permanent deletion in run `53172064455`; the full latest source including mobile fixes, internal journey, and dashboard review counts is pending run `53172767099`.
 - [TESTED] Owner-triggered permanent deletion with confirmation and content-free audit; automated retention is still TODO. SMTP configuration/replies, reader accounts, and media library remain TODO.
 
 ## Latest checkpoint
 
-- 2027-01-01: Source checkout is `61df888` plus uncommitted private inbox, responsive overflow, and E2E corrections. Next: verify local build and checks; push this batch; inspect CI and fix failures.
+- 2027-01-01: Pushed `94d929f` contact intake, `00d0592` confirmed deletion, `7c0dac7` admin review queue, `06b46c7` page journey, and `f4eac1f` exact locators/mobile width constraints. Latest CI is `53172767099`; inspect and fix any remaining failures before moving into media/reader-account work.
