@@ -144,3 +144,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Browser follow-up found mobile Find/Replace controls covered by the expanded sticky toolbar. Opening Find/Replace now collapses the formatting group. Added authenticated global search over poem/collection labels, bounded no-store endpoint, keyboard shortcut, focus trap and collection search target; automated authorization and workflow assertions added.
 
 - 2027-01-01: Added saved poem revision history (structured JSON and Markdown, admin attribution, stored checksum) to the private author archive with a 500-revision and 25 MiB source bound; added ZIP unit and browser assertions. Local checks pass; isolated CI pending.
+
+- 2027-01-01: CI `53175419885` passed migration, lint, typecheck, unit, audit, and build and exercised browser source; it detected immediate post-resize stale bounds in the admin viewport assertion (the captured 375px screenshot itself fit). Added a two-animation-frame settle before measurement and pushed as a test correction.

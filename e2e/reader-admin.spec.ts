@@ -279,6 +279,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".mobile-admin-nav")).toBeHidden();
   for (const width of [375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     if (width === 390) await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-390.png`, fullPage: true });
     const size = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;

@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `6b987b42225a808988b1da02481acc52d6bdad7b`. CI run `53167734664` completed with code/migration/build stages successful and browser assertions failing on the appearance accent target and a stale guestbook retry fixture. Local test fixes now target the accent sample and generate an attempt-specific fixture. The unpushed book-manuscript batch adds an additive schema/migration, snapshot-based project and chapter management, ordering/page-break actions and private EPUB/DOCX/PDF/Markdown/TXT exports. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell checks, audit and production build pass; browser/migration CI is pending. Production remains unchanged.
+Latest pushed revision: `b0895a2cf7a0594bd2a67c6b0ab83f41c49ef1b1`. CI run `53167734664` completed with code/migration/build stages successful and browser assertions failing on the appearance accent target and a stale guestbook retry fixture. Local test fixes now target the accent sample and generate an attempt-specific fixture. The unpushed book-manuscript batch adds an additive schema/migration, snapshot-based project and chapter management, ordering/page-break actions and private EPUB/DOCX/PDF/Markdown/TXT exports. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell checks, audit and production build pass; browser/migration CI is pending. Production remains unchanged.
 
 ## Latest continuation note — 2027-01-01
 
@@ -41,6 +41,10 @@ The administrator header now has an authenticated global search palette for poem
 ## Current source follow-up — full revision export
 
 The bounded private author archive now includes retained historical poem revisions as JSON and Markdown, with the saved administrator label, timestamp, and persisted SHA-256 revision checksum. It stops before reading over 501 revisions and enforces a combined 25 MiB source-text limit. Unit and E2E assertions cover revision preservation and authorization. Lint, typecheck, 65 unit tests, optimized build, shell syntax, dependency audit, and `git diff --check` pass locally. CI is pending; no production files or data were changed.
+
+## Latest QA follow-up — responsive sampling
+
+CI run `53175419885` reported mobile admin overflow immediately after `setViewportSize`; the captured 375px screenshot has the header controls within the viewport. The responsive E2E now waits two animation frames after each resize before measuring. Commit `b0895a2` added revision history to the bounded author archive. CI for the viewport correction and revision export is pending. Production remains unchanged.
 
 ## Current phase
 
