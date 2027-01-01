@@ -24,7 +24,12 @@ export default async function AnalyticsOverviewPage({ searchParams }: { searchPa
     { label: "Page views", value: number(data.totals.pageViews), note: `Recorded after consent · ${trend(data.totals.pageViews, comparison?.pageViews)}`, icon: BookOpen },
     { label: "Poem views", value: number(data.totals.poemViews), note: "Published public poem routes", icon: BookOpen },
     { label: "Active reading", value: duration(data.totals.activeSeconds), note: "Visible and recently active time", icon: Timer },
+    { label: "Average active session", value: duration(data.totals.averageSessionActiveSeconds), note: "Measured active seconds per session", icon: Timer },
+    { label: "Pages per session", value: data.totals.pagesPerSession === null ? "—" : data.totals.pagesPerSession.toFixed(1), note: "Page views divided by recorded sessions", icon: BookOpen },
     { label: "Today", value: number(data.totals.visitorsToday), note: "Visitors · Toronto calendar day", icon: Users },
+    { label: "New browser references", value: number(data.totals.newVisitors), note: "First observed in the selected period", icon: Users },
+    { label: "Returning browser references", value: number(data.totals.returningVisitors), note: "First seen earlier and active in this period · estimated", icon: Users },
+    { label: "Scroll completion estimate", value: data.totals.scrollCompletionRate === null ? "—" : `${data.totals.scrollCompletionRate}%`, note: "100% scroll milestones ÷ poem opens; not proof of reading", icon: Activity },
     { label: "Top country", value: data.countries[0]?.code ?? "Unknown", note: data.countries[0] ? `${number(data.countries[0].count)} visitors · approximate` : "No country data available", icon: Globe2 },
   ];
   const max = Math.max(1, ...data.daily.map((item) => item.views));

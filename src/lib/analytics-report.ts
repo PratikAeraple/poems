@@ -75,7 +75,7 @@ export function analyticsWindow(range: string | undefined, now = new Date(), cus
 export async function analyticsOverview(from: Date | null, to: Date) {
   const range = { gte: from ?? new Date(0), lt: to };
   const liveSince = new Date(Date.now() - 60_000);
-  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, sources, pages, countries, poems, days] = await Promise.all([
+  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: range } }),
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: { gte: torontoDayStart(new Date()), lt: to } } }),
     db.analyticsSession.count({ where: { startedAt: range } }),
@@ -83,6 +83,10 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     db.analyticsPageView.count({ where: { arrivedAt: range, category: "poem" } }),
     db.analyticsSession.count({ where: { lastActiveAt: { gte: liveSince }, endedAt: null } }),
     db.analyticsSession.aggregate({ where: { startedAt: range }, _sum: { activeSeconds: true } }),
+    db.analyticsSession.aggregate({ where: { startedAt: range }, _avg: { activeSeconds: true } }),
+    db.analyticsVisitor.count({ where: { withdrawnAt: null, firstSeenAt: range } }),
+    from ? db.analyticsVisitor.count({ where: { withdrawnAt: null, firstSeenAt: { lt: from }, sessions: { some: { startedAt: range } } } }) : Promise.resolve(0),
+    db.analyticsEvent.count({ where: { type: "scroll_100", poemId: { not: null }, occurredAt: range } }),
     db.analyticsSession.groupBy({ by: ["source"], where: { startedAt: range }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 8 }),
     db.analyticsPageView.groupBy({ by: ["path", "title", "category"], where: { arrivedAt: range }, _count: { _all: true }, _sum: { activeSeconds: true }, orderBy: { _count: { path: "desc" } }, take: 10 }),
     db.analyticsVisitor.groupBy({ by: ["countryCode"], where: { withdrawnAt: null, lastSeenAt: range, countryCode: { not: null } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 8 }),
@@ -93,7 +97,15 @@ export async function analyticsOverview(from: Date | null, to: Date) {
   const poemRecords = poemIds.length ? await db.poem.findMany({ where: { id: { in: poemIds } }, select: { id: true, title: true, slug: true } }) : [];
   const poemMap = new Map(poemRecords.map((poem) => [poem.id, poem]));
   return {
-    totals: { visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds: activeSeconds._sum.activeSeconds ?? 0 },
+    totals: {
+      visitors, visitorsToday, sessions, pageViews, poemViews, live,
+      activeSeconds: activeSeconds._sum.activeSeconds ?? 0,
+      averageSessionActiveSeconds: Math.round(averageSessionActive._avg.activeSeconds ?? 0),
+      pagesPerSession: sessions ? Math.round((pageViews / sessions) * 10) / 10 : null,
+      newVisitors,
+      returningVisitors,
+      scrollCompletionRate: poemViews ? Math.min(100, Math.round((completedPoemViews / poemViews) * 100)) : null,
+    },
     sources: sources.map((row) => ({ name: row.source, count: row._count._all })),
     pages: pages.map((row) => ({ path: row.path, title: row.title, category: row.category, views: row._count._all, activeSeconds: row._sum.activeSeconds ?? 0 })),
     countries: countries.map((row) => ({ code: row.countryCode ?? "Unknown", count: row._count._all })),

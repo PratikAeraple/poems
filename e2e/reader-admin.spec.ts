@@ -83,6 +83,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/analytics");
   await expect(page.getByRole("heading", { name: "Reader activity" })).toBeVisible();
   await expect(page.getByText("Only activity from visitors who accepted analytics is included.")).toBeVisible();
+  await expect(page.getByText("Average active session", { exact: true })).toBeVisible();
+  await expect(page.getByText("Pages per session", { exact: true })).toBeVisible();
+  await expect(page.getByText("Scroll completion estimate", { exact: true })).toBeVisible();
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
   await page.goto("/admin/analytics/settings");

@@ -6,9 +6,10 @@
 - Added admin-only analytics overview, visitor/session details, page/poem/source/device/geography views, custom Toronto date ranges, safe aggregate CSV exports, campaign link builder, and live visitor polling.
 - Added 90-day detailed retention and 30-minute idle-session closure to the existing scheduler.
 - Documented the deliberate absence of IP/city/ISP collection because forwarded metadata is not authenticated across the current shared Tunnel ingress. Advanced heatmaps, long-term aggregates, reaction integration, retention controls and Excel/PDF exports remain unfinished.
-- Source-only so far. Migration backup, production deployment, browser run against disposable PostgreSQL, CI and production verification remain pending.
+- Source changes passed isolated PostgreSQL migration, browser, Compose, and Docker image CI checks. Production backup, deployment, runtime verification, and end-to-end production validation remain pending.
 - Follow-up source changes added 50-row visitor pagination/search/basic filters, a real Toronto weekday/hour session-start heatmap, new-versus-returning browser-reference counts, and comparisons with the immediately preceding equivalent period.
 - Consent withdrawal and event writes now serialize on a per-visitor PostgreSQL advisory lock; withdrawal scrubs data, deletes detail, and retains a redacted 24-hour tombstone against in-flight requests. Fixed WebKit-only cancelled-prefetch error classification and stabilized the withdrawal browser assertion.
+- CI run `53059884517` passed after casting the advisory-lock result for Prisma. The overview now also includes active session average, pages per session, new/returning browser estimates, and scroll completion estimates.
 
 # Phase 2 — Admin, branding, and rich writing foundation (2026-12-31)
 - Added additive owner/developer admin roles, self-change protection in the dashboard, locked last-owner safeguards, session revocation on disable, operator-attributed CLI actions, and interactive independent TOTP-protected admin creation/reset commands.
