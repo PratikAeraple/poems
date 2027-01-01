@@ -130,8 +130,9 @@ export async function updatePoemAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
   const id = String(formData.get("id") ?? "");
+  const expectedUpdatedAt = new Date(String(formData.get("expectedUpdatedAt") ?? ""));
   const parsed = parsePoemForm(formData);
-  if (!parsed.success || !id) redirect(`/admin/poems/${encodeURIComponent(id)}/edit?error=invalid`);
+  if (!parsed.success || !id || Number.isNaN(expectedUpdatedAt.getTime())) redirect(`/admin/poems/${encodeURIComponent(id)}/edit?error=invalid`);
   const data = parsed.data;
   const document = "document" in parsed ? parsed.document : null;
   const scheduledAt = data.intent === "schedule" ? new Date(data.scheduledAt ?? "") : null;
@@ -144,15 +145,17 @@ export async function updatePoemAction(formData: FormData) {
   const status = data.intent === "publish" ? "PUBLISHED" : data.intent === "schedule" ? "SCHEDULED" : existing.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
   const revisionContent = document ? JSON.stringify(document) : data.content;
   const digest = createHash("sha256").update(`${data.title}\0${revisionContent}`).digest("hex");
-  await db.$transaction(async (tx) => {
-    const updated = await tx.poem.update({ where: { id }, data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt: status === "PUBLISHED" ? existing.publishedAt ?? new Date() : null, scheduledAt: status === "SCHEDULED" ? scheduledAt : null } });
+  const saved = await db.$transaction(async (tx) => {
+    const result = await tx.poem.updateMany({ where: { id, updatedAt: expectedUpdatedAt }, data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt: status === "PUBLISHED" ? existing.publishedAt ?? new Date() : null, scheduledAt: status === "SCHEDULED" ? scheduledAt : null } });
+    if (result.count !== 1) return false;
     await tx.poemCollection.deleteMany({ where: { poemId: id } });
     if (data.collectionIds.length) await tx.poemCollection.createMany({ data: data.collectionIds.map((collectionId) => ({ poemId: id, collectionId })) });
     const latest = await tx.poemRevision.findFirst({ where: { poemId: id }, orderBy: { version: "desc" } });
     if (latest?.sha256 !== digest) await tx.poemRevision.create({ data: { poemId: id, adminId: admin.id, version: (latest?.version ?? 0) + 1, title: data.title, content: data.content, ...(document ? { contentJson: document as object } : {}), sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.update_published" : status === "SCHEDULED" ? "poem.reschedule" : "poem.update_draft", resource: "poem", resourceId: id } });
-    return updated;
+    return true;
   });
+  if (!saved) redirect(`/admin/poems/${encodeURIComponent(id)}/edit?error=conflict`);
   revalidatePath("/"); revalidatePath("/poems"); revalidatePath(`/poems/${existing.slug}`); revalidatePath(`/poems/${data.slug}`);
   redirect(`/admin/poems/${id}`);
 }

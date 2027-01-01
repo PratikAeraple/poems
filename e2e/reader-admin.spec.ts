@@ -239,7 +239,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1440.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-390.png`, fullPage: true });
-  await page.getByLabel("Title").fill(draftTitle);
+  await page.getByLabel("Title", { exact: true }).fill(draftTitle);
   await page.getByLabel("Web address").fill(draftSlug);
   await page.getByLabel("Language").selectOption("pa");
   const editor = page.locator(".writing-studio-content");
@@ -299,6 +299,18 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(exportRecord.content).toContain("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   expect(exportRecord.contentJson?.type).toBe("doc");
   expect(exportRecord.status).toBe("DRAFT");
+  const staleEditor = await page.context().newPage();
+  await staleEditor.goto(`/admin/poems/${poemId}/edit`);
+  await page.goto(`/admin/poems/${poemId}/edit`);
+  await page.getByLabel("Short excerpt").fill("Saved from the current editing session.");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page).toHaveURL(`/admin/poems/${poemId}`);
+  await staleEditor.getByLabel("Title", { exact: true }).fill(`${draftTitle} stale overwrite`);
+  await staleEditor.getByRole("button", { name: "Save draft" }).click();
+  await expect(staleEditor.getByRole("alert")).toContainText("changed in another session");
+  await expect(staleEditor.getByLabel("Title", { exact: true })).toHaveValue(`${draftTitle} stale overwrite`);
+  await staleEditor.close();
+  await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
   await page.goto(`/admin/poems/${poemId}/edit`);
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.locator(".admin-page-title .eyebrow")).toContainText("published");

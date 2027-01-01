@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `7c2a42e` (`main`; CI `53155246635` failed on the known pre-fix title-locator and fractional CSS assertions; new corrected batch is local and needs CI)
+Current source tip at last pushed checkpoint: `be70078` (`main`; CI `53155806416` exposed substring matching in the Title field test. Exact-label tests, atomic concurrent-edit checks, and their two-session browser test are in the current local batch.)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -35,8 +35,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
-- [IN PROGRESS] Exact Unicode find/replace, selection-scoped case conversion, and superscript/subscript controls are implemented. Run `53155246635` failed on title-field locator ambiguity, a fractional WebKit line-height assertion, and a cancelled RSC request being treated as an app error. Label and test-harness fixes, plus bounded editor spacing/indentation coverage, are in the current local batch; lint/typecheck, 46 unit tests, build, and audit pass, with fresh CI pending.
-- [TODO] Remaining editor tool groups, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
+- [IN PROGRESS] Exact Unicode find/replace, selection-scoped case conversion, and superscript/subscript controls are implemented. Run `53155806416` showed the title field test still used substring matching; exact-label locators are now used. Earlier WebKit fractional line-height and cancelled RSC checks were corrected; the newest local batch includes block layout tests and concurrent editing conflict handling.
+- [TODO] Remaining editor tool groups, mobile panels, preview modes, recovery, and revision comparison/restore.
+- [IN PROGRESS] Authenticated revision preflight plus atomic server guard now rejects stale saves while preserving the current form for reconciliation; two-session E2E is added. Local lint/typecheck, 46 unit tests, production build, audit, and diff checks pass; cross-browser CI is pending.
 
 ## Phase 6 — website and customization
 
