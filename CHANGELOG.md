@@ -114,3 +114,4 @@
 - Fixed mobile admin header width at 420px and below while preserving an accessible administrator role label.
 - Corrected mobile writing E2E toolbar state before paragraph formatting assertions.
 - Corrected archive browser coverage to assert the seeded synthetic poem's current JSON source; saved revision content remains covered by the focused archive unit test.
+- Added accessible horizontal breakdown charts to device, traffic-source, and poem analytics pages, using actual filtered records and retaining the underlying tables.

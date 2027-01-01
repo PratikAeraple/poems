@@ -222,6 +222,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
   await page.goto("/admin/analytics/sources");
+  await expect(page.getByRole("img", { name: /Recorded traffic sessions/ })).toBeVisible();
   const campaignName = `CI campaign ${projectName}`;
   await page.getByLabel("Campaign name").fill(campaignName);
   await page.getByLabel("Internal destination").fill("/poems/test-poem-synthetic");
