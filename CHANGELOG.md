@@ -137,3 +137,4 @@
 - Preserved text selection when the editor’s native typeface selector receives focus, and stabilized cross-browser viewport measurements.
 - Added format painter controls that copy and apply allowlisted text and block formatting in the writing studio.
 - Made browser regressions less fixture-dependent by asserting the rendered range label and positive measured source totals instead of hard-coded seeded counts.
+- Updated the public privacy notice to match active private contact messaging and long-term non-identifying aggregate retention; clarified that reader registration/email remains unavailable.

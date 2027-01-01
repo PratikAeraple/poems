@@ -25,6 +25,8 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   await page.waitForTimeout(1800);
   expect(events).toHaveLength(0);
   await page.goto("/privacy#analytics-preferences");
+  await expect(page.getByRole("heading", { name: "Reader contact" })).toBeVisible();
+  await expect(page.getByText(/Message content and the supplied reply address are stored/)).toBeVisible();
   await page.getByRole("button", { name: "Accept analytics" }).click();
   await expect.poll(() => events.length).toBeGreaterThan(0);
   const analyticsCookies = (await page.context().cookies()).filter((cookie) => cookie.name.startsWith("poems-analytics-"));
