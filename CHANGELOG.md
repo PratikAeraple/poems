@@ -118,3 +118,5 @@
 - Corrected the editor browser test to verify superscript and subscript on the actual selected Punjabi text after replacement.
 - Added bounded per-poem watermark text/opacity/rotation and copy-warning overrides with an admin preview and public rendering coverage.
 - Made the mobile multilingual editor formatting regression deterministic by targeting the final verse before applying heading and superscript/subscript marks.
+- Strengthened the owner-run release deployment gate with an outside-in HTTPS health check and backup-timer state assertions; documented the checks without executing production deployment.
+- Scoped the per-poem copy-warning E2E assertion to its notification component.

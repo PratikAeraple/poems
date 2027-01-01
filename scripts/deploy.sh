@@ -13,6 +13,7 @@ REVISION=$("${owner_git[@]}" rev-parse HEAD)
 [[ -z $("${owner_git[@]}" status --porcelain) ]] || { echo 'Refusing a dirty deployment checkout.' >&2; exit 1; }
 [[ -f "$ROOT/config/compose.env" && -f "$ROOT/config/app.env" && -f "$ROOT/config/backup.key" ]] || { echo 'Host configuration is incomplete; run install-host.sh first.' >&2; exit 1; }
 [[ -L "$ROOT/current" && -d "$ROOT/current" ]] || { echo 'Expected /opt/poems/current release symlink is missing.' >&2; exit 1; }
+command -v curl >/dev/null 2>&1 || { echo 'curl is required for the post-deploy public HTTPS health check.' >&2; exit 1; }
 docker network inspect brutehost-platform_tunnel_ingress >/dev/null || { echo 'Existing private Tunnel ingress network is unavailable.' >&2; exit 1; }
 
 IMAGE="poems:$REVISION"
@@ -87,6 +88,21 @@ for _ in $(seq 1 10); do
 done
 if [[ "$(docker inspect --format '{{.State.Health.Status}}' poems-scheduler 2>/dev/null || true)" != healthy ]]; then rollback_app; echo 'Scheduled publication worker failed its heartbeat check.' >&2; exit 1; fi
 
+public_health_url=https://poems.brutehack.com/api/healthz
+public_health_ok=0
+for _ in $(seq 1 12); do
+  if curl --fail --silent --show-error --connect-timeout 5 --max-time 12 "$public_health_url" >/dev/null 2>&1; then
+    public_health_ok=1
+    break
+  fi
+  sleep 5
+done
+if [[ "$public_health_ok" != 1 ]]; then
+  rollback_app
+  echo 'Public HTTPS health check failed after deployment; the previous app release was restored.' >&2
+  exit 1
+fi
+
 "$ROOT/current/scripts/backup-db.sh"
 latest_backup=$(find "$ROOT/backups/daily" -maxdepth 1 -type f -name 'poems-*.dump.enc' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
 [[ -n "$latest_backup" ]]
@@ -98,6 +114,8 @@ if [[ ! -f "$service_unit" ]] || ! cmp -s "$ROOT/current/systemd/poems-backup.se
   systemctl daemon-reload
 fi
 systemctl enable --now poems-backup.timer
+systemctl is-enabled --quiet poems-backup.timer || { rollback_app; echo 'Poems backup timer is not enabled.' >&2; exit 1; }
+systemctl is-active --quiet poems-backup.timer || { rollback_app; echo 'Poems backup timer is not active.' >&2; exit 1; }
 systemctl list-timers --all poems-backup.timer
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" ps
-printf 'Deployed source %s as %s; application health and isolated encrypted restore passed.\n' "$REVISION" "$IMAGE"
+printf 'Deployed source %s as %s; internal and public HTTPS health, scheduler, backup timer, and isolated encrypted restore passed.\n' "$REVISION" "$IMAGE"
