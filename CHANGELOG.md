@@ -8,6 +8,7 @@
 - Documented the deliberate absence of IP/city/ISP collection because forwarded metadata is not authenticated across the current shared Tunnel ingress. Advanced heatmaps, long-term aggregates, reaction integration, retention controls and Excel/PDF exports remain unfinished.
 - Source-only so far. Migration backup, production deployment, browser run against disposable PostgreSQL, CI and production verification remain pending.
 - Follow-up source changes added 50-row visitor pagination/search/basic filters, a real Toronto weekday/hour session-start heatmap, new-versus-returning browser-reference counts, and comparisons with the immediately preceding equivalent period.
+- Consent withdrawal and event writes now serialize on a per-visitor PostgreSQL advisory lock; withdrawal scrubs data, deletes detail, and retains a redacted 24-hour tombstone against in-flight requests. Fixed WebKit-only cancelled-prefetch error classification and stabilized the withdrawal browser assertion.
 
 # Phase 2 — Admin, branding, and rich writing foundation (2026-12-31)
 - Added additive owner/developer admin roles, self-change protection in the dashboard, locked last-owner safeguards, session revocation on disable, operator-attributed CLI actions, and interactive independent TOTP-protected admin creation/reset commands.

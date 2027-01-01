@@ -23,12 +23,17 @@ let lastAnalyticsRetentionDay = "";
 async function maintainAnalyticsRetention() {
   const now = new Date();
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  if (day === lastAnalyticsRetentionDay) return;
+  const withdrawnTombstoneCutoff = new Date(now.getTime() - 24 * 60 * 60_000);
+  if (day === lastAnalyticsRetentionDay) {
+    await db.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });
+    return;
+  }
   const cutoff = analyticsRetentionCutoff(now);
   const inactiveBefore = analyticsInactivityCutoff(now);
   await db.$transaction(async (tx) => {
     await tx.analyticsSession.updateMany({ where: { endedAt: null, lastActiveAt: { lt: inactiveBefore } }, data: { endedAt: inactiveBefore } });
     await tx.analyticsSession.deleteMany({ where: { lastActiveAt: { lt: cutoff } } });
+    await tx.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });
     await tx.analyticsVisitor.deleteMany({ where: { lastSeenAt: { lt: cutoff } } });
   });
   lastAnalyticsRetentionDay = day;

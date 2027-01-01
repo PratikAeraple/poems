@@ -1,6 +1,6 @@
 # Privacy
 
-Readers can browse public writing without an account. Optional, first-party analytics are off until a reader chooses **Accept analytics**. Decline is equally available, and the footer's Analytics preferences link reopens the choice. Withdrawing consent deletes detailed analytics rows associated with that browser's signed random visitor reference. Necessary administrator session cookies are separate.
+Readers can browse public writing without an account. Optional, first-party analytics are off until a reader chooses **Accept analytics**. Decline is equally available, and the footer's Analytics preferences link reopens the choice. Withdrawing consent immediately deletes associated sessions, page history, and events. A redacted random-ID tombstone remains for up to 24 hours to reject already-in-flight requests, then the scheduler removes it. Necessary administrator session cookies are separate.
 
 After consent, the site records a random visitor/session reference, internal page paths and titles, approximate active visible time, maximum scroll milestones, coarse device/browser/operating-system category, screen and viewport dimensions, language, timezone, colour preference, and allowlisted UTM source/medium/campaign plus referring domain. It does not record passwords, form values, keystrokes, clipboard contents, camera/microphone data, external browsing history, or raw IP addresses. It does not collect city, ISP, or location; those are not inferred. No external analytics service or advertising tracker is used.
 

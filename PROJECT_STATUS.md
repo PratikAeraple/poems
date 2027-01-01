@@ -9,7 +9,7 @@ Phase 3 consent-first first-party analytics is in source/test preparation. It is
 ## Phase 3 source implemented
 
 - Additive Prisma models/migration for pseudonymous analytics visitors, sessions, page views, scroll milestones, campaign placeholder records, and settings placeholder records. Generated SQL was compared with `prisma migrate diff` from the pre-Phase-3 schema and matched.
-- Signed, purpose-separated opt-in/decline cookies derive from the existing TOTP encryption key. Visitor and session identifiers are HttpOnly and are not set until opt-in. Withdrawal removes the associated visitor and cascaded details.
+- Signed, purpose-separated opt-in/decline cookies derive from the existing TOTP encryption key. Visitor and session identifiers are HttpOnly and are not set until opt-in. Withdrawal immediately removes session/page/event details and leaves a redacted 24-hour visitor tombstone that rejects in-flight requests.
 - Equal accept/decline controls, footer preference link, privacy text, and client event tracker. Tracking excludes `/admin` and `/api`, does not read form values, and sends internal path/title, browser/viewport details, UTM allowlist, referrer origin, approximate visible activity, and scroll milestones only after consent.
 - Origin-checked, bounded-schema consent and event endpoints. Event submission rejects bots, requires valid signed consent, excludes signed-in administrators, verifies IDs, validates public poem visibility, and limits heartbeat frequency.
 - Server-protected admin overview, visitor/session/page/poem/source/device/geography sections, visitor/session detail pages, Toronto date windows (including custom ranges and DST), aggregate CSV exports with formula-injection neutralization, a campaign link builder, and an admin-only live API/UI polling every 10 seconds.
@@ -24,7 +24,7 @@ Phase 3 consent-first first-party analytics is in source/test preparation. It is
 - There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, Excel/PDF export, or retention settings UI. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories are removed after 90 days, so reports over older dates are empty. Aggregates are not retained long term.
-- First GitHub Actions run for `79c6330` passed migration, lint, typecheck, unit tests, audit, and build, but the Playwright step failed: the consent test revisited the same hash without triggering the preference UI, the admin assertion matched both the shell and page heading, and WebKit prefetch cancellation matching was too narrow. Fixes are in the follow-up source and await a clean CI rerun. Production migration, backup, and deployment remain unverified.
+- GitHub Actions for `79c6330` exposed the consent/UI assertion and WebKit prefetch-filter problems; follow-up `e526406` fixed those but still failed in WebKit because canceled RSC prefetches surfaced as `pageerror`, and consent withdrawal was captured before the UI had finished unmounting the tracker. Current uncommitted source handles page errors and serializes withdrawal against telemetry. It awaits another isolated CI run. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 

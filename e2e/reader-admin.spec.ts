@@ -5,7 +5,7 @@ import * as OTPAuth from "otpauth";
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
   const appErrors: string[] = [];
   const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message);
-  page.on("pageerror", (error) => appErrors.push(error.message));
+  page.on("pageerror", (error) => { if (!isCancelledWebKitPrefetch(error.message)) appErrors.push(error.message); });
   page.on("console", (message) => {
     const text = message.text();
     // WebKit reports cancelled same-origin Next.js RSC prefetches as console errors during route changes.
@@ -55,7 +55,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const draftTitle = `A private test draft ${projectName}`;
   const draftSlug = `a-private-test-draft-${projectName}`;
   const appErrors: string[] = [];
-  page.on("pageerror", (error) => appErrors.push(error.message));
+  page.on("pageerror", (error) => {
+    const message = error.message;
+    if (!(test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message))) appErrors.push(message);
+  });
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("test-owner@example.invalid");
   await page.getByLabel("Password").fill("not-a-production-password-123");

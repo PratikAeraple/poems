@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { currentAdmin } from "@/lib/auth";
@@ -87,68 +88,73 @@ export async function POST(request: Request) {
   const utmCampaign = safeUtm(parsed.data.utmCampaign, 120);
   const now = new Date();
 
-  const visitor = await db.analyticsVisitor.upsert({
-    where: { id: visitorId },
-    create: { id: visitorId, reference: reference(), consentedAt: now, firstSeenAt: now, lastSeenAt: now, timezone: parsed.data.timezone?.slice(0, 80), deviceType: device.deviceType, browser: device.browser, operatingSystem: device.operatingSystem, screenWidth, screenHeight, viewportWidth, viewportHeight, colourScheme: parsed.data.colourScheme },
-    update: { lastSeenAt: now, timezone: parsed.data.timezone?.slice(0, 80), deviceType: device.deviceType, browser: device.browser, operatingSystem: device.operatingSystem, screenWidth: screenWidth ?? undefined, screenHeight: screenHeight ?? undefined, viewportWidth: viewportWidth ?? undefined, viewportHeight: viewportHeight ?? undefined, colourScheme: parsed.data.colourScheme },
-    select: { id: true, withdrawnAt: true },
-  });
-  if (visitor.withdrawnAt) return response();
-
-  let sessionId = verifyAnalyticsValue("session", jar.get(SESSION)?.value);
-  let session = sessionId ? await db.analyticsSession.findFirst({ where: { id: sessionId, visitorId }, select: { id: true, lastActiveAt: true } }) : null;
-  if (session && now.getTime() - session.lastActiveAt.getTime() > 30 * 60_000) {
-    await db.analyticsSession.updateMany({ where: { id: session.id, endedAt: null }, data: { endedAt: session.lastActiveAt } });
-    session = null;
-  }
-
-  if (parsed.data.kind === "pageview") {
-    if (!session) {
-      const source = sourceFrom(parsed.data.referrer ?? null, utmSource);
-      const referrer = referrerDomain(parsed.data.referrer);
-      const created = await db.analyticsSession.create({ data: { reference: reference(), visitorId, entryPath: path, exitPath: path, referrerDomain: referrer, source, medium: utmMedium, campaign: utmCampaign }, select: { id: true } });
-      sessionId = created.id;
-      session = { id: created.id, lastActiveAt: now };
-      jar.set(SESSION, signAnalyticsValue("session", created.id), cookieOptions(request));
+  return db.$transaction(async (tx) => {
+    // Serialize event writes with withdrawal for this random visitor ID. If an event
+    // wins, withdrawal deletes its records afterward; if withdrawal wins, this request
+    // observes the tombstone and cannot recreate any child records.
+    await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${visitorId}, 0))`);
+    let publicPoem: { id: string } | null = null;
+    if (parsed.data.kind === "pageview" && path.startsWith("/poems/")) {
+      const slug = path.slice("/poems/".length);
+      publicPoem = slug && !slug.includes("/") ? await tx.poem.findFirst({ where: { slug, status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: now } }, select: { id: true } }) : null;
+      if (!publicPoem) return response(404);
     }
-    const slug = path.startsWith("/poems/") ? path.slice("/poems/".length) : "";
-    const poem = slug && !slug.includes("/") ? await db.poem.findFirst({ where: { slug, status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: now } }, select: { id: true } }) : null;
-    // Do not record client-provided titles or paths for private, unlisted, password-protected,
-    // draft, scheduled, missing, or otherwise non-public poem routes.
-    if (path.startsWith("/poems/") && !poem) return response(404);
-    const existing = await db.analyticsPageView.findUnique({ where: { id: parsed.data.pageId }, select: { sessionId: true } });
-    if (existing) return existing.sessionId === session.id ? response() : response(409);
-    await db.$transaction([
-      db.analyticsPageView.create({ data: { id: parsed.data.pageId, sessionId: session.id, path, title: parsed.data.title?.slice(0, 160) || "Untitled page", category: pageCategory(path), poemId: poem?.id ?? null } }),
-      db.analyticsSession.update({ where: { id: session.id }, data: { pageViews: { increment: 1 }, lastActiveAt: now, exitPath: path } }),
-      db.analyticsVisitor.update({ where: { id: visitorId }, data: { lastSeenAt: now } }),
-    ]);
+    const withdrawn = await tx.analyticsVisitor.findFirst({ where: { id: visitorId, withdrawnAt: { not: null } }, select: { id: true } });
+    if (withdrawn) return response();
+    const visitor = await tx.analyticsVisitor.upsert({
+      where: { id: visitorId },
+      create: { id: visitorId, reference: reference(), consentedAt: now, firstSeenAt: now, lastSeenAt: now, timezone: parsed.data.timezone?.slice(0, 80), deviceType: device.deviceType, browser: device.browser, operatingSystem: device.operatingSystem, screenWidth, screenHeight, viewportWidth, viewportHeight, colourScheme: parsed.data.colourScheme },
+      update: { lastSeenAt: now, timezone: parsed.data.timezone?.slice(0, 80), deviceType: device.deviceType, browser: device.browser, operatingSystem: device.operatingSystem, screenWidth: screenWidth ?? undefined, screenHeight: screenHeight ?? undefined, viewportWidth: viewportWidth ?? undefined, viewportHeight: viewportHeight ?? undefined, colourScheme: parsed.data.colourScheme },
+      select: { id: true, withdrawnAt: true },
+    });
+    if (visitor.withdrawnAt) return response();
+
+    let sessionId = verifyAnalyticsValue("session", jar.get(SESSION)?.value);
+    let session = sessionId ? await tx.analyticsSession.findFirst({ where: { id: sessionId, visitorId }, select: { id: true, lastActiveAt: true } }) : null;
+    if (session && now.getTime() - session.lastActiveAt.getTime() > 30 * 60_000) {
+      await tx.analyticsSession.updateMany({ where: { id: session.id, endedAt: null }, data: { endedAt: session.lastActiveAt } });
+      session = null;
+    }
+
+    if (parsed.data.kind === "pageview") {
+      if (!session) {
+        const source = sourceFrom(parsed.data.referrer ?? null, utmSource);
+        const referrer = referrerDomain(parsed.data.referrer);
+        const created = await tx.analyticsSession.create({ data: { reference: reference(), visitorId, entryPath: path, exitPath: path, referrerDomain: referrer, source, medium: utmMedium, campaign: utmCampaign }, select: { id: true } });
+        sessionId = created.id;
+        session = { id: created.id, lastActiveAt: now };
+        jar.set(SESSION, signAnalyticsValue("session", created.id), cookieOptions(request));
+      }
+      const existing = await tx.analyticsPageView.findUnique({ where: { id: parsed.data.pageId }, select: { sessionId: true } });
+      if (existing) return existing.sessionId === session.id ? response() : response(409);
+      await tx.analyticsPageView.create({ data: { id: parsed.data.pageId, sessionId: session.id, path, title: parsed.data.title?.slice(0, 160) || "Untitled page", category: pageCategory(path), poemId: publicPoem?.id ?? null } });
+      await tx.analyticsSession.update({ where: { id: session.id }, data: { pageViews: { increment: 1 }, lastActiveAt: now, exitPath: path } });
+      await tx.analyticsVisitor.update({ where: { id: visitorId }, data: { lastSeenAt: now } });
+      return response();
+    }
+
+    if (!session) return response(409);
+    const page = await tx.analyticsPageView.findFirst({ where: { id: parsed.data.pageId, sessionId: session.id, path }, select: { id: true, poemId: true, arrivedAt: true, maxScrollPercent: true } });
+    if (!page) return response(404);
+
+    if (parsed.data.kind === "heartbeat") {
+      const key = `${session.id}:${page.id}`;
+      const last = heartbeatTimes.get(key) ?? 0;
+      if (now.getTime() - last < 8_000) return response(429);
+      heartbeatTimes.set(key, now.getTime());
+      if (heartbeatTimes.size > 4000) for (const [entry, timestamp] of heartbeatTimes) if (now.getTime() - timestamp > 60_000) heartbeatTimes.delete(entry);
+      const activeSeconds = Math.min(15, parsed.data.activeSeconds ?? 0);
+      await tx.analyticsPageView.update({ where: { id: page.id }, data: { lastActiveAt: now, activeSeconds: { increment: activeSeconds }, elapsedSeconds: Math.max(0, Math.floor((now.getTime() - page.arrivedAt.getTime()) / 1000)), maxScrollPercent: Math.max(page.maxScrollPercent, parsed.data.scrollPercent ?? 0) } });
+      await tx.analyticsSession.update({ where: { id: session.id }, data: { lastActiveAt: now, exitPath: path, activeSeconds: { increment: activeSeconds } } });
+      await tx.analyticsVisitor.update({ where: { id: visitorId }, data: { lastSeenAt: now } });
+      return response();
+    }
+
+    const milestone = parsed.data.milestone;
+    if (!milestone) return response(400);
+    const type = `scroll_${milestone}`;
+    await tx.analyticsEvent.createMany({ data: [{ visitorId, sessionId: session.id, pageViewId: page.id, poemId: page.poemId, type, occurredAt: now }], skipDuplicates: true });
+    await tx.analyticsPageView.update({ where: { id: page.id }, data: { maxScrollPercent: Math.max(milestone, parsed.data.scrollPercent ?? milestone), lastActiveAt: now } });
     return response();
-  }
-
-  if (!session) return response(409);
-  const page = await db.analyticsPageView.findFirst({ where: { id: parsed.data.pageId, sessionId: session.id, path }, select: { id: true, poemId: true, arrivedAt: true, maxScrollPercent: true } });
-  if (!page) return response(404);
-
-  if (parsed.data.kind === "heartbeat") {
-    const key = `${session.id}:${page.id}`;
-    const last = heartbeatTimes.get(key) ?? 0;
-    if (now.getTime() - last < 8_000) return response(429);
-    heartbeatTimes.set(key, now.getTime());
-    if (heartbeatTimes.size > 4000) for (const [entry, timestamp] of heartbeatTimes) if (now.getTime() - timestamp > 60_000) heartbeatTimes.delete(entry);
-    const activeSeconds = Math.min(15, parsed.data.activeSeconds ?? 0);
-    await db.$transaction([
-      db.analyticsPageView.update({ where: { id: page.id }, data: { lastActiveAt: now, activeSeconds: { increment: activeSeconds }, elapsedSeconds: Math.max(0, Math.floor((now.getTime() - page.arrivedAt.getTime()) / 1000)), maxScrollPercent: Math.max(page.maxScrollPercent, parsed.data.scrollPercent ?? 0) } }),
-      db.analyticsSession.update({ where: { id: session.id }, data: { lastActiveAt: now, exitPath: path, activeSeconds: { increment: activeSeconds } } }),
-      db.analyticsVisitor.update({ where: { id: visitorId }, data: { lastSeenAt: now } }),
-    ]);
-    return response();
-  }
-
-  const milestone = parsed.data.milestone;
-  if (!milestone) return response(400);
-  const type = `scroll_${milestone}`;
-  await db.analyticsEvent.createMany({ data: [{ visitorId, sessionId: session.id, pageViewId: page.id, poemId: page.poemId, type, occurredAt: now }], skipDuplicates: true });
-  await db.analyticsPageView.update({ where: { id: page.id }, data: { maxScrollPercent: Math.max(milestone, parsed.data.scrollPercent ?? milestone), lastActiveAt: now } });
-  return response();
+  });
 }

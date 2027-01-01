@@ -6,7 +6,7 @@ Cloudflare edge and the existing BruteHost Tunnel route to the private `brutehos
 
 ## Data
 
-PostgreSQL stores administrators, hashed session tokens, poems, revisions, settings, administrator audit records, and (after explicit reader consent) pseudonymous analytics visitors, sessions, page views, and scroll milestones. Analytics cookies are signed with a domain-separated key derived from the existing TOTP encryption key. Consent withdrawal deletes the associated visitor and cascading detail. Draft and non-public poem rows are filtered server-side from all public route queries. Revisions retain SHA-256 checksums and author/timestamps as operational history, not guaranteed legal proof.
+PostgreSQL stores administrators, hashed session tokens, poems, revisions, settings, administrator audit records, and (after explicit reader consent) pseudonymous analytics visitors, sessions, page views, and scroll milestones. Analytics cookies are signed with a domain-separated key derived from the existing TOTP encryption key. Consent withdrawal immediately deletes sessions, page history, and events and leaves a redacted 24-hour revocation tombstone so in-flight requests cannot recreate withdrawn analytics. Draft and non-public poem rows are filtered server-side from all public route queries. Revisions retain SHA-256 checksums and author/timestamps as operational history, not guaranteed legal proof.
 
 ## Authentication
 

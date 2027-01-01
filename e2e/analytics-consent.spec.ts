@@ -21,6 +21,7 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   expect(analyticsCookies.some((cookie) => cookie.name === "poems-analytics-visitor" && cookie.httpOnly)).toBe(true);
   await page.goto("/poems/test-poem-synthetic#analytics-preferences");
   await page.getByRole("button", { name: "Decline" }).click();
+  await expect(page.getByRole("heading", { name: "A little privacy choice" })).toBeHidden();
   const countAfterWithdrawal = events.length;
   await page.goto("/poems/test-poem-synthetic");
   await page.waitForTimeout(1800);
