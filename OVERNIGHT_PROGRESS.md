@@ -2,7 +2,7 @@
 
 ## Current live checkpoint — 2027-01-01
 
-- Current pushed source tip: `075244b` (`main`). GitHub Actions run `53213362582` is validating the visitor-column selector correction; prior current-feature runs are tracked below and in Actions.
+- Current pushed source tip entering this batch: `e573f6e` (`main`). Its CI run `53213505342` failed only because the new card overflow E2E selector also matched Next’s route announcer; the test now targets the card editor’s `.form-error`. The current unpushed batch adds explicit reader/analytics linking and includes that selector correction.
 - [IMPLEMENTED, LOCAL] Visitor analytics table now has accessible per-column visibility and up/down order controls, with bounded browser-local preferences that append newly introduced columns. Unit and E2E coverage have been added; local lint/typecheck, 92 unit tests, and production build pass. CI is pending.
 - Production remains untouched; this persistent source goal continues after this batch.
 - CI run `53211742021` found a stale cross-browser E2E expectation: browser projects intentionally share the isolated test database, so Firefox sees the name already changed by Chromium. The test now accepts the persistent pre-test greeting and still verifies each browser can update it; this is a test correction, not a product-code change.
@@ -10,6 +10,7 @@
 - [IMPLEMENTED, LOCAL] The card studio can remove a selected browser-local custom template after confirmation. E2E covers saving and removal; cross-browser CI is pending.
 - [IMPLEMENTED, LOCAL] Release preflight now accepts only the newest exact-SHA `CI` workflow result. Older success no longer overrides a later queued, running, or failed attempt; unit tests cover ordering, workflow filtering, and missing states. Shell checks, lint, typecheck, and 95 unit tests pass; CI pending.
 - CI run `53212293485` exposed a stale E2E summary-text selector after the visitor column panel was relabelled; the browser workflow stopped at that selector before exercising reorder. The selector now matches the visible label; rerun with the latest source.
+- [IMPLEMENTED, LOCAL] Added a separate, explicit link/unlink workflow for verified reader accounts and their currently consented browser reference. It never auto-links on login; the account UI explains that retained activity and verified email become visible to admins. Consent withdrawal clears the association, reader deletion cascades the linked history. Admin visitor tables/profile show identity only for linked readers. Additive migration and same-origin/API/browser coverage are in progress; location/IP remain uncollected.
 
 Current pushed source tip at checkpoint start: `7bd3c11` (`main`). CI `53208825622` passed all checks, Chromium/Firefox/WebKit and production-image runtime smoke. CI `53209394000` exposed a browser-test collision with the existing comment throttle; the regression now uses an isolated context. Production remains owner-operated and unchanged.
 

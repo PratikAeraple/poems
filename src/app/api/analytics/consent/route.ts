@@ -36,6 +36,8 @@ async function withdrawAnalytics(visitorId: string) {
       viewportWidth: null,
       viewportHeight: null,
       colourScheme: null,
+      // Consent withdrawal removes an explicit account association as well as the session details.
+      readerId: null,
     };
     await tx.analyticsVisitor.upsert({ where: { id: visitorId }, create: { id: visitorId, reference: visitorReference(), ...redacted }, update: redacted });
     await tx.analyticsSession.deleteMany({ where: { visitorId } });

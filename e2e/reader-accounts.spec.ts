@@ -17,6 +17,8 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   expect(crossOriginProfile.status()).toBe(403);
   const anonymousProfile = await page.request.patch("/api/readers/me", { headers: { origin }, data: { displayName: "No account" } });
   expect(anonymousProfile.status()).toBe(401);
+  const anonymousLink = await page.request.patch("/api/readers/analytics-link", { headers: { origin }, data: { linked: true } });
+  expect(anonymousLink.status()).toBe(401);
   const reset = await page.request.post("/api/readers/reset", { headers: { origin }, data: { email: "reader-test@example.invalid" } });
   expect(reset.status()).toBe(202);
   expect(await reset.json()).toMatchObject({ submitted: true });
@@ -29,6 +31,30 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   // Browser projects share one isolated CI database; an earlier project may
   // already have exercised the persistent display-name update.
   await expect(page.getByRole("heading", { name: /^Hello, .+\.$/ })).toBeVisible();
+  const unlinkedStatus = await page.request.get("/api/readers/analytics-link");
+  expect(unlinkedStatus.status()).toBe(200);
+  expect(await unlinkedStatus.json()).toEqual({ eligible: false, linked: false });
+  const consentRequired = await page.request.patch("/api/readers/analytics-link", { headers: { origin }, data: { linked: true } });
+  expect(consentRequired.status()).toBe(409);
+  const analyticsChoice = await page.request.post("/api/analytics/consent", { headers: { origin }, data: { choice: "accepted" } });
+  expect(analyticsChoice.status()).toBe(204);
+  await page.reload();
+  await page.getByRole("button", { name: "Link this browser" }).click();
+  await expect(page.getByText("This browser is linked to your reader profile.")).toBeVisible();
+  const crossOriginLink = await page.request.patch("/api/readers/analytics-link", { headers: { origin: "https://attacker.invalid" }, data: { linked: false } });
+  expect(crossOriginLink.status()).toBe(403);
+  const linkedStatus = await page.request.get("/api/readers/analytics-link");
+  expect(await linkedStatus.json()).toEqual({ eligible: true, linked: true });
+  await page.getByRole("button", { name: "Unlink this browser" }).click();
+  await expect(page.getByText("This browser’s activity is no longer linked to your profile.")).toBeVisible();
+  const unlinkedAgain = await page.request.get("/api/readers/analytics-link");
+  expect(await unlinkedAgain.json()).toEqual({ eligible: true, linked: false });
+  await page.getByRole("button", { name: "Link this browser" }).click();
+  await expect(page.getByText("This browser is linked to your reader profile.")).toBeVisible();
+  const withdrawn = await page.request.delete("/api/analytics/consent", { headers: { origin } });
+  expect(withdrawn.status()).toBe(204);
+  const afterWithdrawal = await page.request.get("/api/readers/analytics-link");
+  expect(await afterWithdrawal.json()).toEqual({ eligible: false, linked: false });
   const invalidProfile = await page.request.patch("/api/readers/me", { headers: { origin }, data: { displayName: "\u0000" } });
   expect(invalidProfile.status()).toBe(400);
   await page.getByLabel("Display name").fill("Reader with a new name");

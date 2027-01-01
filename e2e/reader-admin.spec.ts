@@ -318,11 +318,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("checkbox", { name: "Browser" }).check();
   await expect(page.getByRole("table").getByRole("columnheader", { name: "Browser" })).toBeVisible();
   const visitorHeaders = page.getByRole("table").getByRole("columnheader");
-  await expect(visitorHeaders.nth(5)).toHaveText("Browser");
+  await expect(visitorHeaders.nth(6)).toHaveText("Browser");
   await page.getByRole("button", { name: "Move Browser up" }).click();
-  await expect(visitorHeaders.nth(4)).toHaveText("Browser");
+  await expect(visitorHeaders.nth(5)).toHaveText("Browser");
   await page.reload();
-  await expect(page.getByRole("table").getByRole("columnheader").nth(4)).toHaveText("Browser");
+  await expect(page.getByRole("table").getByRole("columnheader").nth(5)).toHaveText("Browser");
   await page.goto("/admin/analytics/sources");
   const sourceChart = page.getByRole("group", { name: /Recorded traffic sessions/ });
   await expect(sourceChart).toBeVisible();
@@ -367,7 +367,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     expect((await pngDownload).suggestedFilename()).toMatch(/\.png$/);
   }
   await page.getByLabel("Poem text or excerpt").fill(Array.from({ length: 180 }, (_, index) => `Synthetic stanza line ${index + 1}`).join("\n"));
-  await expect(page.getByRole("alert")).toContainText("full selection does not fit");
+  await expect(page.locator(".card-studio-controls .form-error")).toContainText("full selection does not fit");
   await expect(page.getByRole("button", { name: "Download PNG" })).toBeDisabled();
   await page.getByLabel("Poem text or excerpt").fill("A short, complete card excerpt.");
   await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();

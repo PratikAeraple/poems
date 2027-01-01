@@ -87,17 +87,18 @@ model AdminNotification {
 }
 
 model Reader {
-  id           String            @id @default(cuid())
-  email        String            @unique @db.VarChar(254)
-  displayName  String            @db.VarChar(80)
-  passwordHash String
-  verifiedAt   DateTime?         @db.Timestamptz(3)
-  disabledAt   DateTime?         @db.Timestamptz(3)
-  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
-  sessions     ReaderSession[]
-  tokens       ReaderToken[]
-  favourites   ReaderFavourite[]
+  id                String             @id @default(cuid())
+  email             String             @unique @db.VarChar(254)
+  displayName       String             @db.VarChar(80)
+  passwordHash      String
+  verifiedAt        DateTime?          @db.Timestamptz(3)
+  disabledAt        DateTime?          @db.Timestamptz(3)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  sessions          ReaderSession[]
+  tokens            ReaderToken[]
+  favourites        ReaderFavourite[]
+  analyticsVisitors AnalyticsVisitor[]
 
   @@index([verifiedAt, disabledAt, createdAt])
 }
@@ -458,11 +459,14 @@ model AnalyticsVisitor {
   viewportHeight  Int?
   colourScheme    String?            @db.VarChar(10)
   withdrawnAt     DateTime?          @db.Timestamptz(3)
+  readerId        String?
+  reader          Reader?            @relation(fields: [readerId], references: [id], onDelete: Cascade)
   sessions        AnalyticsSession[]
   events          AnalyticsEvent[]
 
   @@index([lastSeenAt])
   @@index([countryCode, lastSeenAt])
+  @@index([readerId, lastSeenAt])
 }
 
 model AnalyticsSession {

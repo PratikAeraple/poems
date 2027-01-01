@@ -4,7 +4,8 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Active source-only goal checkpoint — 2027-01-01
 
-- Current pushed source is `075244b` (`main`). Run `53213362582` is checking the corrected visitor-column selector along with the browser and image suite.
+- Current pushed source entering this batch was `e573f6e` (`main`). CI `53213505342` failed on a stale overflow-alert selector that matched the Next route announcer; the browser test now scopes to `.card-studio-controls .form-error`.
+- Current unpushed reader analytics identity work adds one nullable `AnalyticsVisitor.readerId` relation with delete cascade, an explicit same-origin reader action, consent-withdrawal unlinking, account-page disclosure/control, and admin-only linked profile display. No automatic identity link or location/IP collection is introduced. Local schema/lint/type/unit/build checks pass; migration and browser tests await CI after push.
 - `9dce6ce` added accessible hide/show and reorder controls to the visitor analytics table; order and visibility persist locally and malformed/stale preferences are bounded. CI `53212293485` stopped at an old selector before exercising this control. The selector was corrected in `075244b`.
 - `dfa243f` adds authenticated reader display-name self-service. CI `53211742021` exposed a shared database name persistence assumption; follow-up `df99a01` accepts the existing greeting and verifies a fresh update.
 - CI `53211742021` found only a shared-fixture expectation: Firefox ran after Chromium had persisted the new display name. The test now accepts any existing greeting, then verifies its own update; rerun in CI.
@@ -12,6 +13,7 @@ Updated: 2027-01-01 (America/Toronto)
 - Custom card templates now have a confirmation-protected removal control in addition to create/use. E2E covers removal; local checks pass and CI is pending.
 - Release CI preflight uses the newest matching main CI run for the exact revision and fails closed on a newer in-progress/failing run. Three new unit cases pass; shell/lint/type/unit checks pass and CI is pending.
 - CI `53212293485` stopped on the outdated visitor-column panel text selector; it did not reach the new reorder assertions. Selector corrected for the follow-up run.
+- Local source work adds explicit optional reader-to-analytics linking with an additive nullable foreign key. A verified reader must accept analytics and click Link; sign-in alone never associates identity. The account page explains prior retained activity visibility; unlink removes the association, analytics withdrawal clears it, and reader deletion cascades linked analytics. Migration and browser test are pending CI.
 - CI `53210292137` passed account deletion and nested-comment workflows across Chromium, Firefox, and WebKit, plus migration and production-image smoke. CI `53209947766` revealed only stale E2E assumptions about a previously published fixture and multiple retained synthetic comments; browser assertions were corrected without changing product behavior.
 - Commit `7c786ee` adds archive-aware comparison for poem views, active-reading seconds, and completion estimates. CI `53210952773` is running migration, browser, and image checks.
 - Local uncommitted Phase 7 work adds reader self-service display-name editing with same-origin and active verified-session enforcement. E2E includes invalid and successful updates; lint, typecheck, 91 unit tests, and production build pass. CI will run after commit.

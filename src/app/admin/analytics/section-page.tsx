@@ -76,12 +76,12 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
   let savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; pages: number; activeSeconds: number; createdAt: string }> = [];
   if (section === "visitors") {
     const [list, total] = await Promise.all([
-      db.analyticsVisitor.findMany({ where: visitorWhere, orderBy: { lastSeenAt: "desc" }, take: 50, skip: (visitorPage - 1) * 50, select: { id: true, reference: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, deviceType: true, browser: true, operatingSystem: true } }),
+      db.analyticsVisitor.findMany({ where: visitorWhere, orderBy: { lastSeenAt: "desc" }, take: 50, skip: (visitorPage - 1) * 50, select: { id: true, reference: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, deviceType: true, browser: true, operatingSystem: true, reader: { select: { displayName: true } } } }),
       db.analyticsVisitor.count({ where: visitorWhere }),
     ]);
     visitorTotal = total;
-    headers = ["Visitor", "First seen · Toronto", "Last activity · Toronto", "Country", "Device", "Browser", "OS"];
-    rows = list.map((item) => ({ key: item.id, href: `/admin/analytics/visitors/${item.id}`, cells: [item.reference, fmt(item.firstSeenAt), fmt(item.lastSeenAt), item.countryCode ?? "Unknown", item.deviceType ?? "Unknown", item.browser ?? "Unknown", item.operatingSystem ?? "Unknown"] }));
+    headers = ["Visitor", "Linked reader", "First seen · Toronto", "Last activity · Toronto", "Country", "Device", "Browser", "OS"];
+    rows = list.map((item) => ({ key: item.id, href: `/admin/analytics/visitors/${item.id}`, cells: [item.reference, item.reader?.displayName ?? "Anonymous", fmt(item.firstSeenAt), fmt(item.lastSeenAt), item.countryCode ?? "Unknown", item.deviceType ?? "Unknown", item.browser ?? "Unknown", item.operatingSystem ?? "Unknown"] }));
   } else if (section === "sessions") {
     const [sessions, total] = await Promise.all([
       db.analyticsSession.findMany({ where: sessionWhere, orderBy: { lastActiveAt: "desc" }, take: 50, skip: (sessionPage - 1) * 50, include: { visitor: { select: { reference: true, countryCode: true, deviceType: true, browser: true } }, _count: { select: { pages: true } } } }),
