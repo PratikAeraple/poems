@@ -226,3 +226,8 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 
 - CI `53183396593` showed the new media image could be inserted, but an image-only draft stayed on the new-writing form because the legacy plain-text `content` field was still schema-required before rich JSON normalization. Validation now permits an empty companion text field only when structured JSON is present; the sanitized rich document must still produce nonempty normalized content. The media browser flow exercises this path.
 - Campaign date hydration and visible visitor-link selectors are in commit `0de77a0`, whose cross-browser run is pending. Local source checks are being rerun for this follow-up.
+
+
+## Latest source-only checkpoint
+
+The latest pushed source tip before the current local checkpoint is `8d768fb`. CI `53186928553` isolated two browser findings: the media test matched both the page title and preview title, and React 19 hydration mismatch originated from an SVG `<title>` in the analytics breakdown chart. The media assertion now scopes to H1; the chart relies on its SVG group/bar accessible labels rather than nested SVG title. Local pending campaign reporting summarizes retained consented session count, page views, and active duration; archived campaign detail is not reconstructed. No production deployment was performed.

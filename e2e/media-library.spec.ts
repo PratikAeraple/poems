@@ -57,7 +57,7 @@ test("admin image uploads are validated and private media stays private", async 
   await expect(page).toHaveURL(/saved=1/);
   expect((await publicContext.get(url!)).status()).toBe(404);
   await page.goto(draftUrl);
-  await expect(page.getByRole("heading", { name: /E2E media writing/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /E2E media writing/, level: 1 })).toBeVisible();
   await page.getByRole("link", { name: "Edit" }).click();
   await expect(page.getByRole("heading", { name: /Edit/ })).toBeVisible();
   const publishButton = page.getByRole("button", { name: "Save and publish" });

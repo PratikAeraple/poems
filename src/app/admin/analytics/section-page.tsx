@@ -65,7 +65,7 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
   let heatmapData: Array<{ weekday: number; hour: number; sessions: bigint; activeSeconds: bigint }> = [];
   let engagementRows: Array<{ type: string; count: number }> = [];
   let protectionEvents: Array<{ id: string; type: string; title: string; slug: string | null; occurredAt: Date }> = [];
-  let savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; createdAt: string }> = [];
+  let savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; pages: number; activeSeconds: number; createdAt: string }> = [];
   if (section === "visitors") {
     const [list, total] = await Promise.all([
       db.analyticsVisitor.findMany({ where: visitorWhere, orderBy: { lastSeenAt: "desc" }, take: 50, skip: (visitorPage - 1) * 50, select: { id: true, reference: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, deviceType: true, browser: true, operatingSystem: true } }),
@@ -98,16 +98,18 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
     const [sources, campaigns, campaignStats] = await Promise.all([
       db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to } }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 100 }),
       db.analyticsCampaign.findMany({ orderBy: { createdAt: "desc" }, take: 100, select: { id: true, name: true, source: true, medium: true, campaign: true, targetPath: true, createdAt: true } }),
-      db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to } }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 5000 }),
+      db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to } }, _count: { _all: true }, _sum: { pageViews: true, activeSeconds: true }, orderBy: { _count: { source: "desc" } }, take: 5000 }),
     ]);
-    const stats = new Map(campaignStats.map((item) => [`${item.source}\0${item.medium ?? ""}\0${item.campaign ?? ""}`, item._count._all]));
+    const campaignKey = (source: string, medium: string | null, campaign: string | null) => JSON.stringify([source, medium ?? "", campaign ?? ""]);
+    const stats = new Map(campaignStats.map((item) => [campaignKey(item.source, item.medium, item.campaign), { visits: item._count._all, pages: item._sum.pageViews ?? 0, activeSeconds: item._sum.activeSeconds ?? 0 }]));
     const baseUrl = process.env.PUBLIC_BASE_URL ?? "https://poems.brutehack.com";
     savedCampaigns = campaigns.map((item) => {
       const url = new URL(item.targetPath, baseUrl);
       url.searchParams.set("utm_source", item.source);
       url.searchParams.set("utm_medium", item.medium);
       url.searchParams.set("utm_campaign", item.campaign);
-      return { id: item.id, name: item.name, url: url.toString(), visits: stats.get(`${item.source}\0${item.medium}\0${item.campaign}`) ?? 0, createdAt: fmt(item.createdAt) };
+      const performance = stats.get(campaignKey(item.source, item.medium, item.campaign)) ?? { visits: 0, pages: 0, activeSeconds: 0 };
+      return { id: item.id, name: item.name, url: url.toString(), ...performance, createdAt: fmt(item.createdAt) };
     });
     headers = ["Source", "Medium", "Campaign", "Sessions"];
     rows = sources.map((item, index) => ({ key: `${item.source}:${item.medium}:${item.campaign}:${index}`, cells: [item.source, item.medium ?? "Unknown", item.campaign ?? "—", String(item._count._all)] }));

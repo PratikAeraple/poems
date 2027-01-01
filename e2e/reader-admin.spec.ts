@@ -242,6 +242,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(sourceBar).toBeVisible();
   await sourceBar.focus();
   await expect(page.locator(".analytics-trend-readout")).toContainText(/recorded sessions/);
+  await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*3/);
+  await expect(page.locator(".analytics-breakdown-chart title")).toHaveCount(0);
   const campaignName = `CI campaign ${projectName}`;
   await page.getByLabel("Campaign name").fill(campaignName);
   await page.getByLabel("Internal destination").fill("/poems/test-poem-synthetic");
@@ -249,6 +251,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("status")).toContainText("Campaign saved");
   await page.reload();
   await expect(page.getByText(campaignName, { exact: true })).toBeVisible();
+  await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("page views");
+  await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("average active session");
   await page.goto("/admin/analytics/settings");
   await expect(page.getByLabel("Detailed activity retention (days)")).toBeVisible();
   // Only one browser project mutates the shared isolated CI database. The other

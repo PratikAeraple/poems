@@ -226,3 +226,11 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - Breakdown bars are keyboard-focusable and operable with Enter/Space and touch/click. Focus or pointer selection updates a live readout, and an expandable accessible table exposes complete values alongside SVG labels.
 - The browser workflow checks source chart semantics and keyboard readout behavior with seeded test events. This local follow-up awaits build and cross-browser CI.
+
+
+## Current regression checkpoint — campaign reporting and SVG hydration
+
+- [IN PROGRESS] Saved campaign entries now summarize retained consented session count, page views, and mean active seconds. Archived data caveat remains explicit because campaign-level details are not retained in archives.
+- [IN PROGRESS] CI trace comparison identified React 19 SVG `<title>` hydration mismatch in keyboard-accessible analytics bars; redundant SVG title removed and E2E checks retain role labels, readout, and no hydration console errors.
+- [TESTED] The prior CI media test now targets the detail page H1 explicitly after media draft save, avoiding a false strict locator match with the editor preview heading.
+- [TODO] Run full source validation and push this batch; confirm Chromium, Firefox, WebKit and runtime image CI. Continue with next incomplete source backlog after results.
