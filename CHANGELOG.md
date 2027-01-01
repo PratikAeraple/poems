@@ -135,3 +135,4 @@
 - Fixed the media-delete browser assertion to target its specific live status region when an upload status is also present.
 - Corrected analytics week/month/year presets to use Toronto calendar periods and DST-aware local-midnight boundaries; added regression tests.
 - Preserved text selection when the editor’s native typeface selector receives focus, and stabilized cross-browser viewport measurements.
+- Added format painter controls that copy and apply allowlisted text and block formatting in the writing studio.

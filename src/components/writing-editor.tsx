@@ -22,6 +22,9 @@ const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36,
 const lineSpacingValues = ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"];
 const paragraphSpacingValues = [0, 4, 8, 12, 16, 24, 32, 48];
 const textDirections = ["auto", "ltr", "rtl"] as const;
+const paintMarks = ["bold", "italic", "underline", "strike", "superscript", "subscript"] as const;
+type PaintMark = typeof paintMarks[number];
+type FormatSnapshot = { marks: Record<PaintMark, boolean>; fontFamily: string | null; fontSize: string | null; color: string | null; highlightColor: string | null; block: { lineSpacing: string | null; spacingBefore: number; spacingAfter: number; indentLevel: number; textDirection: string; textAlign: string } };
 const WritingTypography = Extension.create({
   name: "writingTypography",
   addGlobalAttributes() {
@@ -69,6 +72,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [previewDark, setPreviewDark] = useState(false);
   const [previewTitle, setPreviewTitle] = useState("");
   const [previewLanguage, setPreviewLanguage] = useState("en");
+  const [formatSnapshot, setFormatSnapshot] = useState<FormatSnapshot | null>(null);
   const [recovery, setRecovery] = useState<WritingRecovery | null>(null);
   const restoring = useRef(false);
   const toolbarSelection = useRef<{ from: number; to: number } | null>(null);
@@ -137,6 +141,25 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
 
   const toggle = (action: (() => void) | undefined) => { if (action) { action(); editor?.view.focus(); } };
   const rememberToolbarSelection = () => { if (editor) toolbarSelection.current = { from: editor.state.selection.from, to: editor.state.selection.to }; };
+  const copyFormatting = () => {
+    if (!editor) return;
+    const textStyle = editor.getAttributes("textStyle") as { fontFamily?: string | null; fontSize?: string | null; color?: string | null };
+    const blockType = editor.isActive("heading") ? "heading" : "paragraph";
+    const block = editor.getAttributes(blockType) as Partial<FormatSnapshot["block"]>;
+    setFormatSnapshot({ marks: Object.fromEntries(paintMarks.map((mark) => [mark, editor.isActive(mark)])) as Record<PaintMark, boolean>, fontFamily: textStyle.fontFamily ?? null, fontSize: textStyle.fontSize ?? null, color: textStyle.color ?? null, highlightColor: editor.isActive("highlight") ? (editor.getAttributes("highlight").color as string | undefined) ?? "#f5d76e" : null, block: { lineSpacing: block.lineSpacing ?? null, spacingBefore: block.spacingBefore ?? 0, spacingAfter: block.spacingAfter ?? 0, indentLevel: block.indentLevel ?? 0, textDirection: block.textDirection ?? "auto", textAlign: block.textAlign ?? "left" } });
+  };
+  const applyFormatting = () => {
+    if (!editor || !formatSnapshot) return;
+    const chain = editor.chain().focus();
+    for (const mark of paintMarks) {
+      if (formatSnapshot.marks[mark]) chain.setMark(mark);
+      else chain.unsetMark(mark);
+    }
+    chain.setMark("textStyle", { fontFamily: formatSnapshot.fontFamily, fontSize: formatSnapshot.fontSize, color: formatSnapshot.color });
+    if (formatSnapshot.highlightColor) chain.setHighlight({ color: formatSnapshot.highlightColor }); else chain.unsetHighlight();
+    chain.setTextAlign(formatSnapshot.block.textAlign as "left" | "center" | "right" | "justify");
+    chain.updateAttributes("paragraph", formatSnapshot.block).updateAttributes("heading", formatSnapshot.block).run();
+  };
   if (!editor) return <div className="field"><label htmlFor="content">Writing</label><textarea id="content" name="content" defaultValue={initialText} required maxLength={60_000} dir="auto" /></div>;
   const outline: Array<{ title: string; level: number; position: number }> = [];
   editor.state.doc.descendants((node, position) => {
@@ -215,6 +238,8 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         <select aria-label="Font size" value={editor.getAttributes("textStyle").fontSize ?? ""} onChange={(event) => event.target.value ? editor.chain().focus().setMark("textStyle", { fontSize: event.target.value }).run() : editor.chain().focus().setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run()}><option value="">Default size</option>{fontSizes.map((size) => <option key={size} value={`${size}px`}>{size} px</option>)}</select>
       </div>
       <div className="writing-tools-group" aria-label="Formatting">
+        {button("Copy formatting", false, copyFormatting)}
+        <button className="writing-tool" type="button" title="Apply copied formatting" aria-label="Apply copied formatting" disabled={!formatSnapshot} onMouseDown={(event) => event.preventDefault()} onClick={applyFormatting}>Apply format</button>
         {button("Bold", editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), "Ctrl/⌘ B")}
         {button("Italic", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "Ctrl/⌘ I")}
         {button("Underline", editor.isActive("underline"), () => editor.chain().focus().toggleUnderline().run(), "Ctrl/⌘ U")}

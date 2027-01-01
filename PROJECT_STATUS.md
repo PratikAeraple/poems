@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `ab3e167` (`main`). CI `53190417525` passed the new engagement report browser assertion and all Chromium coverage, but Firefox failed the then-current Lora selection assertion. Current unpushed fixes preserve editor selection around the native font picker, stabilize viewport measurement, and make analytics calendar presets use DST-aware Toronto weeks/months/years. Local lint/typecheck, 75 unit tests, audit and production build pass; cross-browser CI for these fixes is pending. Production remains untouched for owner-operated deployment.
+Latest pushed revision: `82df937` (`main`); CI `53191071366` is in progress. It includes a Firefox editor-selection fix and accurate Toronto calendar report periods. Current local source adds editor format copy/apply and browser assertions plus analytics calendar and engagement chart checks. Earlier local lint/typecheck, 75 unit tests, audit and production build passed before the format painter; its current checks are running. Production remains untouched for owner-operated deployment.
 
 ## Latest continuation note — 2027-01-01
 
