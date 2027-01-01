@@ -35,7 +35,8 @@ if [[ "$ready" != 1 ]]; then
 fi
 curl --silent --show-error --fail --max-time 5 "http://127.0.0.1:$port/" >/dev/null
 
-docker exec "$name" node -e 'for (const name of ["@prisma/client", "argon2", "tsx", "otpauth", "qrcode-terminal"]) require.resolve(name)'
+docker exec "$name" node -e 'for (const name of ["@prisma/client", "argon2", "tsx", "otpauth", "qrcode-terminal", "pdfkit", "sharp", "jszip", "@tiptap/core", "@tiptap/starter-kit"]) require.resolve(name)'
+docker exec "$name" ./node_modules/.bin/tsx --eval 'import { parseRichDocument } from "./src/lib/rich-content.tsx"; const value = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Runtime renderer smoke" }] }] }; if (!parseRichDocument(value)) throw new Error("Rich content parser failed in production image");'
 docker exec "$name" node -e 'const fs=require("node:fs"); const path="/app/media/.runtime-smoke"; fs.writeFileSync(path,"ok",{flag:"wx"}); fs.unlinkSync(path)'
 docker exec "$name" npm run admin:list >/dev/null
 docker exec "$name" npm run schedule:once >/dev/null

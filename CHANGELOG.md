@@ -9,6 +9,7 @@
 - Added a confirmation-protected removal flow for saved custom poetry-card templates in the current browser.
 - Hardened release CI gating to use the newest exact-revision run of the project's `CI` workflow, so a prior passing run cannot mask a newer in-progress or failed attempt.
 - Added an explicit optional reader-account link for consented browser analytics. Login alone never links browsing; readers can link/unlink in account settings, and withdrawal or account deletion removes linked detail. Admin profiles show identity only after the reader's explicit action.
+- Expanded isolated production-image smoke coverage to resolve rich editor/export runtime modules and execute the allowlisted rich-content parser inside the read-only container.
 
 ## 2027-01-01
 
