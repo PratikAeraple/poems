@@ -428,3 +428,214 @@ export async function setPoemStatusAction(formData: FormData) {
   revalidatePath("/"); revalidatePath("/poems"); revalidatePath(`/poems/${poem.slug}`);
   redirect("/admin/poems");
 }
+
+const bookProjectSchema = z.object({
+  title: z.string().trim().min(1).max(180),
+  subtitle: z.string().trim().max(240),
+  trimSize: z.enum(["5x8", "5.5x8.5", "6x9", "A5"]),
+  dedication: z.string().max(4000),
+  biography: z.string().max(8000),
+});
+
+export async function createBookProjectAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const parsed = bookProjectSchema.safeParse({ title: formData.get("title"), subtitle: formData.get("subtitle") ?? "", trimSize: formData.get("trimSize"), dedication: formData.get("dedication") ?? "", biography: formData.get("biography") ?? "" });
+  const poemIds = [...new Set(formData.getAll("poemIds").map(String))];
+  if (!parsed.success || poemIds.length < 1 || poemIds.length > 100 || poemIds.some((id) => id.length > 32)) redirect("/admin/publishing/books?error=invalid");
+  const poems = await db.poem.findMany({ where: { id: { in: poemIds }, status: { not: "TRASH" } }, select: { id: true, title: true, content: true, contentJson: true, language: true }, orderBy: { updatedAt: "desc" } });
+  if (poems.length !== poemIds.length || poems.reduce((total, poem) => total + poem.content.length, 0) > 1_000_000) redirect("/admin/publishing/books?error=selection");
+  const branding = await getSiteBranding();
+  const project = await db.$transaction(async (tx) => {
+    const created = await tx.bookProject.create({ data: {
+      ...parsed.data,
+      authorName: branding.authorName,
+      sections: { create: { title: "Chapter 1", sortOrder: 0, entries: { create: poems.map((poem, index) => ({ sourcePoemId: poem.id, title: poem.title, content: poem.content, contentJson: poem.contentJson ?? Prisma.DbNull, language: poem.language, sortOrder: index, startOnNewPage: true })) } } },
+    } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.create", resource: "book_project", resourceId: created.id, details: { entries: poems.length } } });
+    return created;
+  });
+  revalidatePath("/admin/publishing/books");
+  redirect(`/admin/publishing/books/${project.id}?created=1`);
+}
+
+export async function updateBookProjectAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const expectedUpdatedAt = new Date(String(formData.get("expectedUpdatedAt") ?? ""));
+  const parsed = bookProjectSchema.safeParse({ title: formData.get("title"), subtitle: formData.get("subtitle") ?? "", trimSize: formData.get("trimSize"), dedication: formData.get("dedication") ?? "", biography: formData.get("biography") ?? "" });
+  if (!id.success || !parsed.success || Number.isNaN(expectedUpdatedAt.getTime())) redirect("/admin/publishing/books?error=invalid");
+  const saved = await db.$transaction(async (tx) => {
+    const update = await tx.bookProject.updateMany({ where: { id: id.data, updatedAt: expectedUpdatedAt }, data: parsed.data });
+    if (!update.count) return false;
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.update", resource: "book_project", resourceId: id.data } });
+    return true;
+  });
+  if (!saved) redirect(`/admin/publishing/books/${id.data}?error=conflict`);
+  revalidatePath("/admin/publishing/books");
+  revalidatePath(`/admin/publishing/books/${id.data}`);
+  redirect(`/admin/publishing/books/${id.data}?saved=1`);
+}
+
+export async function createBookSectionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const projectId = z.string().min(1).max(32).safeParse(formData.get("projectId"));
+  const title = z.string().trim().min(1).max(180).safeParse(formData.get("title"));
+  if (!projectId.success || !title.success) redirect("/admin/publishing/books?error=invalid");
+  const project = await db.bookProject.findUnique({ where: { id: projectId.data }, select: { id: true } });
+  if (!project) redirect("/admin/publishing/books");
+  const created = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${project.id} FOR UPDATE`;
+    const count = await tx.bookSection.count({ where: { projectId: project.id } });
+    if (count >= 50) return false;
+    await tx.bookSection.create({ data: { projectId: project.id, title: title.data, sortOrder: count } });
+    await tx.bookProject.update({ where: { id: project.id }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.section_create", resource: "book_project", resourceId: project.id } });
+    return true;
+  });
+  if (!created) redirect(`/admin/publishing/books/${project.id}?error=section-limit`);
+  revalidatePath(`/admin/publishing/books/${project.id}`);
+  redirect(`/admin/publishing/books/${project.id}?section=created`);
+}
+
+export async function moveBookSectionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const sectionId = z.string().min(1).max(32).safeParse(formData.get("sectionId"));
+  const direction = z.enum(["up", "down"]).safeParse(formData.get("direction"));
+  if (!sectionId.success || !direction.success) redirect("/admin/publishing/books");
+  const projectId = await db.$transaction(async (tx) => {
+    const section = await tx.bookSection.findUnique({ where: { id: sectionId.data }, select: { id: true, projectId: true } });
+    if (!section) return null;
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${section.projectId} FOR UPDATE`;
+    const sections = await tx.bookSection.findMany({ where: { projectId: section.projectId }, orderBy: { sortOrder: "asc" }, select: { id: true, sortOrder: true } });
+    const index = sections.findIndex((item) => item.id === section.id);
+    const nextIndex = index + (direction.data === "up" ? -1 : 1);
+    if (index < 0 || nextIndex < 0 || nextIndex >= sections.length) return section.projectId;
+    const current = sections[index]; const next = sections[nextIndex];
+    await tx.bookSection.update({ where: { id: current.id }, data: { sortOrder: next.sortOrder } });
+    await tx.bookSection.update({ where: { id: next.id }, data: { sortOrder: current.sortOrder } });
+    await tx.bookProject.update({ where: { id: section.projectId }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.section_reorder", resource: "book_project", resourceId: section.projectId } });
+    return section.projectId;
+  });
+  if (!projectId) redirect("/admin/publishing/books");
+  revalidatePath(`/admin/publishing/books/${projectId}`);
+  redirect(`/admin/publishing/books/${projectId}`);
+}
+
+export async function moveBookEntryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const entryId = z.string().min(1).max(32).safeParse(formData.get("entryId"));
+  const direction = z.enum(["up", "down"]).safeParse(formData.get("direction"));
+  if (!entryId.success || !direction.success) redirect("/admin/publishing/books");
+  const projectId = await db.$transaction(async (tx) => {
+    const entry = await tx.bookEntry.findUnique({ where: { id: entryId.data }, select: { id: true, sortOrder: true, sectionId: true, section: { select: { projectId: true } } } });
+    if (!entry) return null;
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${entry.section.projectId} FOR UPDATE`;
+    const entries = await tx.bookEntry.findMany({ where: { sectionId: entry.sectionId }, orderBy: { sortOrder: "asc" }, select: { id: true, sortOrder: true } });
+    const index = entries.findIndex((item) => item.id === entry.id);
+    const nextIndex = index + (direction.data === "up" ? -1 : 1);
+    if (index < 0 || nextIndex < 0 || nextIndex >= entries.length) return entry.section.projectId;
+    const current = entries[index]; const next = entries[nextIndex];
+    await tx.bookEntry.update({ where: { id: current.id }, data: { sortOrder: next.sortOrder } });
+    await tx.bookEntry.update({ where: { id: next.id }, data: { sortOrder: current.sortOrder } });
+    await tx.bookProject.update({ where: { id: entry.section.projectId }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.entry_reorder", resource: "book_project", resourceId: entry.section.projectId } });
+    return entry.section.projectId;
+  });
+  if (!projectId) redirect("/admin/publishing/books");
+  revalidatePath(`/admin/publishing/books/${projectId}`);
+  redirect(`/admin/publishing/books/${projectId}`);
+}
+
+export async function moveBookEntryToSectionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const entryId = z.string().min(1).max(32).safeParse(formData.get("entryId"));
+  const targetSectionId = z.string().min(1).max(32).safeParse(formData.get("targetSectionId"));
+  if (!entryId.success || !targetSectionId.success) redirect("/admin/publishing/books");
+  const result = await db.$transaction(async (tx) => {
+    const entry = await tx.bookEntry.findUnique({ where: { id: entryId.data }, select: { id: true, sectionId: true, section: { select: { projectId: true } } } });
+    if (!entry) return null;
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${entry.section.projectId} FOR UPDATE`;
+    const current = await tx.bookEntry.findUnique({ where: { id: entry.id }, select: { id: true, sectionId: true } });
+    if (!current) return null;
+    const target = await tx.bookSection.findFirst({ where: { id: targetSectionId.data, projectId: entry.section.projectId }, select: { id: true } });
+    if (!target) return "invalid" as const;
+    if (target.id === current.sectionId) return entry.section.projectId;
+    const sortOrder = await tx.bookEntry.count({ where: { sectionId: target.id } });
+    await tx.bookEntry.update({ where: { id: current.id }, data: { sectionId: target.id, sortOrder } });
+    await tx.bookProject.update({ where: { id: entry.section.projectId }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.entry_move_section", resource: "book_project", resourceId: entry.section.projectId } });
+    return entry.section.projectId;
+  });
+  if (result === null) redirect("/admin/publishing/books");
+  if (result === "invalid") redirect("/admin/publishing/books?error=chapter");
+  revalidatePath(`/admin/publishing/books/${result}`);
+  redirect(`/admin/publishing/books/${result}`);
+}
+
+export async function addBookEntryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const sectionId = z.string().min(1).max(32).safeParse(formData.get("sectionId"));
+  const poemId = z.string().min(1).max(32).safeParse(formData.get("poemId"));
+  if (!sectionId.success || !poemId.success) redirect("/admin/publishing/books");
+  const result = await db.$transaction(async (tx) => {
+    const section = await tx.bookSection.findUnique({ where: { id: sectionId.data }, select: { id: true, projectId: true } });
+    if (!section) return null;
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${section.projectId} FOR UPDATE`;
+    const [poem, countRows, sectionCount] = await Promise.all([
+      tx.poem.findFirst({ where: { id: poemId.data, status: { not: "TRASH" } }, select: { id: true, title: true, content: true, contentJson: true, language: true } }),
+      tx.$queryRaw<Array<{ total: bigint }>>`SELECT COALESCE(SUM(char_length(e.content)), 0)::bigint AS total FROM "BookEntry" e JOIN "BookSection" s ON s.id = e."sectionId" WHERE s."projectId" = ${section.projectId}`,
+      tx.bookEntry.count({ where: { sectionId: section.id } }),
+    ]);
+    if (!poem) return { status: "missing" as const, projectId: section.projectId };
+    const total = Number(countRows[0]?.total ?? 0);
+    if (total + poem.content.length > 2_000_000 || await tx.bookEntry.count({ where: { section: { projectId: section.projectId } } }) >= 500) return { status: "limit" as const, projectId: section.projectId };
+    await tx.bookEntry.create({ data: { sectionId: section.id, sourcePoemId: poem.id, title: poem.title, content: poem.content, contentJson: poem.contentJson ?? Prisma.DbNull, language: poem.language, sortOrder: sectionCount, startOnNewPage: true } });
+    await tx.bookProject.update({ where: { id: section.projectId }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.entry_add", resource: "book_project", resourceId: section.projectId } });
+    return { status: "added" as const, projectId: section.projectId };
+  });
+  if (!result) redirect("/admin/publishing/books");
+  if (result.status === "missing") redirect(`/admin/publishing/books/${result.projectId}?error=poem`);
+  if (result.status === "limit") redirect(`/admin/publishing/books/${result.projectId}?error=entry-limit`);
+  revalidatePath(`/admin/publishing/books/${result.projectId}`);
+  redirect(`/admin/publishing/books/${result.projectId}?entry=added`);
+}
+
+export async function setBookEntryPageBreakAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("entryId"));
+  if (!id.success) redirect("/admin/publishing/books");
+  const entry = await db.bookEntry.findUnique({ where: { id: id.data }, select: { id: true, startOnNewPage: true, section: { select: { projectId: true } } } });
+  if (!entry) redirect("/admin/publishing/books");
+  await db.$transaction([
+    db.bookEntry.update({ where: { id: entry.id }, data: { startOnNewPage: !entry.startOnNewPage } }),
+    db.bookProject.update({ where: { id: entry.section.projectId }, data: { updatedAt: new Date() } }),
+    db.auditEvent.create({ data: { adminId: admin.id, action: "book.entry_page_break", resource: "book_project", resourceId: entry.section.projectId } }),
+  ]);
+  revalidatePath(`/admin/publishing/books/${entry.section.projectId}`);
+  redirect(`/admin/publishing/books/${entry.section.projectId}`);
+}
+
+export async function setBookArchivedAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const archived = z.enum(["true", "false"]).safeParse(formData.get("archived"));
+  if (!id.success || !archived.success) redirect("/admin/publishing/books");
+  await db.$transaction([
+    db.bookProject.update({ where: { id: id.data }, data: { archivedAt: archived.data === "true" ? new Date() : null } }),
+    db.auditEvent.create({ data: { adminId: admin.id, action: archived.data === "true" ? "book.archive" : "book.restore", resource: "book_project", resourceId: id.data } }),
+  ]);
+  revalidatePath("/admin/publishing/books");
+  revalidatePath(`/admin/publishing/books/${id.data}`);
+  redirect("/admin/publishing/books");
+}

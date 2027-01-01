@@ -1,7 +1,9 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `d3963a1` (`main`). CI `53166955638` passed lint, typecheck, shell/unit, migrations, audit, and build, then failed in browser checks: the poetry-card test queried a broad `Poem` accessible label, and a guestbook retry generated a different fixture suffix after the first attempt persisted its moderation result. The selectors and retry-stable test fixture were corrected locally. This batch also expands sitemap coverage and tests private-draft exclusion. After the final corrections, local lint/typecheck, 59 unit tests, shell syntax, audit, production build, and diff checks all passed; full CI rerun is pending.
+Current pushed source tip: `6b987b4` (`main`). CI `53167734664` passed code, migration, audit, and build checks but failed on two E2E expectations: the appearance test checked the section's ink color instead of its accent sample, and the guestbook moderation test had retry-sensitive data and did not wait for the approval redirect. The test now inspects the accent label, generates a fresh retry value, and waits for successful moderation redirects. The earlier sitemap/card label fixes are in `6b987b4`.
+
+Current local batch creates additive `BookProject`, `BookSection`, and snapshot-based `BookEntry` models, an authenticated admin studio for project details, chapters, chapter/poem ordering and page breaks, and private EPUB, DOCX, PDF, Markdown, and TXT export routes. Unicode/stanza tests cover EPUB package structure and XML escaping, DOCX trim/page breaks, and print PDF trim. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell syntax, audit, and production build have passed. Isolated CI migration and browser workflow are pending. No production data or deployment has been touched.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -70,6 +72,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] Admin-only PDF export uses existing PDFKit, licensed static TTF fonts, script-specific text runs, stanza layout, authorization and private/no-store delivery. The first CI matrix found WOFF2 subset exceptions; the local TTF fix passes 51 unit tests, build, lint, typecheck and audit. CI with the font assets is pending.
 - [IN PROGRESS] Full author ZIP archive now exports current poem JSON and Markdown with metadata and checksums, including private/draft records. It has 500-record and 25 MiB source bounds, and a ZIP round-trip unit test plus authenticated/unauthenticated route E2E checks. It does not yet contain revision history or media. CI pending.
 - [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
+- [IMPLEMENTED] Local source now includes an additive persisted manuscript workspace with poem snapshots, chapters, section/entry ordering, page-break selection and private EPUB, Word, print-PDF, Markdown and text export. Unit coverage passed locally; CI migration, route authorization and end-to-end workflows are pending.
 
 ## Phase 9 — security, operations, and quality
 

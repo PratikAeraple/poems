@@ -8,6 +8,8 @@ Cloudflare edge and the existing BruteHost Tunnel route to the private `brutehos
 
 PostgreSQL stores administrators, hashed session tokens, poems, revisions, settings, administrator audit records, anonymous per-browser poem appreciations (only after the reader presses the control), and (after explicit reader consent) pseudonymous analytics visitors, sessions, page views, and scroll milestones. Analytics cookies are signed with a domain-separated key derived from the existing TOTP encryption key. Consent withdrawal immediately deletes sessions, page history, and events and leaves a redacted 24-hour revocation tombstone so in-flight requests cannot recreate withdrawn analytics. Draft and non-public poem rows are filtered server-side from all public route queries. Revisions retain SHA-256 checksums and author/timestamps as operational history, not guaranteed legal proof. Authenticated author exports preserve the stored structured editor JSON and provide UTF-8 text/Markdown with a checksum of the plain-text body.
 
+Book manuscript projects are separate from public collections. A project stores metadata plus chapter and writing-entry snapshots; source poem edits do not mutate a saved manuscript. Admin-only exports use reflowable EPUB, DOCX, print-sized PDF, Markdown, or text and private no-store responses.
+
 ## Authentication
 
 Administrator enrollment is local CLI only. Passwords use Argon2id. TOTP seeds are encrypted using AES-256-GCM under a separate 32-byte environment key. A 256-bit random session token is sent only as a Secure (production), HttpOnly, SameSite=Strict `__Host-` cookie; only its SHA-256 digest is stored. Sessions expire after 12 hours and are revoked on CLI password reset. Mutations verify same-origin requests.

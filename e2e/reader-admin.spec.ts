@@ -248,7 +248,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    await expect(page.locator(".appearance-preview-grid section").first()).toHaveCSS("color", "rgb(34, 102, 204)");
+    await expect(page.locator(".appearance-preview-grid section").first().locator("small")).toHaveCSS("color", "rgb(34, 102, 204)");
     await page.getByRole("button", { name: "Save appearance" }).click();
     await expect(page.getByRole("status")).toContainText("Appearance saved");
     await page.reload();

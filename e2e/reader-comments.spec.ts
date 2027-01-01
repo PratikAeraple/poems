@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 import * as OTPAuth from "otpauth";
 
 test("reader comments require review and an administrator can approve one", async ({ page }) => {
-  // Keep fixture names stable across Playwright retries so a first attempt's
-  // approved record remains the record asserted by a retry.
-  const suffix = `${test.info().project.name}-${test.info().testId.slice(0, 12)}`;
+  // Each retry gets a new writing record. The first attempt may have already
+  // approved its own row before a later browser assertion failed.
+  const suffix = `${test.info().project.name}-${test.info().retry}-${Date.now()}`;
   const name = `Reader ${suffix}`;
   const body = `A moderated reader comment ${suffix}`;
   await page.goto("/poems/test-poem-synthetic");
@@ -60,6 +60,7 @@ test("reader comments require review and an administrator can approve one", asyn
   await expect(publicItem).toBeVisible();
   await expect(publicItem).toContainText("public");
   await publicItem.getByRole("button", { name: "Approve" }).click();
+  await expect(page).toHaveURL(/updated=1/);
   await page.goto("/guestbook");
   await expect(page.locator(".guestbook-entries")).toContainText(publicNote);
   await expect(page.locator(".guestbook-entries")).toContainText("A synthetic poem");
@@ -68,6 +69,7 @@ test("reader comments require review and an administrator can approve one", asyn
   await expect(privateItem).toBeVisible();
   await expect(privateItem).toContainText("private");
   await privateItem.getByRole("button", { name: "Approve" }).click();
+  await expect(page).toHaveURL(/updated=1/);
   await page.goto("/guestbook");
   await expect(page.locator(".guestbook-entries")).not.toContainText(privateNote);
 });

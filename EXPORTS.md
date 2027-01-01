@@ -7,7 +7,7 @@
 - **PDF** creates an author-only paginated document with poem title, author/date, embedded script-specific TrueType fonts for Devanagari, Gurmukhi, and Urdu, stanza spacing, alignment, indentation, and a SHA-256 checksum. Each block is split into script runs to avoid PDFKit WOFF2 subset failures. PDFKit has language shaping limits; review exported files before print use. Font sources and license are documented in [assets/fonts/README.md](assets/fonts/README.md).
 - **JSON** includes the plain-text representation and validated structured editor JSON, along with status, visibility, author and timestamps. It omits database IDs and password hashes.
 
-The checksum identifies the exported plain-text content; it is not represented as guaranteed legal proof of authorship. These files can contain private or unpublished writing. Save them in a private location. Bulk archives, full manuscript generation and media export are not part of this feature yet.
+The checksum identifies the exported plain-text content; it is not represented as guaranteed legal proof of authorship. These files can contain private or unpublished writing. Save them in a private location. The book studio snapshots selected work into private project entries and provides EPUB, Word, print-PDF, Markdown, and text exports. Rich editor snapshots are retained in the database; manuscript exports currently preserve plain text, stanza spacing, chapter order, and selected page breaks.
 
 ## Full author archive
 

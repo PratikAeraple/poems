@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `d3963a11f735bc07ca1b60ab4735ea39a8749449`. CI run `53166955638` passed source, migration, dependency-audit, and production-build stages; E2E exposed an ambiguous poetry-card label and a retry-unstable guestbook test value. Local fixes give the card selector a specific accessible name and keep its fixture identifier stable across retries. Sitemap now covers public informational pages, visible collections with public writing, and indexable published poems, with a test-only private draft exclusion assertion. These corrections are awaiting a new full CI run. Production was not changed.
+Latest pushed revision: `6b987b42225a808988b1da02481acc52d6bdad7b`. CI run `53167734664` completed with code/migration/build stages successful and browser assertions failing on the appearance accent target and a stale guestbook retry fixture. Local test fixes now target the accent sample and generate an attempt-specific fixture. The unpushed book-manuscript batch adds an additive schema/migration, snapshot-based project and chapter management, ordering/page-break actions and private EPUB/DOCX/PDF/Markdown/TXT exports. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell checks, audit and production build pass; browser/migration CI is pending. Production remains unchanged.
 
 ## Latest continuation note — 2027-01-01
 
