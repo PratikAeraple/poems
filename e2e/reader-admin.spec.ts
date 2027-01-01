@@ -225,6 +225,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".writing-status")).toContainText("2 stanzas");
   await page.getByLabel("Paragraph style").selectOption("6");
   await expect(editor.locator("h6")).toHaveCount(1);
+  await page.getByText("Document outline", { exact: false }).click();
+  await expect(page.locator(".writing-outline button").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  await page.locator(".writing-outline button").first().click();
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);

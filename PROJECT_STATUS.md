@@ -12,7 +12,7 @@ Current local protection batch adds nullable poem-level overrides, audited save 
 
 CI run `53150648759` exposed a stale random-poem test assertion that did not include the new synthetic public test poems. The assertion has been updated to admit those fixture slugs; current retry CI is required to verify the migration and override behavior end to end.
 
-The editor follow-up now exposes all six heading levels plus safe text-highlight colour selection. The rich renderer unit coverage confirms semantic H6 and safe highlight output. Local lint/typecheck and all 38 unit tests pass; E2E/CI is pending.
+The editor follow-up now exposes all six heading levels, safe text-highlight colour selection, and a navigable document outline. Rich-renderer tests confirm semantic H6 and safe highlight output. Local lint/typecheck, 38 unit tests, and production build pass; E2E/CI is pending.
 
 Session filtering is the active source batch: bounded reference/source/browser/device filtering and server pagination have been added, with an isolated browser assertion pending the next CI run.
 

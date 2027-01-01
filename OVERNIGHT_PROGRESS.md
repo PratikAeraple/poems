@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `d762ea5` (`main`; chart CI `53149619632` and session-filter CI `53150056205` passed)
+Current source tip at last pushed checkpoint: `f53d12a` (`main`; chart CI `53149619632`, session-filter CI `53150056205` passed; override/editor CI running)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -10,7 +10,6 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Consent-first visitor/session/page tracking; decline and withdrawal; administrator exclusion; validated same-origin endpoints. Existing analytics security, browser, retention, and archive tests.
 - [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.
 - [TESTED] Weekly 7/30-day cohort retention uses first-seen cohorts, return sessions within each window, maturity-specific denominators, and the configured detail-retention boundary. Isolated database/browser assertions passed in CI run `53069532290`.
-- [IN PROGRESS] Session list now has bounded search across session/visitor references, source, browser, and device filters with server-side 50-row pagination; local lint/typecheck/unit pass. Playwright assertions are added and wait for CI.
 - [TODO] Deeper individual page journeys and event filtering; table sort/column controls.
 - [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
 - [TESTED] Responsive page-view trend chart with keyboard/pointer focusable points, live point readout, peak summary, and table alternative. CI `53149619632` passed including Chromium/Firefox/WebKit browser assertions.
@@ -25,7 +24,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
 - [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; E2E/settings CI run `53071675262` passed across Chromium, Firefox, and WebKit.
-- [IN PROGRESS] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and unit/browser tests are implemented. CI `53150648759` caught an existing random-poem assertion that omitted new synthetic public fixture slugs; the assertion now includes all seeded fixture choices. The next CI run must verify migration and override round-trip.
+- [IN PROGRESS] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and unit/browser tests are implemented. CI `53150648759` caught an existing random-poem assertion that omitted new synthetic public fixture slugs; the assertion now includes all seeded fixture choices. The current CI rerun must verify migration and override round-trip.
 - [TODO] Audited observable events, print notice verification, anti-scraping thresholds and protection event management UI.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
 
@@ -33,8 +32,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
-- [TODO] Editor tool groups, formatting extensions, find/replace, outline, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
-- [IN PROGRESS] Writing toolbar now exposes Tiptap H1–H6 and highlight colour controls; rich rendering already allowlists/rendered all six heading levels. Punjabi draft browser assertions added; full CI pending.
+- [IN PROGRESS] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi draft browser assertions are added; CI is running.
+- [TODO] Remaining editor tool groups, find/replace, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization
 
@@ -71,14 +70,15 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 ## Change log for this assignment
 
-- 2027-01-01: Refreshed this checklist against source tip `e870e81`; production remains untouched.
+- 2027-01-01: Refreshed this checklist against source tip `f53d12a`; production remains untouched.
 - 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions (CI `53069532290`).
 - 2027-01-01: Implemented aggregate CSV/XLSX/PDF downloads (CI `53070528845`), configurable protection settings (CI `53071675262`), Unicode writing counts (CI `53071892701`), owner-safe release checks (CI `53072507812`), private poem exports (CI `53072848861`), and anonymous appreciation/unlike (CI `53073412669`).
-- 2027-01-01: Added accessible, interactive responsive daily page-view chart and table fallback. Local lint, typecheck, 36 unit tests, and production build pass; CI verification pending.
+- 2027-01-01: Added accessible, interactive responsive daily page-view chart and table fallback; local lint, typecheck, 36 unit tests, and production build passed.
 - 2027-01-01: Chart keyboard/table browser assertions passed CI `53149619632`.
 - 2027-01-01: Added bounded session/visitor reference, source, browser, and device filters with 50-row pagination; browser checks passed CI `53150056205`.
 - 2027-01-01: Added source implementation for poem-level inherit/custom protection overrides, audit logging, and isolated fixtures; additive migration and full CI are pending.
 - 2027-01-01: CI `53150648759` failed on the existing random-route e2e expectation after adding published test-only override fixtures; expanded the test's allowed seeded slugs. This was test fixture coverage, not an application runtime failure.
+- 2027-01-01: Added editor heading/highlight controls and document-outline navigation; 38 local unit tests, lint, typecheck, and build pass.
 
 - [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).

@@ -45,6 +45,10 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
 
   const toggle = (action: (() => void) | undefined) => { if (action) { action(); editor?.view.focus(); } };
   if (!editor) return <div className="field"><label htmlFor="content">Writing</label><textarea id="content" name="content" defaultValue={initialText} required maxLength={60_000} dir="auto" /></div>;
+  const outline: Array<{ title: string; level: number; position: number }> = [];
+  editor.state.doc.descendants((node, position) => {
+    if (node.type.name === "heading") outline.push({ title: node.textContent.slice(0, 100) || "Untitled heading", level: Number(node.attrs.level), position });
+  });
 
   const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}>{label}</button>;
   return <div className="field writing-studio"><label id="writing-label">Writing</label>
@@ -81,6 +85,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
     <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />
     <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
     <div id="writing-content" aria-labelledby="writing-label"><EditorContent editor={editor} /></div>
+    <details className="writing-outline"><summary>Document outline{outline.length ? ` · ${outline.length}` : ""}</summary>{outline.length ? <ol>{outline.map((item, index) => <li key={`${item.position}:${index}`} style={{ marginInlineStart: `${Math.max(0, item.level - 1) * 12}px` }}><button type="button" onClick={() => editor.chain().focus().setTextSelection(item.position + 1).scrollIntoView().run()}>{item.title}</button></li>)}</ol> : <p>Add a heading to create an outline.</p>}</details>
     <div className="writing-status"><span>{stats.words} words</span><span>{stats.characters} characters</span><span>{stats.stanzas} {stats.stanzas === 1 ? "stanza" : "stanzas"}</span><span>{stats.readingMinutes ? `About ${stats.readingMinutes} min reading` : "No reading time yet"}</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
   </div>;
 }
