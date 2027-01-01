@@ -24,6 +24,14 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /appreciate this poem/i })).toBeVisible();
+  if (test.info().project.name === "chromium") {
+    await page.getByRole("button", { name: /appreciate this poem/i }).click();
+    await expect(page.getByRole("button", { name: /appreciated/i })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: /appreciated/i }).click();
+    await expect(page.getByRole("button", { name: /appreciate this poem/i })).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(async () => (await page.context().cookies()).some((cookie) => cookie.name === "poems-like-browser")).toBe(false);
+  }
   await expect(page.locator(".print-only")).toHaveCSS("display", "none");
   await page.goto("/poems/test-poem-scheduled");
   await expect(page.getByRole("heading", { name: "A Due Scheduled Test Piece" })).toBeVisible();

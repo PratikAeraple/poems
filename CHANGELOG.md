@@ -50,3 +50,5 @@
 - Added Unicode-aware live writer counts for words, characters, stanzas and estimated reading minutes; visitor profiles now summarize all retained sessions while showing a bounded recent timeline.
 - Verified the protection settings round trip in Chromium, Firefox and WebKit; hidden-tab concealment remains a separate optional control.
 - Added an administrator-only author export centre for individual Unicode poem text, Markdown and structured JSON downloads.
+- Added anonymous poem appreciation/unlike with a purpose-specific cookie and duplicate prevention; the action is separate from optional analytics.
+- Added an additive `PoemLike` table migration; production migration remains pending the normal verified release backup/deployment workflow.

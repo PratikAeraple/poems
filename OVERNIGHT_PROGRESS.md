@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last update: `ce94660` (`main`; operational hardening batch is now being prepared)
+Current source tip at last update: `b4688fc` (`main`; feature test batch is now being prepared)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -40,7 +40,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 7 — reader accounts and engagement
 
 - [TODO] Reader auth/verification/reset and privacy preferences; keep separate from admin auth.
-- [TODO] Likes, moderation, comments, guestbook, private messages, inbox, notifications, SMTP-disabled safe behavior, and analytics event integration.
+- [IMPLEMENTED] Anonymous poem appreciation/unlike with a purpose-specific HttpOnly cookie, one-way stored browser digest, duplicate prevention, and public published-poem scoping. Additive schema migration and browser interaction/CSRF assertions; local schema/build/unit verification done, CI pending. Not connected to optional analytics.
+- [TODO] Reader accounts, moderation, comments, guestbook, private messages, inbox, notifications, SMTP-disabled safe behavior, and engagement analytics integration.
 - [TODO] Media library with persistent protected uploads, content validation and safe lifecycle.
 
 ## Phase 8 — author publishing tools

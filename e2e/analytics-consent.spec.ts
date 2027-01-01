@@ -9,6 +9,8 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   expect(retentionWrite.status()).toBe(401);
   const poemExport = await page.request.get("/api/admin/exports/poem?id=not-a-real-id&format=json");
   expect(poemExport.status()).toBe(401);
+  const crossOriginLike = await page.request.post("/api/poems/test-poem-synthetic/like", { data: { liked: true }, headers: { origin: "https://attacker.invalid" } });
+  expect(crossOriginLike.status()).toBe(403);
   const events: number[] = [];
   page.on("request", (request) => { if (request.url().endsWith("/api/analytics/events")) events.push(Date.now()); });
   await page.goto("/");

@@ -78,10 +78,22 @@ model Poem {
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
   revisions       PoemRevision[]
   collectionLinks PoemCollection[]
+  likes           PoemLike[]
 
   @@index([status, visibility, publishedAt])
   @@index([status, scheduledAt])
   @@index([featured, publishedAt])
+}
+
+model PoemLike {
+  id        String   @id @default(cuid())
+  poemId    String
+  voterHash String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  poem      Poem     @relation(fields: [poemId], references: [id], onDelete: Cascade)
+
+  @@unique([poemId, voterHash])
+  @@index([poemId, createdAt])
 }
 
 model PoemRevision {

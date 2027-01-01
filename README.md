@@ -39,3 +39,4 @@ No open-source license is applied. Source and infrastructure are maintained by P
 
 
 Author exports are available under **Admin → Author exports**. Individual text, Markdown, and structured JSON downloads include a content checksum; downloaded files may contain unpublished writing and must be stored privately. See [EXPORTS.md](EXPORTS.md).
+ Readers can also appreciate and undo an appreciation on public poems without creating an account; the feature is separate from optional analytics.
