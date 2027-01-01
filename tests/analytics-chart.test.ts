@@ -24,3 +24,12 @@ test("trend coordinates centre one point and bound long series to the latest 30"
   assert.equal(many[0].label, "10");
   assert.equal(many.at(-1)?.label, "39");
 });
+
+test("comparison series share a bounded scale and sanitize both metrics", () => {
+  const result = trendCoordinates([
+    { label: "day 1", value: 5, sessions: 2 },
+    { label: "day 2", value: Number.NaN, sessions: 8 },
+  ]);
+  assert.deepEqual(result.map(({ value, sessions, sessionsY }) => [value, sessions, sessionsY]), [[5, 2, 148.5], [0, 8, 18]]);
+  assert.ok(result.every((point) => point.y >= 18 && point.y <= 192));
+});

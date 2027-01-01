@@ -77,7 +77,7 @@ export async function analyticsOverview(from: Date | null, to: Date) {
   const range = { gte: from ?? new Date(0), lt: to };
   const aggregateDays = analyticsAggregateDayRange(from, to);
   const liveSince = new Date(Date.now() - 60_000);
-  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections, archived, archivedSources, archivedCollections, archivedDays] = await Promise.all([
+  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections, archived, archivedSources, archivedCollections, archivedDays, sessionDays, archivedSessionDays] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: range } }),
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: { gte: torontoDayStart(new Date()), lt: to } } }),
     db.analyticsSession.count({ where: { startedAt: range } }),
@@ -99,6 +99,8 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "source", day: aggregateDays }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
     db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "page", dimensionKey: { startsWith: "/collections/" }, day: aggregateDays }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
     db.analyticsDailyAggregate.groupBy({ by: ["day"], where: { kind: "page", day: aggregateDays }, _sum: { count: true }, orderBy: { day: "asc" } }),
+    db.$queryRaw<Array<{ label: string; count: bigint }>>`SELECT TO_CHAR(DATE_TRUNC('day', "startedAt" AT TIME ZONE 'America/Toronto'), 'YYYY-MM-DD') AS label, COUNT(*) AS count FROM "AnalyticsSession" WHERE "startedAt" >= ${from ?? new Date(0)} AND "startedAt" < ${to} GROUP BY 1 ORDER BY MIN("startedAt") ASC`,
+    db.analyticsDailyAggregate.groupBy({ by: ["day"], where: { kind: "source", day: aggregateDays }, _sum: { count: true }, orderBy: { day: "asc" } }),
   ]);
   const archivedByKind = new Map(archived.map((item) => [item.kind, { count: Number(item._sum.count ?? BigInt(0)), activeSeconds: Number(item._sum.activeSeconds ?? BigInt(0)) }]));
   const archivedPageViews = archivedByKind.get("page")?.count ?? 0;
@@ -127,6 +129,11 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     const label = item.day.toISOString().slice(0, 10);
     dailyCounts.set(label, (dailyCounts.get(label) ?? 0) + Number(item._sum.count ?? BigInt(0)));
   }
+  const dailySessionCounts = new Map(sessionDays.map((item) => [item.label, Number(item.count)]));
+  for (const item of archivedSessionDays) {
+    const label = item.day.toISOString().slice(0, 10);
+    dailySessionCounts.set(label, (dailySessionCounts.get(label) ?? 0) + Number(item._sum.count ?? BigInt(0)));
+  }
   const poemIds = poems.map((entry) => entry.poemId).filter((value): value is string => Boolean(value));
   const poemRecords = poemIds.length ? await db.poem.findMany({ where: { id: { in: poemIds } }, select: { id: true, title: true, slug: true } }) : [];
   const poemMap = new Map(poemRecords.map((poem) => [poem.id, poem]));
@@ -145,7 +152,7 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     countries: countries.map((row) => ({ code: row.countryCode ?? "Unknown", count: row._count._all })),
     topCollection,
     poems: poems.map((row) => ({ id: row.poemId!, title: poemMap.get(row.poemId!)?.title ?? "Removed poem", slug: poemMap.get(row.poemId!)?.slug ?? "", views: row._count._all, averageActiveSeconds: Math.round(row._avg.activeSeconds ?? 0), averageScroll: Math.round(row._avg.maxScrollPercent ?? 0) })),
-    daily: [...dailyCounts].sort(([a], [b]) => a.localeCompare(b)).map(([label, views]) => ({ label, views })),
+    daily: [...new Set([...dailyCounts.keys(), ...dailySessionCounts.keys()])].sort((a, b) => a.localeCompare(b)).map((label) => ({ label, views: dailyCounts.get(label) ?? 0, sessions: dailySessionCounts.get(label) ?? 0 })),
   };
 }
 

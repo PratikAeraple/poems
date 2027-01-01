@@ -47,6 +47,8 @@
 
 - Added consent-gated, same-origin logging for observable copy, cut, context-menu, drag, print and save deterrence interactions. Events store only the action category and associated poem/page, deduplicate by page and category, never include copied text, and can be disabled independently in protection settings.
 - Added a live watermark preview that reflects the current text, opacity, angle, and enabled state.
+- Added a retention-bounded recent protection interaction table with poem link and Toronto timestamp, alongside aggregate event counts.
+- Extended the interactive analytics trend to compare daily page views and sessions on a shared accessible scale, including archived session totals and a table alternative.
 - Extended engagement analytics disclosure and Playwright coverage for consented protection events and post-withdrawal silence; preserved older JSON settings through a defaulted event-logging field.
 - Corrected editor browser assertions to verify the heading and outline for the actual cursor-active paragraph.
 - Added a per-poem protection override control that can inherit global policy or save validated custom browser deterrence switches; changes are administrator-authenticated and audit logged.

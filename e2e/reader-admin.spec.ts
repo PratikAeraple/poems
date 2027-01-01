@@ -147,10 +147,15 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Top traffic source", { exact: true })).toBeVisible();
   const chartPoint = page.locator(".analytics-trend-point").first();
   await expect(chartPoint).toBeVisible();
+  await expect(page.locator(".analytics-trend")).toHaveAttribute("aria-label", /page views and sessions/);
   await chartPoint.focus();
   await expect(page.locator(".analytics-trend-readout")).toContainText("page view");
+  await expect(page.locator(".analytics-trend-readout")).toContainText("session");
   await page.getByText("View daily values as a table").click();
-  await expect(page.getByRole("table", { name: "Daily recorded page views" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Daily recorded page views and sessions" })).toBeVisible();
+  await page.goto("/admin/analytics/engagement");
+  await expect(page.getByRole("heading", { name: "Recent protection interactions" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /context menu.*A Synthetic Test Poem/ })).toBeVisible();
   await page.goto("/admin/analytics/sessions?range=all");
   await page.getByLabel("Session or visitor reference").fill("E2ECHARTS01");
   await page.getByLabel("Source", { exact: true }).fill("direct");
