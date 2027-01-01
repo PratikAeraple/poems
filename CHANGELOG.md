@@ -100,3 +100,5 @@
 - Added confirmed permanent deletion for individual private inbox messages with a content-free audit event and browser coverage. Automatic message retention is still not implemented.
 - Added a measured administrator review queue to the overview for pending comments, pending guestbook entries, and unread private messages. Counts link to their respective queues and use database records only.
 - Tightened the mobile appearance panel sizing and made the book-title browser locator exact after CI identified intrinsic grid overflow and ambiguous accessible-name matching.
+
+- Added an ordered, internal-only session journey to individual analytics session details, with previous/next page paths, measured active/elapsed durations, and page links. Unit coverage verifies order and empty sessions.
