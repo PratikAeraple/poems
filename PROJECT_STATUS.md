@@ -220,3 +220,9 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 - Media assets now expose reference counts and a server-guarded permanent delete for assets absent from all current poem documents and saved revisions. Editor save/restore locks coordinate with deletion; local lint/typecheck/70 unit/shell/audit/build pass. Cross-browser CI pending.
 
 - Media cleanup now includes book entry snapshots. New book projects and added book entries lock their source image references, and media deletion/private-access checks include book snapshots. A saved campaign display date is server-formatted before reaching its client component to avoid Node/browser ICU hydration differences.
+
+
+### Rich image-only draft validation fix — 2027-01-01
+
+- CI `53183396593` showed the new media image could be inserted, but an image-only draft stayed on the new-writing form because the legacy plain-text `content` field was still schema-required before rich JSON normalization. Validation now permits an empty companion text field only when structured JSON is present; the sanitized rich document must still produce nonempty normalized content. The media browser flow exercises this path.
+- Campaign date hydration and visible visitor-link selectors are in commit `0de77a0`, whose cross-browser run is pending. Local source checks are being rerun for this follow-up.

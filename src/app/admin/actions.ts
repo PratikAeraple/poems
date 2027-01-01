@@ -76,7 +76,7 @@ export async function logoutAction() {
 const poemSchema = z.object({
   title: z.string().trim().min(1).max(180),
   slug: z.string().trim().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  content: z.string().min(1).max(60_000),
+  content: z.string().max(60_000),
   contentJson: z.string().max(200_000).optional(),
   language: z.enum(["en", "hi", "mr", "pa", "ur", "hinglish", "other"]),
   writingType: z.enum(["poem", "shayari", "thought", "letter", "story", "quote", "other"]),
@@ -91,7 +91,8 @@ function parsePoemForm(formData: FormData) {
     ...Object.fromEntries(formData.entries()),
     collectionIds: [...new Set(formData.getAll("collectionIds").map(String))],
   });
-  if (!parsed.success || !parsed.data.contentJson) return parsed;
+  if (!parsed.success) return parsed;
+  if (!parsed.data.contentJson) return parsed.data.content.trim() ? parsed : { success: false as const };
   try {
     const document = parseRichDocument(JSON.parse(parsed.data.contentJson));
     if (!document) return { success: false as const };
