@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01
+
+- Added a regression that rejects an orphaned pending comment reply if its parent is no longer approved. The test uses isolated browser throttle state while leaving the anti-abuse policy unchanged (`17e2958`).
+- Expanded analytics period comparisons with archived-aware poem views, active reading time, and completion estimates. Added synthetic isolated daily-archive coverage for the previous-period completion calculation; full cross-browser CI is pending.
+
 ## Unreleased — source-only continuation
 - Added optional, isolated reader account authentication, private saved-poem lists, email verification and password-reset flows that fail closed until SMTP is configured, account deletion, session revocation, and scheduler cleanup. Added reader-account browser regression coverage and an additive Prisma migration. Validation/CI pending.
 - Added one-level moderated public comment replies with an additive self-relation migration. Replies remain pending until approval, and approval verifies that the parent is still approved.

@@ -194,18 +194,27 @@ export async function analyticsComparison(from: Date | null, to: Date) {
   const previousFrom = new Date(from.getTime() - duration);
   const previous = { gte: previousFrom, lt: from };
   const aggregateDays = analyticsAggregateDayRange(previousFrom, from);
-  const [visitors, sessions, pageViews, archived] = await Promise.all([
+  const [visitors, sessions, pageViews, poemViews, activeSeconds, completions, archived] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: previous } }),
     db.analyticsSession.count({ where: { startedAt: previous } }),
     db.analyticsPageView.count({ where: { arrivedAt: previous } }),
-    db.analyticsDailyAggregate.groupBy({ by: ["kind"], where: { day: aggregateDays }, _sum: { count: true } }),
+    db.analyticsPageView.count({ where: { arrivedAt: previous, category: "poem" } }),
+    db.analyticsSession.aggregate({ where: { startedAt: previous }, _sum: { activeSeconds: true } }),
+    db.analyticsEvent.count({ where: { type: "scroll_100", poemId: { not: null }, occurredAt: previous } }),
+    db.analyticsDailyAggregate.groupBy({ by: ["kind"], where: { day: aggregateDays }, _sum: { count: true, activeSeconds: true } }),
   ]);
-  const archivedByKind = new Map(archived.map((item) => [item.kind, Number(item._sum.count ?? BigInt(0))]));
+  const archivedByKind = new Map(archived.map((item) => [item.kind, {
+    count: Number(item._sum.count ?? BigInt(0)),
+    activeSeconds: Number(item._sum.activeSeconds ?? BigInt(0)),
+  }]));
   const days = analyticsDetailRetentionDays((await db.analyticsSetting.findUnique({ where: { key: "detail_retention_days" }, select: { value: true } }))?.value);
   const retentionCutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   return {
     visitors: uniqueComparisonIsComplete(previousFrom, retentionCutoff) ? visitors : undefined,
-    sessions: mergeRetainedAndArchived(sessions, archivedByKind.get("source") ?? 0),
-    pageViews: mergeRetainedAndArchived(pageViews, archivedByKind.get("page") ?? 0),
+    sessions: mergeRetainedAndArchived(sessions, archivedByKind.get("source")?.count ?? 0),
+    pageViews: mergeRetainedAndArchived(pageViews, archivedByKind.get("page")?.count ?? 0),
+    poemViews: mergeRetainedAndArchived(poemViews, archivedByKind.get("poem")?.count ?? 0),
+    activeSeconds: mergeRetainedAndArchived(activeSeconds._sum.activeSeconds ?? 0, archivedByKind.get("source")?.activeSeconds ?? 0),
+    completions: mergeRetainedAndArchived(completions, archivedByKind.get("completion")?.count ?? 0),
   };
 }

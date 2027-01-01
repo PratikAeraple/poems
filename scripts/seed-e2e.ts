@@ -14,6 +14,22 @@ async function main() {
   await db.reader.upsert({ where: { email: "reader-test@example.invalid" }, update: { displayName: "Synthetic Reader", verifiedAt: new Date(), disabledAt: null }, create: { email: "reader-test@example.invalid", displayName: "Synthetic Reader", passwordHash: await argon2.hash("test-reader-password-123!", { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 }), verifiedAt: new Date() } });
   await db.reader.upsert({ where: { email: "reader-other@example.invalid" }, update: { displayName: "Other Synthetic Reader", verifiedAt: new Date(), disabledAt: null }, create: { email: "reader-other@example.invalid", displayName: "Other Synthetic Reader", passwordHash: await argon2.hash("test-reader-password-123!", { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 }), verifiedAt: new Date() } });
   const poem = await db.poem.upsert({ where: { slug: "test-poem-synthetic" }, update: {}, create: { title: "A Synthetic Test Poem", slug: "test-poem-synthetic", content: "Only a fixture,\nfor the automated test.\n\nNot written for production.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });
+  const comparisonInstant = new Date(Date.now() - 45 * 24 * 60 * 60_000);
+  const comparisonParts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(comparisonInstant);
+  const comparisonDate = `${comparisonParts.find((part) => part.type === "year")?.value}-${comparisonParts.find((part) => part.type === "month")?.value}-${comparisonParts.find((part) => part.type === "day")?.value}`;
+  const comparisonDay = new Date(`${comparisonDate}T00:00:00.000Z`);
+  for (const aggregate of [
+    { kind: "source", dimensionKey: "direct", count: 2, activeSeconds: 120 },
+    { kind: "page", dimensionKey: "/poems/test-poem-synthetic", count: 4, activeSeconds: 160 },
+    { kind: "poem", dimensionKey: poem.id, count: 3, activeSeconds: 120 },
+    { kind: "completion", dimensionKey: poem.id, count: 2, activeSeconds: 0 },
+  ]) {
+    await db.analyticsDailyAggregate.upsert({
+      where: { day_kind_dimensionKey: { day: comparisonDay, kind: aggregate.kind, dimensionKey: aggregate.dimensionKey } },
+      update: { count: BigInt(aggregate.count), activeSeconds: BigInt(aggregate.activeSeconds) },
+      create: { day: comparisonDay, kind: aggregate.kind, dimensionKey: aggregate.dimensionKey, count: BigInt(aggregate.count), activeSeconds: BigInt(aggregate.activeSeconds) },
+    });
+  }
   const category = await db.category.upsert({ where: { slug: "synthetic-test-category" }, update: { isVisible: true }, create: { title: "Synthetic Test Category", slug: "synthetic-test-category", description: "An isolated browser fixture." } });
   const tag = await db.tag.upsert({ where: { slug: "synthetic-test-tag" }, update: {}, create: { title: "Synthetic Test Tag", slug: "synthetic-test-tag" } });
   await db.poemCategory.upsert({ where: { poemId_categoryId: { poemId: poem.id, categoryId: category.id } }, update: {}, create: { poemId: poem.id, categoryId: category.id } });

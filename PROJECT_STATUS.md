@@ -7,6 +7,7 @@ Updated: 2027-01-01 (America/Toronto)
 - Current pushed source is `7bd3c11` (`main`). CI `53208825622` passed lint, typecheck, 90 unit tests, additive migration, Chromium/Firefox/WebKit, Compose and production-image runtime smoke. It includes account deletion cascade coverage and one-level moderated replies.
 - CI `53209394000` exposed a reply E2E collision with the existing per-browser comment throttle, not an application failure. The test is isolated into another context and product throttling remains unchanged. Run `53209947766` is validating that commit.
 - Current local test addition verifies an approved parent becoming rejected prevents approval or public rendering of a pending reply. Lint, typecheck, all 90 unit tests and `git diff --check` pass locally.
+- Commit `17e2958` pushes this reply-parent regression; CI `53210292137` is validating it. An additional uncommitted Phase 3 batch adds archive-aware previous-period poem-view, active-reading and completion comparisons with an isolated aggregate fixture; 91 local unit tests and the production build pass, and cross-browser Actions will validate the database-backed view.
 - Continue source-only work; do not run production deployment. Owner will use the release script after this development goal is complete.
 
 ## Current source checkpoint — 2027-01-01
