@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Extension, type Editor } from "@tiptap/core";
+import { Extension, Node, type Editor } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -35,13 +35,31 @@ const WritingBlockLayout = Extension.create({
     } }];
   },
 });
+const PoemImage = Node.create({
+  name: "poemImage",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes() {
+    return { src: { default: "" }, alt: { default: "" }, caption: { default: "" } };
+  },
+  parseHTML() { return [{ tag: 'figure[data-poem-image="true"]', getAttrs: (element) => ({ src: (element as HTMLElement).querySelector("img")?.getAttribute("src") ?? "", alt: (element as HTMLElement).querySelector("img")?.getAttribute("alt") ?? "", caption: (element as HTMLElement).querySelector("figcaption")?.textContent ?? "" }) }]; },
+  renderHTML({ node }) {
+    const src = typeof node.attrs.src === "string" && /^\/api\/media\/[a-z0-9]{20,30}$/.test(node.attrs.src) ? node.attrs.src : "";
+    const alt = typeof node.attrs.alt === "string" ? node.attrs.alt.slice(0, 300) : "";
+    const caption = typeof node.attrs.caption === "string" ? node.attrs.caption.slice(0, 500) : "";
+    return ["figure", { "data-poem-image": "true" }, ["img", { src, alt, loading: "lazy" }], ...(caption ? [["figcaption", {}, caption]] : [])];
+  },
+});
 
-export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran", recoveryKey = "new" }: { initialText?: string; initialDocument?: unknown; authorName?: string; recoveryKey?: string }) {
+export type WritingMediaChoice = { id: string; name: string; altText: string; caption: string; isPublic: boolean };
+export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran", recoveryKey = "new", mediaAssets = [] }: { initialText?: string; initialDocument?: unknown; authorName?: string; recoveryKey?: string; mediaAssets?: WritingMediaChoice[] }) {
   const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
   const initialStats = writingStats(plainTextFromRich(initial));
   const [stats, setStats] = useState(initialStats);
   const [findOpen, setFindOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const [selectedMediaId, setSelectedMediaId] = useState("");
   const [previewMode, setPreviewMode] = useState<"off" | "desktop" | "phone">("off");
   const [previewDark, setPreviewDark] = useState(false);
   const [previewTitle, setPreviewTitle] = useState("");
@@ -53,7 +71,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [findMessage, setFindMessage] = useState("");
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), Underline, TextStyle, WritingTypography, WritingBlockLayout, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
+    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), PoemImage, Underline, TextStyle, WritingTypography, WritingBlockLayout, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
     content: initial,
     editorProps: { attributes: { class: "writing-studio-content", spellcheck: "true", "aria-label": "Poem writing area" } },
     onUpdate: ({ editor: current }) => {
@@ -221,6 +239,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         {button("Title case selection", false, () => transformSelection("title"))}
         <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => { setFindOpen((open) => !open); setMobileToolsOpen(false); }}>Find and replace</button>
       </div>
+      {mediaAssets.length ? <div className="writing-tools-group writing-media-group" aria-label="Insert image"><label className="sr-only" htmlFor="writing-media-choice">Image from media library</label><select id="writing-media-choice" aria-label="Image from media library" value={selectedMediaId} onChange={(event) => setSelectedMediaId(event.target.value)}><option value="">Choose a media image</option>{mediaAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}{asset.isPublic ? " · public" : " · private"}</option>)}</select><button className="writing-tool" type="button" disabled={!selectedMediaId} onClick={() => { const asset = mediaAssets.find((item) => item.id === selectedMediaId); if (!asset) return; editor.chain().focus().insertContent({ type: "poemImage", attrs: { src: `/api/media/${asset.id}`, alt: asset.altText, caption: asset.caption } }).run(); }}>Insert image</button></div> : null}
     </div>
     {findOpen ? <section className="writing-find-panel" aria-label="Find and replace in writing"><label>Find exact text<input aria-label="Find in writing" value={findText} maxLength={500} onChange={(event) => { setFindText(event.target.value); setFindMessage(""); }} /></label><label>Replace with<input aria-label="Replace writing text" value={replacementText} maxLength={500} onChange={(event) => setReplacementText(event.target.value)} /></label><div><button className="button secondary" type="button" onClick={findNext}>Find next</button><button className="button secondary" type="button" onClick={replaceCurrent}>Replace</button><button className="button secondary" type="button" onClick={replaceAll}>Replace all</button><button className="text-link" type="button" onClick={() => setFindOpen(false)}>Close</button></div><p aria-live="polite">{findMessage || "Searches exact text within each formatted text run."}</p></section> : null}
     <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />

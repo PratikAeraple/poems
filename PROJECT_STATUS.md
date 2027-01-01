@@ -168,7 +168,7 @@ Private messages are stored in an additive database model. Public submissions ar
 
 ## Operations source additions
 
-The in-progress source adds `/admin/system/health` and `/admin/system/backups`. They report only application-visible DB and worker facts plus a sanitized backup verification record. Compose shares `/opt/poems/run` with the app mounted read-only; the scheduler writes its heartbeat, and the host backup unit publishes metadata without exposing keys or archives. `deploy.sh` preserves the prior project unit before refreshing it. Actual host status remains unverified until the owner runs the release. Media backup is not implemented.
+The in-progress source adds `/admin/system/health` and `/admin/system/backups`. They report only application-visible DB and worker facts plus a sanitized backup verification record. Compose shares `/opt/poems/run` with the app mounted read-only; the scheduler writes its heartbeat, and the host backup unit publishes metadata without exposing keys or archives. `deploy.sh` preserves the prior project unit before refreshing it. Actual host status remains unverified until the owner runs the release. The current source adds encrypted media snapshots and isolated media restore checks; this has not been applied to production.
 
 - Latest local source checkpoint (2027-01-01): fixed the mobile toolbar E2E sequence so paragraph controls are reopened before use, corrected the author-archive E2E to verify the fixture's current source (revision preservation is unit-tested separately), and compacted the admin role label on narrow phones without hiding it from assistive technology. Lint, TypeScript, 65 unit tests, and production build pass locally. A prior Actions run is still being observed; the new batch awaits push/CI. Production is not touched.
 - Analytics continuation: device, traffic-source, and poem sections now add accessible horizontal SVG breakdowns based on the actual filtered database result rows, with a text summary and detailed table retained. A Playwright check asserts the source chart is exposed as an accessible image. Local lint/typecheck, 65 unit tests, and build pass; cross-browser Actions pending.
@@ -177,3 +177,10 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 - Final editor regression follow-up: after the 2027-01-01 cross-browser job proved the selected text belonged to the last stanza, the E2E now explicitly clicks the last verse and places the caret before heading/inline formatting. New CI will validate it. Per-poem protection override source is also extended locally; tests pass outside the browser run.
 - Deployment-source hardening: `scripts/deploy.sh` now requires curl before mutation, polls public `/api/healthz` after internal service health, rolls the app back if public HTTPS does not recover, and asserts the backup timer is enabled and active. Only shell syntax is tested locally; owner-run deployment remains intentionally unperformed.
 - Protection E2E selector now targets the specific copy-warning notification rather than matching multiple status regions.
+
+
+## Latest source-only checkpoint — 2027-01-01
+
+- Commit `1e0362c` added the private-by-default media library and encrypted media snapshots. GitHub Actions `53180586179` passed migration, lint, typecheck, unit tests, audit, production build and the media upload browser test; it failed at an editor E2E step that expected an already-collapsed mobile toolbar to be open.
+- Follow-up source adds structured media image nodes to the Tiptap editor, alt/caption rendering with internal-path validation, publish/schedule/revision checks for public media, a guard against privatizing referenced public/scheduled media, and an updated editor E2E state sequence. Local lint, typecheck and 68 unit tests pass; this follow-up awaits full Actions validation.
+- Production remains unchanged. This session is source development only; the owner will perform the later deployment.

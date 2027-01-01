@@ -358,7 +358,6 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Replace", exact: true }).click();
   await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
   await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "Close formatting tools" }).click();
   const finalVerse = editor.locator("p").last();
   await finalVerse.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   await finalVerse.click();

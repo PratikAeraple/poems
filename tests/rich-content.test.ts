@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem } from "../src/lib/rich-content";
+import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem, richMediaIds } from "../src/lib/rich-content";
 
 test("legacy multilingual line and stanza formatting round trips exactly", () => {
   const text = "ਪਹਿਲੀ ਲਾਈਨ\nਦੂਜੀ ਲਾਈਨ\n\nएक और पंक्ति\n\nاردو — خیال";
@@ -63,4 +63,17 @@ test("unsupported nodes, unsafe styles, links, and excessive text are rejected",
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "safe", marks: [{ type: "textStyle", attrs: { fontFamily: "url(javascript:alert(1))" } }] }] }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "x".repeat(60_001) }] }] }), null);
+});
+
+test("structured poem images accept only internal media references and render safe captions", () => {
+  const content = parseRichDocument({ type: "doc", content: [{ type: "poemImage", attrs: { src: "/api/media/clx0123456789abcdefghijkl", alt: "A quiet sky", caption: "After the rain" } }] });
+  assert.ok(content);
+  assert.deepEqual(richMediaIds(content), ["clx0123456789abcdefghijkl"]);
+  assert.equal(plainTextFromRich(content), "[Image: After the rain]");
+  const rendered = renderToStaticMarkup(createElement(RichPoem, { document: content }));
+  assert.match(rendered, /<figure class="poem-inline-image">/);
+  assert.match(rendered, /alt="A quiet sky"/);
+  assert.match(rendered, /After the rain/);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "poemImage", attrs: { src: "https://outside.invalid/photo.png", alt: "", caption: "" } }] }), null);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "poemImage", attrs: { src: "/api/media/clx0123456789abcdefghijkl", alt: "", caption: "", onError: "alert(1)" } }] }), null);
 });

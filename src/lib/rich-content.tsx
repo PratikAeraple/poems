@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 type Mark = { type: string; attrs?: Record<string, unknown> };
 export type RichNode = { type: string; text?: string; attrs?: Record<string, unknown>; marks?: Mark[]; content?: RichNode[] };
 export type RichDocument = { type: "doc"; content: RichNode[] };
 
-const blockTypes = new Set(["paragraph", "heading", "blockquote", "bulletList", "orderedList", "listItem", "horizontalRule"]);
+const blockTypes = new Set(["paragraph", "heading", "blockquote", "bulletList", "orderedList", "listItem", "horizontalRule", "poemImage"]);
 const marks = new Set(["bold", "italic", "underline", "strike", "superscript", "subscript", "textStyle", "highlight"]);
 const safeFont = /^[A-Za-z0-9 ,'-]{1,80}$/;
 const safeColor = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{1,24})$/;
@@ -36,9 +37,12 @@ export function parseRichDocument(value: unknown): RichDocument | null {
       return textSize <= 60_000 && (!node.marks || node.marks.every(validMark));
     }
     if (node.type === "hardBreak" || node.type === "horizontalRule") return !node.content;
+    if (node.type === "poemImage") return Object.keys(node.attrs ?? {}).every((key) => ["src", "alt", "caption"].includes(key)) && typeof node.attrs?.src === "string" && /^\/api\/media\/[a-z0-9]{20,30}$/.test(node.attrs.src) && typeof node.attrs.alt === "string" && node.attrs.alt.length <= 300 && typeof node.attrs.caption === "string" && node.attrs.caption.length <= 500 && !node.content;
     if (!blockTypes.has(node.type) || (node.content && (!Array.isArray(node.content) || !node.content.every((child) => validate(child, depth + 1))))) return false;
     const attrs = node.attrs ?? {};
-    if (!attrs || typeof attrs !== "object" || Array.isArray(attrs) || Object.keys(attrs).some((key) => !["level", "textAlign", "start", "lineSpacing", "indentLevel"].includes(key))) return false;
+    if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) return false;
+    if (node.type === "poemImage") return true;
+    if (Object.keys(attrs).some((key) => !["level", "textAlign", "start", "lineSpacing", "indentLevel"].includes(key))) return false;
     if (attrs.textAlign !== undefined && attrs.textAlign !== null && !["left", "right", "center", "justify"].includes(String(attrs.textAlign))) return false;
     if (attrs.lineSpacing !== undefined && attrs.lineSpacing !== null && (typeof attrs.lineSpacing !== "string" || !safeLineSpacing.has(attrs.lineSpacing))) return false;
     if (attrs.indentLevel !== undefined && (!Number.isInteger(attrs.indentLevel) || Number(attrs.indentLevel) < 0 || Number(attrs.indentLevel) > 6)) return false;
@@ -53,11 +57,25 @@ export function parseRichDocument(value: unknown): RichDocument | null {
 export function plainTextFromRich(document: RichDocument): string {
   const inlineText = (node: RichNode): string => node.type === "text" ? node.text ?? "" : node.type === "hardBreak" ? "\n" : (node.content ?? []).map(inlineText).join("");
   return document.content.map((node) => {
+    if (node.type === "poemImage") return node.attrs?.caption ? `[Image: ${node.attrs.caption}]` : "[Image]";
     if (node.type === "horizontalRule") return "---";
     if (node.type === "bulletList" || node.type === "orderedList") return (node.content ?? []).map((item, index) => `${node.type === "bulletList" ? "• " : `${index + 1}. `}${(item.content ?? []).map(inlineText).join("")}`).join("\n");
     if (node.type === "blockquote") return (node.content ?? []).map(inlineText).join("\n");
     return inlineText(node);
   }).join("\n\n");
+}
+
+export function richMediaIds(document: RichDocument): string[] {
+  const ids = new Set<string>();
+  const visit = (node: RichNode) => {
+    if (node.type === "poemImage" && typeof node.attrs?.src === "string") {
+      const match = /^\/api\/media\/([a-z0-9]{20,30})$/.exec(node.attrs.src);
+      if (match) ids.add(match[1]);
+    }
+    node.content?.forEach(visit);
+  };
+  document.content.forEach(visit);
+  return [...ids];
 }
 
 export function legacyTextToRich(text: string): RichDocument {
@@ -82,6 +100,11 @@ function renderNode(node: RichNode, key: string): ReactNode {
   const children = (node.content ?? []).map((child, index) => renderNode(child, `${key}-${index}`));
   const attrs = node.attrs ?? {};
   switch (node.type) {
+    case "poemImage": {
+      const src = typeof attrs.src === "string" && /^\/api\/media\/[a-z0-9]{20,30}$/.test(attrs.src) ? attrs.src : null;
+      if (!src) return null;
+      return <figure className="poem-inline-image" key={key}><Image src={src} alt={typeof attrs.alt === "string" ? attrs.alt : ""} width={1200} height={800} unoptimized />{typeof attrs.caption === "string" && attrs.caption ? <figcaption>{attrs.caption}</figcaption> : null}</figure>;
+    }
     case "paragraph": return <p key={key} style={{ textAlign: typeof attrs.textAlign === "string" ? attrs.textAlign as "left" | "right" | "center" | "justify" : undefined, lineHeight: typeof attrs.lineSpacing === "string" && safeLineSpacing.has(attrs.lineSpacing) ? attrs.lineSpacing : undefined, marginInlineStart: Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `${attrs.indentLevel}em` : undefined }}>{children}</p>;
     case "heading": { const level = Number(attrs.level); const style = { textAlign: typeof attrs.textAlign === "string" ? attrs.textAlign as "left" | "right" | "center" | "justify" : undefined, lineHeight: typeof attrs.lineSpacing === "string" && safeLineSpacing.has(attrs.lineSpacing) ? attrs.lineSpacing : undefined, marginInlineStart: Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `${attrs.indentLevel}em` : undefined }; if (level === 1) return <h1 key={key} style={style}>{children}</h1>; if (level === 2) return <h2 key={key} style={style}>{children}</h2>; if (level === 3) return <h3 key={key} style={style}>{children}</h3>; if (level === 4) return <h4 key={key} style={style}>{children}</h4>; if (level === 5) return <h5 key={key} style={style}>{children}</h5>; return <h6 key={key} style={style}>{children}</h6>; }
     case "blockquote": return <blockquote key={key}>{children}</blockquote>;

@@ -125,3 +125,4 @@
 - Made the mobile multilingual editor formatting regression deterministic by targeting the final verse before applying heading and superscript/subscript marks.
 - Strengthened the owner-run release deployment gate with an outside-in HTTPS health check and backup-timer state assertions; documented the checks without executing production deployment.
 - Scoped the per-poem copy-warning E2E assertion to its notification component.
+- Connected the media library to the Tiptap writing studio using structured, allowlisted internal image nodes, alt text and captions; public publication checks that referenced media is explicitly public, and public/scheduled media cannot be made private while referenced.
