@@ -219,7 +219,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         {button("Uppercase", false, () => transformSelection("upper"))}
         {button("Lowercase", false, () => transformSelection("lower"))}
         {button("Title case selection", false, () => transformSelection("title"))}
-        <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => setFindOpen((open) => !open)}>Find and replace</button>
+        <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => { setFindOpen((open) => !open); setMobileToolsOpen(false); }}>Find and replace</button>
       </div>
     </div>
     {findOpen ? <section className="writing-find-panel" aria-label="Find and replace in writing"><label>Find exact text<input aria-label="Find in writing" value={findText} maxLength={500} onChange={(event) => { setFindText(event.target.value); setFindMessage(""); }} /></label><label>Replace with<input aria-label="Replace writing text" value={replacementText} maxLength={500} onChange={(event) => setReplacementText(event.target.value)} /></label><div><button className="button secondary" type="button" onClick={findNext}>Find next</button><button className="button secondary" type="button" onClick={replaceCurrent}>Replace</button><button className="button secondary" type="button" onClick={replaceAll}>Replace all</button><button className="text-link" type="button" onClick={() => setFindOpen(false)}>Close</button></div><p aria-live="polite">{findMessage || "Searches exact text within each formatted text run."}</p></section> : null}

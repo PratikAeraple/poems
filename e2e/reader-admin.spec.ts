@@ -3,6 +3,9 @@ import { mkdir } from "node:fs/promises";
 import * as OTPAuth from "otpauth";
 
 test("public reading and owner dashboard remain legible across viewport classes", async ({ page }) => {
+  const anonymousAdminSearch = await page.request.get("/api/admin/search?q=synthetic", { maxRedirects: 0 });
+  expect(anonymousAdminSearch.status()).toBe(307);
+  expect(anonymousAdminSearch.headers().location).toContain("/admin/login");
   const appErrors: string[] = [];
   const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message);
   page.on("pageerror", (error) => { if (!isCancelledWebKitPrefetch(error.message)) appErrors.push(error.message); });
@@ -104,6 +107,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".admin-content h2")).toHaveText("System health");
   await expect(page.getByText("Database", { exact: true })).toBeVisible();
   await page.goto("/admin");
+  await page.getByRole("button", { name: "Search poems and collections" }).click();
+  await page.getByRole("textbox", { name: "Search poems and collections" }).fill("Synthetic");
+  await expect(page.getByRole("link", { name: /A Synthetic Test Poem/ })).toBeVisible();
+  await page.keyboard.press("Escape");
   const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "poems-test-session");
   expect(sessionCookie?.httpOnly).toBe(true);
   expect(sessionCookie?.sameSite).toBe("Strict");
@@ -325,6 +332,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".writing-preview-frame")).toHaveCount(0);
   await expect(page.locator(".writing-status")).toContainText("7 words");
   await expect(page.locator(".writing-status")).toContainText("2 stanzas");
+  await page.locator(".writing-mobile-toolbar-toggle").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Formatting tools" }).click();
   await page.getByRole("button", { name: "Find and replace" }).click();
   await page.getByLabel("Find in writing").fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");

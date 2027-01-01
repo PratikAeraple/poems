@@ -46,6 +46,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 6 — website and customization
 
 - [TESTED] Existing public literary site, dynamic Simran branding settings, responsive admin shell and public poem/collection/search routes.
+- [IMPLEMENTED] Administrator shell now has a global keyboard-search launcher for poems/collections, using a server-authorized bounded/no-store endpoint and real records; collection search accepts the launcher target. Mobile Find and Replace closes the expanded sticky toolbar so its controls are reachable. Browser regression added; CI pending.
 - [TODO] Broader reading controls, reading progress, richer public page polish, complete appearance controls/live preview, customizable dashboard widgets.
 - [IN PROGRESS] Public reading controls now provide bounded, in-page font-size and line-spacing preferences plus an accessible page-progress bar. Local test/build checks pass; cross-browser verification is pending.
 - [IN PROGRESS] Writing blocks support allowlisted line spacing and up to six logical indent levels, with matching safe public rendering and validation tests. Browser tests assert the stored editor styles; CI is pending.
@@ -139,3 +140,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Latest checkpoint
 
 - 2027-01-01: CI `53172767099` confirmed the prior book title/move selector fixes and failed on a count expectation after intentionally adding a second poem snapshot plus mobile appearance-select intrinsic width. The E2E now expects two entries and select/form children are width-bounded. Added read-only owner admin health/backup pages, heartbeat and verified-backup status handoff, and restricted app/scheduler runtime mounts. `npm run lint`, `typecheck`, 65 unit tests, shell checks, audit, and build pass; a dynamic filesystem tracing warning was fixed. Operations batch has not yet reached CI. Next: commit/push, verify CI, then resume reader accounts/media or other remaining source work.
+
+- 2027-01-01: Browser follow-up found mobile Find/Replace controls covered by the expanded sticky toolbar. Opening Find/Replace now collapses the formatting group. Added authenticated global search over poem/collection labels, bounded no-store endpoint, keyboard shortcut, focus trap and collection search target; automated authorization and workflow assertions added.

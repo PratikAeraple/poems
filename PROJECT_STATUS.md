@@ -34,6 +34,10 @@ No newly deployed production revision is claimed. Deployment is intentionally le
 
 Source work is continuing; the owner will handle production deployment separately. A local source batch adds `/admin/system/health` and `/admin/system/backups`, read-only runtime status records for scheduler heartbeat and verified encrypted DB snapshot metadata, and a `POEMS_RELEASE_REVISION` value. It does not expose host commands, keys, archives, or production data to the app. Local lint/typecheck, 65 unit tests, shell checks, audit, and build pass. Build tracing warnings for the two fixed host status paths have been removed. GitHub Actions still needs to verify this batch and the corrected book/mobile assertions. Production remains unchanged.
 
+## Current source follow-up — admin search and mobile editor
+
+The administrator header now has an authenticated global search palette for poems and collections, including keyboard invocation and bounded server-side results. Collection search accepts the palette target. Opening Find/Replace closes the compact mobile formatting toolbar; CI had shown the sticky toolbar intercepted the panel. Anonymous-route rejection and browser workflow checks were added. Local checks are in progress; production is unchanged.
+
 ## Current phase
 
 Source work continues across Phases 3–10 and is not deployed. Current batch adds a private contact inbox and corrects two CI-reported responsive/manuscript test failures. Existing Phase 2 source remains present. No production database or container was changed in this work.
