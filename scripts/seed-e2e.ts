@@ -12,6 +12,10 @@ async function main() {
   const secret = OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP");
   const admin = await db.admin.upsert({ where: { email: "test-owner@example.invalid" }, update: {}, create: { email: "test-owner@example.invalid", displayName: "Test Owner", passwordHash: await argon2.hash("not-a-production-password-123", { type: argon2.argon2id }), totpSecretCipher: encryptSecret(secret.base32) } });
   const poem = await db.poem.upsert({ where: { slug: "test-poem-synthetic" }, update: {}, create: { title: "A Synthetic Test Poem", slug: "test-poem-synthetic", content: "Only a fixture,\nfor the automated test.\n\nNot written for production.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });
+  const category = await db.category.upsert({ where: { slug: "synthetic-test-category" }, update: { isVisible: true }, create: { title: "Synthetic Test Category", slug: "synthetic-test-category", description: "An isolated browser fixture." } });
+  const tag = await db.tag.upsert({ where: { slug: "synthetic-test-tag" }, update: {}, create: { title: "Synthetic Test Tag", slug: "synthetic-test-tag" } });
+  await db.poemCategory.upsert({ where: { poemId_categoryId: { poemId: poem.id, categoryId: category.id } }, update: {}, create: { poemId: poem.id, categoryId: category.id } });
+  await db.poemTag.upsert({ where: { poemId_tagId: { poemId: poem.id, tagId: tag.id } }, update: {}, create: { poemId: poem.id, tagId: tag.id } });
   for (const project of ["chromium", "firefox", "webkit"]) {
     const slug = `test-poem-protection-${project}`;
     await db.poem.upsert({ where: { slug }, update: { protectionOverride: Prisma.DbNull }, create: { title: `Synthetic protection fixture ${project}`, slug, content: "This synthetic poem checks its own protection override.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });

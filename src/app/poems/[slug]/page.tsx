@@ -11,12 +11,13 @@ import { PoemLikeButton } from "@/components/poem-like-button";
 import { ReadingExperience } from "@/components/reading-experience";
 import { PoemComments } from "@/components/poem-comments";
 import { SavePoemButton } from "@/components/save-poem-button";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 async function findPoem(slug: string) {
-  return db.poem.findFirst({ where: { slug, status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: new Date() } } });
+  return db.poem.findFirst({ where: { slug, status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: new Date() } }, include: { categoryLinks: { where: { category: { isVisible: true } }, include: { category: { select: { title: true, slug: true } } } }, tagLinks: { include: { tag: { select: { title: true, slug: true } } } } } });
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,5 +35,5 @@ export default async function PoemPage({ params }: Props) {
   const rich = parseRichDocument(poem.contentJson);
   const effectiveProtection = effectivePoemProtection(protection, poem.protectionOverride);
   const publicComments = comments.map((comment) => ({ ...comment, createdAt: comment.createdAt.toISOString(), createdAtLabel: new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(comment.createdAt) }));
-  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p><ReadingExperience><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} year={new Date().getFullYear()} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`} settings={effectiveProtection}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem></ReadingExperience><div className="poem-actions"><PoemLikeButton slug={poem.slug} /><SavePoemButton slug={poem.slug} title={poem.title} /></div><PoemComments slug={poem.slug} comments={publicComments} /><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
+  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p>{poem.categoryLinks.length || poem.tagLinks.length ? <nav className="poem-taxonomy-links" aria-label="Browse related writing">{poem.categoryLinks.map(({ category }) => <Link key={`category:${category.slug}`} href={`/categories/${category.slug}`}>{category.title}</Link>)}{poem.tagLinks.map(({ tag }) => <Link key={`tag:${tag.slug}`} href={`/poems?tag=${encodeURIComponent(tag.slug)}`}>#{tag.title}</Link>)}</nav> : null}<ReadingExperience><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} year={new Date().getFullYear()} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`} settings={effectiveProtection}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem></ReadingExperience><div className="poem-actions"><PoemLikeButton slug={poem.slug} /><SavePoemButton slug={poem.slug} title={poem.title} /></div><PoemComments slug={poem.slug} comments={publicComments} /><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
 }

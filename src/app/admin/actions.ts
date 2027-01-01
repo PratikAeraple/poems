@@ -95,6 +95,8 @@ const poemSchema = z.object({
   writingType: z.enum(["poem", "shayari", "thought", "letter", "story", "quote", "other"]),
   excerpt: z.string().max(320).optional(),
   collectionIds: z.array(z.string().min(1).max(32)).max(40),
+  categoryIds: z.array(z.string().min(1).max(32)).max(40),
+  tagIds: z.array(z.string().min(1).max(32)).max(80),
   scheduledAt: z.string().optional(),
   intent: z.enum(["draft", "publish", "schedule"]),
 });
@@ -103,6 +105,8 @@ function parsePoemForm(formData: FormData) {
   const parsed = poemSchema.safeParse({
     ...Object.fromEntries(formData.entries()),
     collectionIds: [...new Set(formData.getAll("collectionIds").map(String))],
+    categoryIds: [...new Set(formData.getAll("categoryIds").map(String))],
+    tagIds: [...new Set(formData.getAll("tagIds").map(String))],
   });
   if (!parsed.success) return parsed;
   if (!parsed.data.contentJson) return parsed.data.content.trim() ? parsed : { success: false as const };
@@ -146,6 +150,8 @@ export async function savePoemAction(formData: FormData) {
   const scheduledAt = data.intent === "schedule" ? new Date(data.scheduledAt ?? "") : null;
   if (data.intent === "schedule" && (!scheduledAt || Number.isNaN(scheduledAt.getTime()) || scheduledAt <= new Date())) redirect("/admin/poems/new?error=schedule");
   if (data.collectionIds.length && await db.collection.count({ where: { id: { in: data.collectionIds } } }) !== data.collectionIds.length) redirect("/admin/poems/new?error=collection");
+  if (data.categoryIds.length && await db.category.count({ where: { id: { in: data.categoryIds } } }) !== data.categoryIds.length) redirect("/admin/poems/new?error=taxonomy");
+  if (data.tagIds.length && await db.tag.count({ where: { id: { in: data.tagIds } } }) !== data.tagIds.length) redirect("/admin/poems/new?error=taxonomy");
   const prior = await db.poem.findUnique({ where: { slug: data.slug } });
   if (prior) redirect("/admin/poems/new?error=slug");
   const status = data.intent === "publish" ? "PUBLISHED" : data.intent === "schedule" ? "SCHEDULED" : "DRAFT";
@@ -155,7 +161,7 @@ export async function savePoemAction(formData: FormData) {
   const digest = createHash("sha256").update(`${data.title}\0${revisionContent}`).digest("hex");
   const poem = await db.$transaction(async (tx) => {
     if (!await lockAndCheckMedia(tx, document ?? null, status !== "DRAFT")) return null;
-    const created = await tx.poem.create({ data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt, scheduledAt: status === "SCHEDULED" ? scheduledAt : null, collectionLinks: { create: data.collectionIds.map((collectionId) => ({ collectionId })) } } });
+    const created = await tx.poem.create({ data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt, scheduledAt: status === "SCHEDULED" ? scheduledAt : null, collectionLinks: { create: data.collectionIds.map((collectionId) => ({ collectionId })) }, categoryLinks: { create: data.categoryIds.map((categoryId) => ({ categoryId })) }, tagLinks: { create: data.tagIds.map((tagId) => ({ tagId })) } } });
     await tx.poemRevision.create({ data: { poemId: created.id, adminId: admin.id, version: 1, title: data.title, content: data.content, ...(document ? { contentJson: document as object } : {}), sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.publish" : status === "SCHEDULED" ? "poem.schedule" : "poem.create_draft", resource: "poem", resourceId: created.id } });
     return created;
@@ -177,6 +183,8 @@ export async function updatePoemAction(formData: FormData) {
   const scheduledAt = data.intent === "schedule" ? new Date(data.scheduledAt ?? "") : null;
   if (data.intent === "schedule" && (!scheduledAt || Number.isNaN(scheduledAt.getTime()) || scheduledAt <= new Date())) redirect(`/admin/poems/${id}/edit?error=schedule`);
   if (data.collectionIds.length && await db.collection.count({ where: { id: { in: data.collectionIds } } }) !== data.collectionIds.length) redirect(`/admin/poems/${id}/edit?error=collection`);
+  if (data.categoryIds.length && await db.category.count({ where: { id: { in: data.categoryIds } } }) !== data.categoryIds.length) redirect(`/admin/poems/${id}/edit?error=taxonomy`);
+  if (data.tagIds.length && await db.tag.count({ where: { id: { in: data.tagIds } } }) !== data.tagIds.length) redirect(`/admin/poems/${id}/edit?error=taxonomy`);
   const existing = await db.poem.findUnique({ where: { id } });
   if (!existing) redirect("/admin/poems?error=missing");
   const collision = await db.poem.findFirst({ where: { slug: data.slug, NOT: { id } } });
@@ -191,6 +199,10 @@ export async function updatePoemAction(formData: FormData) {
     if (result.count !== 1) return "conflict" as const;
     await tx.poemCollection.deleteMany({ where: { poemId: id } });
     if (data.collectionIds.length) await tx.poemCollection.createMany({ data: data.collectionIds.map((collectionId) => ({ poemId: id, collectionId })) });
+    await tx.poemCategory.deleteMany({ where: { poemId: id } });
+    if (data.categoryIds.length) await tx.poemCategory.createMany({ data: data.categoryIds.map((categoryId) => ({ poemId: id, categoryId })) });
+    await tx.poemTag.deleteMany({ where: { poemId: id } });
+    if (data.tagIds.length) await tx.poemTag.createMany({ data: data.tagIds.map((tagId) => ({ poemId: id, tagId })) });
     const latest = await tx.poemRevision.findFirst({ where: { poemId: id }, orderBy: { version: "desc" } });
     if (latest?.sha256 !== digest) await tx.poemRevision.create({ data: { poemId: id, adminId: admin.id, version: (latest?.version ?? 0) + 1, title: data.title, content: data.content, ...(document ? { contentJson: document as object } : {}), sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.update_published" : status === "SCHEDULED" ? "poem.reschedule" : "poem.update_draft", resource: "poem", resourceId: id } });
@@ -282,6 +294,87 @@ export async function deleteCollectionAction(formData: FormData) {
   revalidatePath("/collections");
   revalidatePath("/admin/collections");
   redirect("/admin/collections");
+}
+
+const categorySchema = z.object({ title: z.string().trim().min(1).max(120), slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), description: z.string().trim().max(2000) });
+const tagSchema = z.object({ title: z.string().trim().min(1).max(80), slug: z.string().trim().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) });
+
+export async function createCategoryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const parsed = categorySchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) redirect("/admin/categories?error=invalid");
+  try {
+    const category = await db.$transaction(async (tx) => {
+      const created = await tx.category.create({ data: parsed.data });
+      await tx.auditEvent.create({ data: { adminId: admin.id, action: "category.create", resource: "category", resourceId: created.id } });
+      return created;
+    });
+    revalidatePath("/categories"); revalidatePath("/poems");
+    redirect(`/admin/categories?created=${encodeURIComponent(category.slug)}`);
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    redirect("/admin/categories?error=slug");
+  }
+}
+
+export async function setCategoryVisibilityAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const visible = z.enum(["true", "false"]).safeParse(formData.get("visible"));
+  if (!id.success || !visible.success) redirect("/admin/categories?error=invalid");
+  await db.$transaction([
+    db.category.update({ where: { id: id.data }, data: { isVisible: visible.data === "true" } }),
+    db.auditEvent.create({ data: { adminId: admin.id, action: visible.data === "true" ? "category.show" : "category.hide", resource: "category", resourceId: id.data } }),
+  ]);
+  revalidatePath("/categories"); revalidatePath("/poems");
+  redirect("/admin/categories");
+}
+
+export async function deleteCategoryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  if (!id.success) redirect("/admin/categories?error=invalid");
+  await db.$transaction(async (tx) => {
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "category.delete", resource: "category", resourceId: id.data } });
+    await tx.category.delete({ where: { id: id.data } });
+  });
+  revalidatePath("/categories"); revalidatePath("/poems");
+  redirect("/admin/categories");
+}
+
+export async function createTagAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const parsed = tagSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) redirect("/admin/tags?error=invalid");
+  try {
+    const tag = await db.$transaction(async (tx) => {
+      const created = await tx.tag.create({ data: parsed.data });
+      await tx.auditEvent.create({ data: { adminId: admin.id, action: "tag.create", resource: "tag", resourceId: created.id } });
+      return created;
+    });
+    revalidatePath("/poems");
+    redirect(`/admin/tags?created=${encodeURIComponent(tag.slug)}`);
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    redirect("/admin/tags?error=slug");
+  }
+}
+
+export async function deleteTagAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  if (!id.success) redirect("/admin/tags?error=invalid");
+  await db.$transaction(async (tx) => {
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "tag.delete", resource: "tag", resourceId: id.data } });
+    await tx.tag.delete({ where: { id: id.data } });
+  });
+  revalidatePath("/poems");
+  redirect("/admin/tags");
 }
 
 export async function moderatePoemCommentAction(formData: FormData) {

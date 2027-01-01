@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — source-only continuation
+- Added normalized categories and tags with an additive PostgreSQL migration, audited administrator management, visibility controls, poem assignment in create/edit workflows, public library filtering, category pages, and sitemap entries. CI coverage exercises migration, browser CRUD, assignment, public filtering, and hidden-category access.
+- GitHub Actions run `53203039167` passed commit `1a53aad`, including the nullable Tiptap link-title regression fix and dashboard widget customization.
+
+
 ## Source development — 2027-01-01
 
 - The public poetry library now has server-side search, collection/language/writing-type/Toronto-year filters, stable sorting, and bounded pagination using only published public records. Browser assertions cover filtering and private fixture exclusion.

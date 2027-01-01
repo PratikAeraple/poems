@@ -67,15 +67,15 @@ model Admin {
 }
 
 model AdminNotification {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   adminId    String
-  kind       String   @db.VarChar(40)
-  resourceId String   @db.VarChar(100)
-  title      String   @db.VarChar(180)
-  href       String   @db.VarChar(300)
-  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  kind       String    @db.VarChar(40)
+  resourceId String    @db.VarChar(100)
+  title      String    @db.VarChar(180)
+  href       String    @db.VarChar(300)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
   readAt     DateTime? @db.Timestamptz(3)
-  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  admin      Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
 
   @@unique([adminId, kind, resourceId])
   @@index([adminId, readAt, createdAt])
@@ -135,6 +135,8 @@ model Poem {
   updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
   revisions          PoemRevision[]
   collectionLinks    PoemCollection[]
+  categoryLinks      PoemCategory[]
+  tagLinks           PoemTag[]
   likes              PoemLike[]
   comments           PoemComment[]
   bookEntries        BookEntry[]
@@ -282,6 +284,48 @@ model Collection {
   createdAt   DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
   poemLinks   PoemCollection[]
+}
+
+model Category {
+  id          String         @id @default(cuid())
+  title       String         @db.VarChar(120)
+  slug        String         @unique @db.VarChar(120)
+  description String         @default("") @db.Text
+  isVisible   Boolean        @default(true)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
+  poemLinks   PoemCategory[]
+
+  @@index([isVisible, title])
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  title     String    @db.VarChar(80)
+  slug      String    @unique @db.VarChar(80)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  poemLinks PoemTag[]
+}
+
+model PoemCategory {
+  poemId     String
+  categoryId String
+  poem       Poem     @relation(fields: [poemId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([poemId, categoryId])
+  @@index([categoryId, poemId])
+}
+
+model PoemTag {
+  poemId String
+  tagId  String
+  poem   Poem   @relation(fields: [poemId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([poemId, tagId])
+  @@index([tagId, poemId])
 }
 
 model PoemCollection {
