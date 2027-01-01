@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
 import { readBoundedJson } from "@/lib/bounded-json";
+import { notifyActiveAdministrators } from "@/lib/admin-notifications";
 
 export const dynamic = "force-dynamic";
 const cookieName = "poems-contact-browser";
@@ -38,7 +39,10 @@ export async function POST(request: Request) {
   const submitterHash = hashToken(token!);
   const recent = await db.privateMessage.findFirst({ where: { submitterHash, createdAt: { gt: new Date(Date.now() - 60_000) } }, select: { id: true } });
   if (recent) return NextResponse.json({ error: "message_rate_limited" }, { status: 429, headers: privateHeaders });
-  await db.privateMessage.create({ data: { displayName: parsed.data.name, email: parsed.data.email.trim().toLowerCase(), subject: parsed.data.subject, body: parsed.data.message, submitterHash } });
+  await db.$transaction(async (tx) => {
+    const message = await tx.privateMessage.create({ data: { displayName: parsed.data.name, email: parsed.data.email.trim().toLowerCase(), subject: parsed.data.subject, body: parsed.data.message, submitterHash }, select: { id: true } });
+    await notifyActiveAdministrators(tx, { kind: "private_message", resourceId: message.id, title: "A new private message is waiting in the inbox.", href: "/admin/messages?status=UNREAD" });
+  });
   const response = NextResponse.json({ submitted: true }, { status: 201, headers: privateHeaders });
   if (fresh) response.cookies.set(cookieName, token!, { httpOnly: true, secure: sessionCookieSecure(process.env.NODE_ENV, process.env.POEMS_TEST_MODE, requestHeaders.get("host")?.toLowerCase()), sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 365 });
   return response;

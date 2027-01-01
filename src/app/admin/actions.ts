@@ -73,6 +73,19 @@ export async function logoutAction() {
   redirect("/admin/login");
 }
 
+export async function markAdminNotificationsReadAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const rawId = formData.get("id");
+  const id = rawId === "all" ? "all" : z.string().min(1).max(32).safeParse(rawId);
+  if (id !== "all" && !id.success) redirect("/admin");
+  await db.adminNotification.updateMany({
+    where: { adminId: admin.id, readAt: null, ...(id === "all" ? {} : { id: id.data }) },
+    data: { readAt: new Date() },
+  });
+  revalidatePath("/admin", "layout");
+}
+
 const poemSchema = z.object({
   title: z.string().trim().min(1).max(180),
   slug: z.string().trim().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),

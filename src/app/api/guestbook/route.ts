@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
+import { notifyActiveAdministrators } from "@/lib/admin-notifications";
 
 export const dynamic = "force-dynamic";
 const cookieName = "poems-guestbook-browser";
@@ -38,7 +39,10 @@ export async function POST(request: Request) {
   const submitterHash = hashToken(token!);
   const recent = await db.guestbookEntry.findFirst({ where: { submitterHash, createdAt: { gt: new Date(Date.now() - 60_000) } }, select: { id: true } });
   if (recent) return NextResponse.json({ error: "entry_rate_limited" }, { status: 429, headers: privateHeaders });
-  await db.guestbookEntry.create({ data: { displayName: parsed.data.name, favouritePoem: parsed.data.favouritePoem || null, body: parsed.data.body, visibility: parsed.data.visibility, submitterHash } });
+  await db.$transaction(async (tx) => {
+    const entry = await tx.guestbookEntry.create({ data: { displayName: parsed.data.name, favouritePoem: parsed.data.favouritePoem || null, body: parsed.data.body, visibility: parsed.data.visibility, submitterHash }, select: { id: true } });
+    await notifyActiveAdministrators(tx, { kind: "pending_guestbook", resourceId: entry.id, title: "A guestbook entry is waiting for review.", href: "/admin/guestbook?status=PENDING" });
+  });
   const response = NextResponse.json({ submitted: true, pendingReview: true }, { status: 201, headers: privateHeaders });
   if (fresh) response.cookies.set(cookieName, token!, { httpOnly: true, secure: sessionCookieSecure(process.env.NODE_ENV, process.env.POEMS_TEST_MODE, requestHeaders.get("host")?.toLowerCase()), sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 365 });
   return response;

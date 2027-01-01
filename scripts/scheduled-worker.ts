@@ -42,6 +42,7 @@ async function maintainAnalyticsRetention() {
     await tx.analyticsSession.deleteMany({ where: { lastActiveAt: { lt: cutoff } } });
     await tx.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });
     await tx.analyticsVisitor.deleteMany({ where: { lastSeenAt: { lt: cutoff } } });
+    await tx.adminNotification.deleteMany({ where: { readAt: { lt: new Date(now.getTime() - 90 * 24 * 60 * 60_000) } } });
   });
   lastAnalyticsRetentionPolicy = policy;
 }

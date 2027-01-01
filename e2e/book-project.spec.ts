@@ -26,7 +26,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.getByRole("textbox", { name: "Title", exact: true }).fill(`${title} revised`);
   await page.getByRole("button", { name: "Save book details" }).click();
   await expect(page.locator(".admin-page-title h2")).toHaveText(`${title} revised`);
-  await page.getByLabel("Chapter title").fill("Letters never sent");
+  await page.getByLabel("Chapter title", { exact: true }).fill("Letters never sent");
   await page.getByRole("button", { name: "Add chapter" }).click();
   await expect(page.getByRole("heading", { name: "Letters never sent" })).toBeVisible();
   await page.getByLabel("Move A Synthetic Test Poem to chapter").selectOption({ label: "Letters never sent" });

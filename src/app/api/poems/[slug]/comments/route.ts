@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
+import { notifyActiveAdministrators } from "@/lib/admin-notifications";
 
 export const dynamic = "force-dynamic";
 const cookieName = "poems-comment-browser";
@@ -41,7 +42,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const submitterHash = hashToken(token!);
   const recent = await db.poemComment.findFirst({ where: { submitterHash, createdAt: { gt: new Date(Date.now() - 60_000) } }, select: { id: true } });
   if (recent) return NextResponse.json({ error: "comment_rate_limited" }, { status: 429, headers: privateHeaders });
-  await db.poemComment.create({ data: { poemId: poem.id, displayName: parsed.data.name, body: parsed.data.body, submitterHash, status: "PENDING" } });
+  await db.$transaction(async (tx) => {
+    const comment = await tx.poemComment.create({ data: { poemId: poem.id, displayName: parsed.data.name, body: parsed.data.body, submitterHash, status: "PENDING" }, select: { id: true } });
+    await notifyActiveAdministrators(tx, { kind: "pending_comment", resourceId: comment.id, title: "A poem comment is waiting for review.", href: "/admin/comments?status=PENDING" });
+  });
   const response = NextResponse.json({ submitted: true, pendingReview: true }, { status: 201, headers: privateHeaders });
   if (fresh) response.cookies.set(cookieName, token!, { httpOnly: true, secure: sessionCookieSecure(process.env.NODE_ENV, process.env.POEMS_TEST_MODE, requestHeaders.get("host")?.toLowerCase()), sameSite: "strict", path: "/", maxAge: 60 * 60 * 24 * 365 });
   return response;

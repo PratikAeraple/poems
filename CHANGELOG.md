@@ -147,3 +147,5 @@
 - Added locally inserted special characters and poetry-oriented emoji to the editor’s accessible responsive insert menus.
 - Added audited chapter renaming and confirmed removal of a manuscript snapshot without changing its source poem.
 - Added server-paginated, title-searchable, status-filtered author exports for larger poetry libraries.
+- Added private per-administrator in-app notices for incoming contact messages, comments, and guestbook entries.
+- Added the additive `AdminNotification` migration and privacy-safe notification delivery tests.

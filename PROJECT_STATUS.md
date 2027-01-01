@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `4508e91` (`main`); GitHub Actions `53195657019` is pending. The earlier poem-range selector and collapsed mobile toolbar E2E issues are corrected. Local book-project changes add audited chapter renaming and confirmed snapshot removal while preserving source poems. The current unpushed export-centre follow-up adds server-side title search/status filters/pagination and an isolated browser assertion; final local checks are pending. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `2e5082c` (`main`); GitHub Actions `53195910544` is pending. The previous book-project CI failed only because the chapter-creation label became ambiguous after the rename field was added; its test now uses exact matching. Local unpushed work adds an additive, privacy-minimal admin notification table, transactional submission notices, per-admin mark-read controls, retention cleanup, and notification tests. Lint/typecheck, schema validation, 82 unit tests, production build, and dependency audit pass. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

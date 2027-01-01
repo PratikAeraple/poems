@@ -21,6 +21,12 @@ test("public contact submits privately and an administrator can triage the inbox
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  await page.locator(".admin-notifications > summary").click();
+  const inboxNotice = page.locator(".admin-notification-popover li").filter({ hasText: "A new private message is waiting in the inbox." });
+  await expect(inboxNotice).toBeVisible();
+  await expect(inboxNotice).not.toContainText(subject);
+  await inboxNotice.getByRole("button", { name: "Mark notification read" }).click();
+  await expect(inboxNotice).toHaveCount(0);
   await page.goto("/admin/messages?status=UNREAD");
   const item = page.locator(".private-message-card").filter({ hasText: subject });
   await expect(item).toBeVisible();

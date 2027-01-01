@@ -63,6 +63,22 @@ model Admin {
   moderatedComments  PoemComment[]       @relation("CommentModerator")
   moderatedGuestbook GuestbookEntry[]    @relation("GuestbookModerator")
   mediaAssets        MediaAsset[]
+  notifications      AdminNotification[]
+}
+
+model AdminNotification {
+  id         String   @id @default(cuid())
+  adminId    String
+  kind       String   @db.VarChar(40)
+  resourceId String   @db.VarChar(100)
+  title      String   @db.VarChar(180)
+  href       String   @db.VarChar(300)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  readAt     DateTime? @db.Timestamptz(3)
+  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@unique([adminId, kind, resourceId])
+  @@index([adminId, readAt, createdAt])
 }
 
 model MediaAsset {
