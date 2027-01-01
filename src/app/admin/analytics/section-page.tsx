@@ -19,9 +19,9 @@ const sections: Record<string, { title: string; description: string }> = {
   reading: { title: "Reading behaviour", description: "Active visible time and maximum scroll milestones are engagement estimates." },
   engagement: { title: "Engagement", description: "Observable scroll milestones. Likes, comments, and share clicks are not yet connected to analytics events." },
   retention: { title: "Returning visitors", description: "Pseudonymous first-party visitor returns. Cookie deletion and other devices can change these estimates." },
-  heatmap: { title: "Activity heatmap", description: "Activity by local hour and weekday will appear when sufficient consented data is recorded." },
-  reports: { title: "Reports", description: "Review aggregate data below. Data exports are not available until the privacy and report review is complete." },
-  settings: { title: "Analytics settings", description: "Consent and retention controls for first-party analytics." },
+  heatmap: { title: "Activity heatmap", description: "Consented session starts grouped by Toronto weekday and hour." },
+  reports: { title: "Reports", description: "Export bounded, aggregate-only CSV reports for the selected period." },
+  settings: { title: "Analytics settings", description: "Review the active first-party collection and retention defaults." },
 };
 
 export async function AnalyticsSectionPage({ section, searchParams }: { section: string; searchParams: Promise<{ range?: string; from?: string; to?: string; q?: string; country?: string; device?: string; browser?: string; online?: string; page?: string }> }) {

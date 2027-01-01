@@ -18,7 +18,7 @@ function visitorReference() { return randomBytes(6).toString("hex").toUpperCase(
 async function withdrawAnalytics(visitorId: string) {
   const now = new Date();
   await db.$transaction(async (tx) => {
-    await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${visitorId}, 0))`);
+    await tx.$queryRaw<{ lock: string }[]>(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${visitorId}, 0))::text AS lock`);
     // A short redacted tombstone rejects event requests already in flight, including
     // the first pageview racing with a very quick consent withdrawal.
     const redacted = {

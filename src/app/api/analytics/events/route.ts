@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     // Serialize event writes with withdrawal for this random visitor ID. If an event
     // wins, withdrawal deletes its records afterward; if withdrawal wins, this request
     // observes the tombstone and cannot recreate any child records.
-    await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${visitorId}, 0))`);
+    await tx.$queryRaw<{ lock: string }[]>(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${visitorId}, 0))::text AS lock`);
     let publicPoem: { id: string } | null = null;
     if (parsed.data.kind === "pageview" && path.startsWith("/poems/")) {
       const slug = path.slice("/poems/".length);

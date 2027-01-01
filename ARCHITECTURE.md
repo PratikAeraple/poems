@@ -14,7 +14,7 @@ Administrator enrollment is local CLI only. Passwords use Argon2id. TOTP seeds a
 
 ## Content policy
 
-Only `PUBLISHED + PUBLIC + publishedAt <= now` rows can be read publicly. A separate database-only worker releases due scheduled pieces, marks sessions ended after 30 minutes idle, and deletes detailed analytics history older than 90 days. Analytics excludes administrator routes, does not collect raw IP addresses, and only stores paths/telemetry after signed opt-in. The current live view and aggregate pages are server-authorized. City/ISP/IP geolocation, hourly heatmaps, retention controls, long-term aggregates, individual engagement integrations, Excel/PDF exports, reader accounts, comments, contact, and guestbook are not implemented.
+Only `PUBLISHED + PUBLIC + publishedAt <= now` rows can be read publicly. A separate database-only worker releases due scheduled pieces, marks sessions ended after 30 minutes idle, deletes withdrawn tombstones after 24 hours, and deletes detailed analytics history older than 90 days. Analytics excludes administrator routes, does not collect raw IP addresses, and only stores paths/telemetry after signed opt-in. The current live view and aggregate pages are server-authorized. City/ISP/IP geolocation, retention controls, long-term aggregates, individual engagement integrations, Excel/PDF exports, reader accounts, comments, contact, and guestbook are not implemented.
 
 ## Deployment boundary
 
