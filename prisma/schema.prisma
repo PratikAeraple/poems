@@ -262,3 +262,14 @@ model AnalyticsSetting {
   value     Json
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
+
+model AnalyticsDailyAggregate {
+  day           DateTime @db.Date
+  kind          String   @db.VarChar(24)
+  dimensionKey  String   @db.VarChar(512)
+  count         BigInt   @default(0)
+  activeSeconds BigInt   @default(0)
+
+  @@id([day, kind, dimensionKey])
+  @@index([kind, day])
+}

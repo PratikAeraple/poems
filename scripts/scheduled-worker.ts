@@ -1,6 +1,8 @@
 import { writeFile } from "node:fs/promises";
+import { Prisma } from "@prisma/client";
 import { db } from "../src/lib/db";
 import { analyticsDetailRetentionDays, analyticsInactivityCutoff, analyticsRetentionCutoff } from "../src/lib/analytics-retention";
+import { archiveExpiredAnalytics } from "../src/lib/analytics-aggregates";
 
 const heartbeatPath = "/tmp/poems-scheduler-heartbeat";
 const intervalMs = 30_000;
@@ -34,6 +36,8 @@ async function maintainAnalyticsRetention() {
   const cutoff = analyticsRetentionCutoff(now, retentionDays);
   const inactiveBefore = analyticsInactivityCutoff(now);
   await db.$transaction(async (tx) => {
+    await tx.$queryRaw<{ lock: string }[]>(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended('poems-analytics-retention-v1', 0))::text AS lock`);
+    await archiveExpiredAnalytics(tx, cutoff);
     await tx.analyticsSession.updateMany({ where: { endedAt: null, lastActiveAt: { lt: inactiveBefore } }, data: { endedAt: inactiveBefore } });
     await tx.analyticsSession.deleteMany({ where: { lastActiveAt: { lt: cutoff } } });
     await tx.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });

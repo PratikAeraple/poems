@@ -1,4 +1,5 @@
 import argon2 from "argon2";
+import { randomUUID } from "node:crypto";
 import * as OTPAuth from "otpauth";
 import { db } from "../src/lib/db";
 import { encryptSecret } from "../src/lib/crypto";
@@ -9,8 +10,16 @@ async function main() {
   if (url.pathname !== "/poems_test" || !["localhost", "127.0.0.1", "db"].includes(url.hostname)) throw new Error("Refusing to seed a non-test database");
   const secret = OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP");
   const admin = await db.admin.upsert({ where: { email: "test-owner@example.invalid" }, update: {}, create: { email: "test-owner@example.invalid", displayName: "Test Owner", passwordHash: await argon2.hash("not-a-production-password-123", { type: argon2.argon2id }), totpSecretCipher: encryptSecret(secret.base32) } });
-  await db.poem.upsert({ where: { slug: "test-poem-synthetic" }, update: {}, create: { title: "A Synthetic Test Poem", slug: "test-poem-synthetic", content: "Only a fixture,\nfor the automated test.\n\nNot written for production.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });
+  const poem = await db.poem.upsert({ where: { slug: "test-poem-synthetic" }, update: {}, create: { title: "A Synthetic Test Poem", slug: "test-poem-synthetic", content: "Only a fixture,\nfor the automated test.\n\nNot written for production.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });
   await db.poem.upsert({ where: { slug: "test-poem-scheduled" }, update: {}, create: { title: "A Due Scheduled Test Piece", slug: "test-poem-scheduled", content: "A synthetic scheduled test fixture.", status: "SCHEDULED", scheduledAt: new Date(Date.now() - 60_000), language: "en", writingType: "poem" } });
+  const old = new Date(Date.now() - 100 * 24 * 60 * 60_000);
+  const visitorId = "e2e-analytics-retention-fixture";
+  const sessionId = "e2e-analytics-retention-session";
+  const pageViewId = "e2e-analytics-retention-page";
+  await db.analyticsVisitor.upsert({ where: { id: visitorId }, update: { withdrawnAt: null, firstSeenAt: old, lastSeenAt: old }, create: { id: visitorId, reference: "E2ERETAIN01", firstSeenAt: old, lastSeenAt: old } });
+  await db.analyticsSession.upsert({ where: { id: sessionId }, update: { startedAt: old, lastActiveAt: old, endedAt: old, activeSeconds: 42, pageViews: 1 }, create: { id: sessionId, reference: randomUUID().slice(0, 12).toUpperCase(), visitorId, startedAt: old, lastActiveAt: old, endedAt: old, entryPath: `/poems/${poem.slug}`, exitPath: `/poems/${poem.slug}`, source: "e2e-archive-source", activeSeconds: 42, pageViews: 1 } });
+  await db.analyticsPageView.upsert({ where: { id: pageViewId }, update: { arrivedAt: old, lastActiveAt: old, activeSeconds: 42, maxScrollPercent: 100 }, create: { id: pageViewId, sessionId, path: `/poems/${poem.slug}`, title: poem.title, category: "poem", poemId: poem.id, arrivedAt: old, lastActiveAt: old, activeSeconds: 42, maxScrollPercent: 100 } });
+  await db.analyticsEvent.createMany({ data: [{ visitorId, sessionId, pageViewId, poemId: poem.id, type: "scroll_100", occurredAt: old }], skipDuplicates: true });
   console.log(`Synthetic fixtures are ready for ${admin.email}.`);
 }
 

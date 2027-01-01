@@ -16,20 +16,58 @@ export async function GET(request: Request) {
   const where = { gte: range.from ?? new Date(0), lt: range.to };
   let rows: Array<Array<string | number>>;
   if (dataset === "pages") {
-    const result = await db.analyticsPageView.groupBy({ by: ["path", "title", "category"], where: { arrivedAt: where }, _count: { _all: true }, _sum: { activeSeconds: true }, _avg: { maxScrollPercent: true }, orderBy: { _count: { path: "desc" } }, take: 5000 });
-    rows = [["Page title", "Path", "Category", "Views", "Active seconds", "Average maximum scroll percent"], ...result.map((item) => [item.title, item.path, item.category, item._count._all, item._sum.activeSeconds ?? 0, Math.round(item._avg.maxScrollPercent ?? 0)])];
+    const [result, archived] = await Promise.all([
+      db.analyticsPageView.groupBy({ by: ["path", "title", "category"], where: { arrivedAt: where }, _count: { _all: true }, _sum: { activeSeconds: true }, _avg: { maxScrollPercent: true }, orderBy: { _count: { path: "desc" } }, take: 5000 }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "page", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true, activeSeconds: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+    ]);
+    const merged = new Map<string, { title: string; path: string; category: string; views: number; activeSeconds: number; scrollTotal: number; scrollCount: number }>();
+    for (const item of result) merged.set(item.path, { title: item.title, path: item.path, category: item.category, views: item._count._all, activeSeconds: item._sum.activeSeconds ?? 0, scrollTotal: (item._avg.maxScrollPercent ?? 0) * item._count._all, scrollCount: item._count._all });
+    for (const item of archived) {
+      const row = merged.get(item.dimensionKey) ?? { title: item.dimensionKey, path: item.dimensionKey, category: "archived aggregate", views: 0, activeSeconds: 0, scrollTotal: 0, scrollCount: 0 };
+      row.views += Number(item._sum.count ?? BigInt(0)); row.activeSeconds += Number(item._sum.activeSeconds ?? BigInt(0)); merged.set(item.dimensionKey, row);
+    }
+    rows = [["Page title", "Path", "Category", "Views", "Active seconds", "Average maximum scroll percent"], ...[...merged.values()].sort((a, b) => b.views - a.views).slice(0, 5000).map((item) => [item.title, item.path, item.category, item.views, item.activeSeconds, item.scrollCount ? Math.round(item.scrollTotal / item.scrollCount) : ""])];
   } else if (dataset === "sources") {
-    const result = await db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: where }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 5000 });
-    rows = [["Source", "Medium", "Campaign", "Sessions"], ...result.map((item) => [item.source, item.medium ?? "", item.campaign ?? "", item._count._all])];
+    const [result, archived] = await Promise.all([
+      db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: where }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 5000 }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "source", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+    ]);
+    const merged = new Map<string, { source: string; medium: string; campaign: string; sessions: number }>();
+    for (const item of result) merged.set(`${item.source}\0${item.medium ?? ""}\0${item.campaign ?? ""}`, { source: item.source, medium: item.medium ?? "", campaign: item.campaign ?? "", sessions: item._count._all });
+    for (const item of archived) {
+      const key = `${item.dimensionKey}\0\0`;
+      const row = merged.get(key) ?? { source: item.dimensionKey, medium: "", campaign: "", sessions: 0 };
+      row.sessions += Number(item._sum.count ?? BigInt(0)); merged.set(key, row);
+    }
+    rows = [["Source", "Medium", "Campaign", "Sessions"], ...[...merged.values()].sort((a, b) => b.sessions - a.sessions).slice(0, 5000).map((item) => [item.source, item.medium, item.campaign, item.sessions])];
   } else if (dataset === "countries") {
     const result = await db.analyticsVisitor.groupBy({ by: ["countryCode"], where: { withdrawnAt: null, lastSeenAt: where, countryCode: { not: null } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 5000 });
     rows = [["Approximate country code", "Visitor records"], ...result.map((item) => [item.countryCode ?? "Unknown", item._count._all])];
   } else {
-    const result = await db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", poemId: { not: null }, arrivedAt: where }, _count: { _all: true }, _sum: { activeSeconds: true }, _avg: { maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 5000 });
-    const ids = result.map((item) => item.poemId).filter((id): id is string => Boolean(id));
+    const [result, archived, currentCompletions, archiveCompletions] = await Promise.all([
+      db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", poemId: { not: null }, arrivedAt: where }, _count: { _all: true }, _sum: { activeSeconds: true }, _avg: { maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 5000 }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "poem", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true, activeSeconds: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+      db.analyticsEvent.groupBy({ by: ["poemId"], where: { type: "scroll_100", poemId: { not: null }, occurredAt: where }, _count: { _all: true } }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "completion", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+    ]);
+    const merged = new Map<string, { views: number; activeSeconds: number; scrollTotal: number; scrollCount: number; completions: number }>();
+    for (const item of result) if (item.poemId) merged.set(item.poemId, { views: item._count._all, activeSeconds: item._sum.activeSeconds ?? 0, scrollTotal: (item._avg.maxScrollPercent ?? 0) * item._count._all, scrollCount: item._count._all, completions: 0 });
+    for (const item of archived) {
+      const row = merged.get(item.dimensionKey) ?? { views: 0, activeSeconds: 0, scrollTotal: 0, scrollCount: 0, completions: 0 };
+      row.views += Number(item._sum.count ?? BigInt(0)); row.activeSeconds += Number(item._sum.activeSeconds ?? BigInt(0)); merged.set(item.dimensionKey, row);
+    }
+    for (const item of currentCompletions) if (item.poemId) {
+      const row = merged.get(item.poemId) ?? { views: 0, activeSeconds: 0, scrollTotal: 0, scrollCount: 0, completions: 0 };
+      row.completions += item._count._all; merged.set(item.poemId, row);
+    }
+    for (const item of archiveCompletions) {
+      const row = merged.get(item.dimensionKey) ?? { views: 0, activeSeconds: 0, scrollTotal: 0, scrollCount: 0, completions: 0 };
+      row.completions += Number(item._sum.count ?? BigInt(0)); merged.set(item.dimensionKey, row);
+    }
+    const ids = [...merged.keys()];
     const poems = ids.length ? await db.poem.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } }) : [];
     const titles = new Map(poems.map((poem) => [poem.id, poem.title]));
-    rows = [["Poem title", "Views", "Active seconds", "Average maximum scroll percent"], ...result.map((item) => [titles.get(item.poemId ?? "") ?? "Removed poem", item._count._all, item._sum.activeSeconds ?? 0, Math.round(item._avg.maxScrollPercent ?? 0)])];
+    rows = [["Poem title", "Views", "Active seconds", "Average maximum scroll percent", "Completion milestones"], ...[...merged.entries()].sort((a, b) => b[1].views - a[1].views).slice(0, 5000).map(([id, item]) => [titles.get(id) ?? "Removed poem", item.views, item.activeSeconds, item.scrollCount ? Math.round(item.scrollTotal / item.scrollCount) : "", item.completions])];
   }
   return new NextResponse(analyticsCsv(rows), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="poems-analytics-${dataset}.csv"`, "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff" } });
 }

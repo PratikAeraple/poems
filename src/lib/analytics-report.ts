@@ -75,7 +75,7 @@ export function analyticsWindow(range: string | undefined, now = new Date(), cus
 export async function analyticsOverview(from: Date | null, to: Date) {
   const range = { gte: from ?? new Date(0), lt: to };
   const liveSince = new Date(Date.now() - 60_000);
-  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections] = await Promise.all([
+  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections, archived, archivedSources, archivedCollections] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: range } }),
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: { gte: torontoDayStart(new Date()), lt: to } } }),
     db.analyticsSession.count({ where: { startedAt: range } }),
@@ -93,24 +93,49 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", arrivedAt: range, poemId: { not: null } }, _count: { _all: true }, _avg: { activeSeconds: true, maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 10 }),
     db.$queryRaw<Array<{ label: string; views: bigint }>>`SELECT TO_CHAR(DATE_TRUNC('day', "arrivedAt" AT TIME ZONE 'America/Toronto'), 'Mon DD') AS label, COUNT(*) AS views FROM "AnalyticsPageView" WHERE "arrivedAt" >= ${from ?? new Date(0)} AND "arrivedAt" < ${to} GROUP BY 1 ORDER BY MIN("arrivedAt") ASC`,
     db.analyticsPageView.groupBy({ by: ["path", "title"], where: { category: "collection", arrivedAt: range }, _count: { _all: true }, orderBy: { _count: { path: "desc" } }, take: 1 }),
+    db.analyticsDailyAggregate.groupBy({ by: ["kind"], where: { day: { gte: from ?? new Date(0), lt: to } }, _sum: { count: true, activeSeconds: true } }),
+    db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "source", day: { gte: from ?? new Date(0), lt: to } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
+    db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "page", dimensionKey: { startsWith: "/collections/" }, day: { gte: from ?? new Date(0), lt: to } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
   ]);
+  const archivedByKind = new Map(archived.map((item) => [item.kind, { count: Number(item._sum.count ?? BigInt(0)), activeSeconds: Number(item._sum.activeSeconds ?? BigInt(0)) }]));
+  const archivedPageViews = archivedByKind.get("page")?.count ?? 0;
+  const archivedPoemViews = archivedByKind.get("poem")?.count ?? 0;
+  const archivedSessions = archivedByKind.get("source")?.count ?? 0;
+  const archivedActiveSeconds = archivedByKind.get("source")?.activeSeconds ?? 0;
+  const archivedCompletions = archivedByKind.get("completion")?.count ?? 0;
+  const totalSessions = sessions + archivedSessions;
+  const totalPageViews = pageViews + archivedPageViews;
+  const totalPoemViews = poemViews + archivedPoemViews;
+  const sourceCounts = new Map<string, number>();
+  for (const row of sources) sourceCounts.set(row.source, (sourceCounts.get(row.source) ?? 0) + row._count._all);
+  for (const row of archivedSources) sourceCounts.set(row.dimensionKey, (sourceCounts.get(row.dimensionKey) ?? 0) + Number(row._sum.count ?? BigInt(0)));
+  const combinedSources = [...sourceCounts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, 8);
+  const collectionCounts = new Map<string, { title: string; path: string; views: number }>();
+  for (const row of collections) collectionCounts.set(row.path, { title: row.title, path: row.path, views: row._count._all });
+  for (const row of archivedCollections) {
+    const slug = row.dimensionKey.slice("/collections/".length).split("/", 1)[0];
+    if (!slug) continue;
+    const current = collectionCounts.get(row.dimensionKey);
+    collectionCounts.set(row.dimensionKey, { title: current?.title ?? slug, path: row.dimensionKey, views: (current?.views ?? 0) + Number(row._sum.count ?? BigInt(0)) });
+  }
+  const topCollection = [...collectionCounts.values()].sort((a, b) => b.views - a.views)[0] ?? null;
   const poemIds = poems.map((entry) => entry.poemId).filter((value): value is string => Boolean(value));
   const poemRecords = poemIds.length ? await db.poem.findMany({ where: { id: { in: poemIds } }, select: { id: true, title: true, slug: true } }) : [];
   const poemMap = new Map(poemRecords.map((poem) => [poem.id, poem]));
   return {
     totals: {
-      visitors, visitorsToday, sessions, pageViews, poemViews, live,
-      activeSeconds: activeSeconds._sum.activeSeconds ?? 0,
-      averageSessionActiveSeconds: Math.round(averageSessionActive._avg.activeSeconds ?? 0),
-      pagesPerSession: sessions ? Math.round((pageViews / sessions) * 10) / 10 : null,
+      visitors, visitorsToday, sessions: totalSessions, pageViews: totalPageViews, poemViews: totalPoemViews, live,
+      activeSeconds: (activeSeconds._sum.activeSeconds ?? 0) + archivedActiveSeconds,
+      averageSessionActiveSeconds: totalSessions ? Math.round(((averageSessionActive._avg.activeSeconds ?? 0) * sessions + archivedActiveSeconds) / totalSessions) : 0,
+      pagesPerSession: totalSessions ? Math.round((totalPageViews / totalSessions) * 10) / 10 : null,
       newVisitors,
       returningVisitors,
-      scrollCompletionRate: poemViews ? Math.min(100, Math.round((completedPoemViews / poemViews) * 100)) : null,
+      scrollCompletionRate: totalPoemViews ? Math.min(100, Math.round(((completedPoemViews + archivedCompletions) / totalPoemViews) * 100)) : null,
     },
-    sources: sources.map((row) => ({ name: row.source, count: row._count._all })),
+    sources: combinedSources,
     pages: pages.map((row) => ({ path: row.path, title: row.title, category: row.category, views: row._count._all, activeSeconds: row._sum.activeSeconds ?? 0 })),
     countries: countries.map((row) => ({ code: row.countryCode ?? "Unknown", count: row._count._all })),
-    topCollection: collections[0] ? { title: collections[0].title, path: collections[0].path, views: collections[0]._count._all } : null,
+    topCollection,
     poems: poems.map((row) => ({ id: row.poemId!, title: poemMap.get(row.poemId!)?.title ?? "Removed poem", slug: poemMap.get(row.poemId!)?.slug ?? "", views: row._count._all, averageActiveSeconds: Math.round(row._avg.activeSeconds ?? 0), averageScroll: Math.round(row._avg.maxScrollPercent ?? 0) })),
     daily: days.map((item) => ({ label: item.label, views: Number(item.views) })),
   };
