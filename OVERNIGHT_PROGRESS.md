@@ -5,6 +5,7 @@
 - Pushed source tip entering this checkpoint: `dfa243f` (`main`). CI runs `53211273008` and `53211742021` were still in progress at the last poll; verify them before treating their respective browser changes as tested.
 - [IMPLEMENTED, LOCAL] Visitor analytics table now has accessible per-column visibility and up/down order controls, with bounded browser-local preferences that append newly introduced columns. Unit and E2E coverage have been added; local lint/typecheck, 92 unit tests, and production build pass. CI is pending.
 - Production remains untouched; this persistent source goal continues after this batch.
+- CI run `53211742021` found a stale cross-browser E2E expectation: browser projects intentionally share the isolated test database, so Firefox sees the name already changed by Chromium. The test now accepts the persistent pre-test greeting and still verifies each browser can update it; this is a test correction, not a product-code change.
 
 Current pushed source tip at checkpoint start: `7bd3c11` (`main`). CI `53208825622` passed all checks, Chromium/Firefox/WebKit and production-image runtime smoke. CI `53209394000` exposed a browser-test collision with the existing comment throttle; the regression now uses an isolated context. Production remains owner-operated and unchanged.
 

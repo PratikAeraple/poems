@@ -26,7 +26,9 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await page.getByLabel("Password").fill("test-reader-password-123!");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole("heading", { name: "Hello, Synthetic Reader." })).toBeVisible();
+  // Browser projects share one isolated CI database; an earlier project may
+  // already have exercised the persistent display-name update.
+  await expect(page.getByRole("heading", { name: /^Hello, .+\.$/ })).toBeVisible();
   const invalidProfile = await page.request.patch("/api/readers/me", { headers: { origin }, data: { displayName: "\u0000" } });
   expect(invalidProfile.status()).toBe(400);
   await page.getByLabel("Display name").fill("Reader with a new name");
