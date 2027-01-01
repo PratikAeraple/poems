@@ -33,6 +33,7 @@ Poems is Simran's self-hosted literary publishing platform. Pratik Aeraple is th
 - `npm run lint`
 - `npm run typecheck`
 - `npm run test:unit`
+- `bash scripts/runtime-smoke.sh` (CI only; refuses non-`poems_test` databases and tests the built production image)
 - `npx prisma migrate deploy`
 - `npm run build`
 - `npm run test:e2e` (requires a disposable migrated test database and Playwright Chromium)

@@ -392,10 +392,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const categoryName = `A test category ${projectName}`;
   const categorySlug = `a-test-category-${projectName}`;
   await page.goto("/admin/categories");
-  await page.getByLabel("Name").fill(categoryName);
-  await page.getByLabel("Web address").fill(categorySlug);
-  await page.getByLabel("Description").fill("An isolated browser category fixture.");
-  await page.getByRole("button", { name: "Create category" }).click();
+  const categoryCreateForm = page.locator("section").filter({ has: page.getByRole("heading", { name: "Create a category" }) }).locator("form");
+  await categoryCreateForm.getByLabel("Name").fill(categoryName);
+  await categoryCreateForm.getByLabel("Web address").fill(categorySlug);
+  await categoryCreateForm.getByLabel("Description").fill("An isolated browser category fixture.");
+  await categoryCreateForm.getByRole("button", { name: "Create category" }).click();
   await expect(page.getByRole("heading", { name: categoryName })).toBeVisible();
   const categoryCard = page.getByRole("heading", { name: categoryName }).locator("xpath=../..");
   await categoryCard.getByLabel("Description").fill("Updated category description in an isolated browser test.");
@@ -404,9 +405,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const tagName = `A test tag ${projectName}`;
   const tagSlug = `a-test-tag-${projectName}`;
   await page.goto("/admin/tags");
-  await page.getByLabel("Name").fill(tagName);
-  await page.getByLabel("Web address").fill(tagSlug);
-  await page.getByRole("button", { name: "Create tag" }).click();
+  const tagCreateForm = page.locator("section").filter({ has: page.getByRole("heading", { name: "Create a tag" }) }).locator("form");
+  await tagCreateForm.getByLabel("Name").fill(tagName);
+  await tagCreateForm.getByLabel("Web address").fill(tagSlug);
+  await tagCreateForm.getByRole("button", { name: "Create tag" }).click();
   await expect(page.getByRole("heading", { name: tagName })).toBeVisible();
   const tagCard = page.getByRole("heading", { name: tagName }).locator("xpath=../..");
   await tagCard.getByLabel("Web address").fill(tagSlug + "-edited");
@@ -559,7 +561,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByLabel(categoryName)).toBeChecked();
   await expect(page.getByLabel(tagName)).toBeChecked();
   await page.getByRole("link", { name: "Cancel" }).click();
-  await expect(page.getByText("draft", { exact: true }).first()).toBeVisible();
+  await expect(page.locator(".admin-page-title .eyebrow")).toContainText("draft");
   const draftUrl = page.url();
   const poemId = draftUrl.split("/").at(-1);
   const textExport = await page.request.get(`/api/admin/exports/poem?id=${poemId}&format=txt`);

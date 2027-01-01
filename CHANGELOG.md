@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased — source-only continuation
+- Added CI-only production-image runtime smoke coverage against `poems_test`: read-only container, database-backed health check, public route, Prisma/admin CLI module loading, scheduler execution, and temporary media write validation. It publishes no container ports and is pending Actions verification. Taxonomy browser CI exposed and corrected ambiguous test selectors; app migration/build stages passed.
 - Added normalized categories and tags with an additive PostgreSQL migration, audited administrator management, visibility controls, poem assignment in create/edit workflows, public library filtering, category pages, and sitemap entries. CI coverage exercises migration, browser CRUD, assignment, public filtering, and hidden-category access. Follow-up local changes also add audited category/tag editing and slug updates.
 - GitHub Actions run `53203039167` passed commit `1a53aad`, including the nullable Tiptap link-title regression fix and dashboard widget customization.
 

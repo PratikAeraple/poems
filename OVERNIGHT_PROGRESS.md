@@ -302,3 +302,10 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ### Taxonomy editing follow-up — 2027-01-01
 
 - Added audited category and tag metadata updates with bounded slug validation and cache revalidation; category edits preserve public relations, and tag edits preserve assignments. Browser coverage updates descriptions and a tag slug. Local lint, typecheck, 89 unit tests, and production build pass. The previous taxonomy commit is still running full CI; follow-up commit/CI pending.
+
+
+### Production-image runtime regression — 2027-01-01
+
+- Added `scripts/runtime-smoke.sh` and a CI step after image build. The check refuses anything except `POEMS_TEST_MODE=1` and database `poems_test`, runs the image read-only with no published host ports, validates the actual health endpoint and public route, Prisma/admin CLI dependencies, scheduled worker, and writable media tmpfs, then removes its container. Local shell/lint/type checks pass; Docker runtime result is pending GitHub Actions.
+
+- CI `53204295596` and `53204711278` isolated browser-only selector assumptions (not migration/app failures); corrected and re-running the full browser matrix.

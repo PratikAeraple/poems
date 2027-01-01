@@ -72,3 +72,5 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - run: docker build --tag poems:ci .
+      - name: Smoke test production image in an isolated runtime
+        run: bash scripts/runtime-smoke.sh
