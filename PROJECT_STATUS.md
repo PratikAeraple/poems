@@ -205,3 +205,18 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 
 - Added server-paginated media library (24 per page), bounded search over filenames/alt text/captions, public/private access filters, library-wide storage totals, and SQL-derived usage counts for current poem JSON and saved revisions. The editor remains capped to a recent asset selection to keep its writing page payload bounded.
 - Added a browser assertion for the known media reference after draft creation. `npm run lint`, `npm run typecheck`, and all 70 unit tests pass locally. Full E2E CI is pending. Safe deletion is still intentionally absent; source must coordinate database references and persistent file cleanup before offering it.
+
+
+### Safe media lifecycle checkpoint — 2027-01-01
+
+- Added audited, confirmed permanent deletion for unreferenced media. The server locks the asset, checks current poem JSON and every retained revision, and removes the database record only when no version refers to it; source file cleanup follows the transaction and exposes a sanitized pending-cleanup notice on filesystem failure.
+- Editor create/update and revision restore now lock every referenced media record even for drafts, coordinating reference creation with deletion. The UI hides deletion while usage counts are nonzero, while the server independently rechecks references. Cross-browser E2E covers blocked referenced deletion state and an unused-image confirmation/deletion path.
+- Local lint, typecheck, 70 unit tests, shell syntax, audit and production build are being rerun; the E2E portion depends on isolated CI PostgreSQL.
+
+
+### Cross-browser hydration diagnosis — 2027-01-01
+
+- CI `53182924567` showed two React #418 hydration errors specifically on the saved-campaign section. Root cause: a client component formatted a serialized `Date` with `Intl.DateTimeFormat` independently in Node and browser ICU, producing different HTML. Campaign dates are now formatted once on the server and passed as display strings. The analytics visitor-profile E2E now selects visible links instead of the first desktop/mobile duplicate.
+- Media assets now expose reference counts and a server-guarded permanent delete for assets absent from all current poem documents and saved revisions. Editor save/restore locks coordinate with deletion; local lint/typecheck/70 unit/shell/audit/build pass. Cross-browser CI pending.
+
+- Media cleanup now includes book entry snapshots. New book projects and added book entries lock their source image references, and media deletion/private-access checks include book snapshots. A saved campaign display date is server-formatted before reaching its client component to avoid Node/browser ICU hydration differences.

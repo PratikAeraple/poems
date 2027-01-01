@@ -47,7 +47,8 @@ test("admin image uploads are validated and private media stays private", async 
   const draftUrl = page.url();
   await page.goto("/admin/media");
   const updatedCard = page.locator(".media-card").filter({ hasText: name });
-  await expect(updatedCard).toContainText("Current writing: 1 · saved revisions: 1");
+  await expect(updatedCard).toContainText("Current writing: 1 · saved revisions: 1 · book snapshots: 0");
+  await expect(updatedCard.getByText(/Deletion is disabled/)).toBeVisible();
   await updatedCard.getByLabel("Access").selectOption("false");
   await updatedCard.getByRole("button", { name: "Save media details" }).click();
   await expect(page).toHaveURL(/saved=1/);
@@ -62,5 +63,15 @@ test("admin image uploads are validated and private media stays private", async 
   await publishButton.click();
   await expect(page).toHaveURL(/error=media/);
   await expect(page.getByRole("alert")).toContainText("Make each inserted image public");
+  await page.goto("/admin/media");
+  const unusedName = "unused-" + Date.now() + ".png";
+  await page.getByLabel("Image file").setInputFiles({ name: unusedName, mimeType: "image/png", buffer: png });
+  await page.getByRole("button", { name: "Upload image" }).click();
+  const unusedCard = page.locator(".media-card").filter({ hasText: unusedName });
+  await expect(unusedCard).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await unusedCard.getByRole("button", { name: "Delete unused image" }).click();
+  await expect(page.getByRole("status")).toContainText("Image removed from the library");
+  await expect(page.locator(".media-card").filter({ hasText: unusedName })).toHaveCount(0);
   await publicContext.dispose();
 });

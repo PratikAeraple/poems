@@ -1,6 +1,8 @@
 "use server";
 
 import { createHash } from "node:crypto";
+import { unlink } from "node:fs/promises";
+import path from "node:path";
 import argon2 from "argon2";
 import * as OTPAuth from "otpauth";
 import { revalidatePath } from "next/cache";
@@ -107,11 +109,17 @@ async function publicMediaAvailable(document: ReturnType<typeof parseRichDocumen
   return await db.mediaAsset.count({ where: { id: { in: ids }, isPublic: true } }) === ids.length;
 }
 
-async function lockAndCheckPublicMedia(tx: Prisma.TransactionClient, document: RichDocument | null) {
+async function lockAndCheckMediaIds(tx: Prisma.TransactionClient, ids: string[], requirePublic: boolean) {
+  const uniqueIds = [...new Set(ids)].sort();
+  if (!uniqueIds.length) return true;
+  const records = await tx.$queryRaw<{ id: string; isPublic: boolean }[]>`SELECT id, "isPublic" FROM "MediaAsset" WHERE id IN (${Prisma.join(uniqueIds)}) ORDER BY id FOR UPDATE`;
+  return records.length === uniqueIds.length && (!requirePublic || records.every((asset) => asset.isPublic));
+}
+
+async function lockAndCheckMedia(tx: Prisma.TransactionClient, document: RichDocument | null, requirePublic: boolean) {
   const ids = document ? richMediaIds(document) : [];
   if (!ids.length) return true;
-  const records = await tx.$queryRaw<{ id: string; isPublic: boolean }[]>`SELECT id, "isPublic" FROM "MediaAsset" WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
-  return records.length === ids.length && records.every((asset) => asset.isPublic);
+  return lockAndCheckMediaIds(tx, ids, requirePublic);
 }
 
 export async function savePoemAction(formData: FormData) {
@@ -132,7 +140,7 @@ export async function savePoemAction(formData: FormData) {
   const revisionContent = document ? JSON.stringify(document) : data.content;
   const digest = createHash("sha256").update(`${data.title}\0${revisionContent}`).digest("hex");
   const poem = await db.$transaction(async (tx) => {
-    if (status !== "DRAFT" && !await lockAndCheckPublicMedia(tx, document ?? null)) return null;
+    if (!await lockAndCheckMedia(tx, document ?? null, status !== "DRAFT")) return null;
     const created = await tx.poem.create({ data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt, scheduledAt: status === "SCHEDULED" ? scheduledAt : null, collectionLinks: { create: data.collectionIds.map((collectionId) => ({ collectionId })) } } });
     await tx.poemRevision.create({ data: { poemId: created.id, adminId: admin.id, version: 1, title: data.title, content: data.content, ...(document ? { contentJson: document as object } : {}), sha256: digest } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: status === "PUBLISHED" ? "poem.publish" : status === "SCHEDULED" ? "poem.schedule" : "poem.create_draft", resource: "poem", resourceId: created.id } });
@@ -164,7 +172,7 @@ export async function updatePoemAction(formData: FormData) {
   const revisionContent = document ? JSON.stringify(document) : data.content;
   const digest = createHash("sha256").update(`${data.title}\0${revisionContent}`).digest("hex");
   const saved = await db.$transaction(async (tx) => {
-    if (status !== "DRAFT" && !await lockAndCheckPublicMedia(tx, document ?? null)) return "media" as const;
+    if (!await lockAndCheckMedia(tx, document ?? null, status !== "DRAFT")) return "media" as const;
     const result = await tx.poem.updateMany({ where: { id, updatedAt: expectedUpdatedAt }, data: { title: data.title, slug: data.slug, content: data.content, ...(document ? { contentJson: document as object } : {}), language: data.language, writingType: data.writingType, excerpt: data.excerpt || null, status, publishedAt: status === "PUBLISHED" ? existing.publishedAt ?? new Date() : null, scheduledAt: status === "SCHEDULED" ? scheduledAt : null } });
     if (result.count !== 1) return "conflict" as const;
     await tx.poemCollection.deleteMany({ where: { poemId: id } });
@@ -198,7 +206,7 @@ export async function restorePoemRevisionAction(formData: FormData) {
   const revisionContent = document ? JSON.stringify(document) : content;
   const digest = createHash("sha256").update(`${revision.title}\0${revisionContent}`).digest("hex");
   const saved = await db.$transaction(async (tx) => {
-    if ((poem.status === "PUBLISHED" || poem.status === "SCHEDULED") && !await lockAndCheckPublicMedia(tx, document)) return "media" as const;
+    if (!await lockAndCheckMedia(tx, document, poem.status === "PUBLISHED" || poem.status === "SCHEDULED")) return "media" as const;
     const update = await tx.poem.updateMany({ where: { id, updatedAt: expectedUpdatedAt }, data: { title: revision.title, content, contentJson: document ? document as object : Prisma.DbNull } });
     if (update.count !== 1) return "conflict" as const;
     const latest = await tx.poemRevision.findFirst({ where: { poemId: id }, orderBy: { version: "desc" }, select: { version: true, sha256: true } });
@@ -451,7 +459,8 @@ export async function updateMediaAssetAction(formData: FormData) {
     if (!locked.length) return "missing" as const;
     if (parsed.data.isPublic === "false") {
       const usage = await tx.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*)::bigint AS count FROM "Poem" WHERE status IN ('PUBLISHED', 'SCHEDULED') AND "contentJson"::text LIKE ${`%/api/media/${parsed.data.id}%`}`;
-      if (Number(usage[0]?.count ?? 0) > 0) return "in-use" as const;
+      const bookUsage = await tx.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*)::bigint AS count FROM "BookEntry" WHERE "contentJson"::text LIKE ${`%/api/media/${parsed.data.id}%`}`;
+      if (Number(usage[0]?.count ?? 0) > 0 || Number(bookUsage[0]?.count ?? 0) > 0) return "in-use" as const;
     }
     await tx.mediaAsset.update({ where: { id: parsed.data.id }, data: { altText: parsed.data.altText, caption: parsed.data.caption, isPublic: parsed.data.isPublic === "true" } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: "media.metadata_update", resource: "media", resourceId: parsed.data.id, details: { public: parsed.data.isPublic === "true" } } });
@@ -462,6 +471,39 @@ export async function updateMediaAssetAction(formData: FormData) {
   revalidatePath("/admin/media");
   revalidatePath("/api/media/" + parsed.data.id);
   redirect("/admin/media?saved=1");
+}
+
+export async function deleteMediaAssetAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const parsed = z.string().min(1).max(32).safeParse(formData.get("id"));
+  if (!parsed.success) redirect("/admin/media?error=invalid");
+  const result = await db.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ id: string; storedName: string; sizeBytes: number }[]>`SELECT id, "storedName", "sizeBytes" FROM "MediaAsset" WHERE id = ${parsed.data} FOR UPDATE`;
+    const asset = rows[0];
+    if (!asset) return { kind: "missing" as const };
+    const poems = await tx.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*)::bigint AS count FROM "Poem" WHERE "contentJson"::text LIKE '%' || '/api/media/' || ${asset.id} || '%'`;
+    const revisions = await tx.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*)::bigint AS count FROM "PoemRevision" WHERE "contentJson"::text LIKE '%' || '/api/media/' || ${asset.id} || '%'`;
+    const bookEntries = await tx.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*)::bigint AS count FROM "BookEntry" WHERE "contentJson"::text LIKE '%' || '/api/media/' || ${asset.id} || '%'`;
+    if (Number(poems[0]?.count ?? 0) || Number(revisions[0]?.count ?? 0) || Number(bookEntries[0]?.count ?? 0)) return { kind: "in-use" as const };
+    await tx.mediaAsset.delete({ where: { id: asset.id } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "media.delete", resource: "media", resourceId: asset.id, details: { bytes: asset.sizeBytes } } });
+    return { kind: "deleted" as const, storedName: asset.storedName, id: asset.id };
+  });
+  if (result.kind === "in-use") redirect("/admin/media?error=delete-in-use");
+  if (result.kind !== "deleted") redirect("/admin/media?error=missing");
+  const mediaRoot = path.resolve(/* turbopackIgnore: true */ process.env.POEMS_MEDIA_ROOT ?? "/app/media");
+  const storedName = path.basename(result.storedName);
+  let cleanupPending = false;
+  if (storedName !== result.storedName || !/^[0-9a-f-]{36}\.(?:png|jpg|webp)$/i.test(storedName)) {
+    cleanupPending = true;
+  } else {
+    try { await unlink(path.join(/* turbopackIgnore: true */ mediaRoot, storedName)); }
+    catch (error) { if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) cleanupPending = true; }
+  }
+  if (cleanupPending) console.error("Media file cleanup pending after database deletion", { assetId: result.id });
+  revalidatePath("/admin/media");
+  redirect(cleanupPending ? "/admin/media?deleted=1&cleanup=pending" : "/admin/media?deleted=1");
 }
 
 export async function setPoemStatusAction(formData: FormData) {
@@ -498,6 +540,8 @@ export async function createBookProjectAction(formData: FormData) {
   if (poems.length !== poemIds.length || poems.reduce((total, poem) => total + poem.content.length, 0) > 1_000_000) redirect("/admin/publishing/books?error=selection");
   const branding = await getSiteBranding();
   const project = await db.$transaction(async (tx) => {
+    const imageIds = poems.flatMap((poem) => { const document = parseRichDocument(poem.contentJson); return document ? richMediaIds(document) : []; });
+    if (!await lockAndCheckMediaIds(tx, imageIds, false)) return null;
     const created = await tx.bookProject.create({ data: {
       ...parsed.data,
       authorName: branding.authorName,
@@ -506,6 +550,7 @@ export async function createBookProjectAction(formData: FormData) {
     await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.create", resource: "book_project", resourceId: created.id, details: { entries: poems.length } } });
     return created;
   });
+  if (!project) redirect("/admin/publishing/books?error=media");
   revalidatePath("/admin/publishing/books");
   redirect(`/admin/publishing/books/${project.id}?created=1`);
 }
@@ -646,6 +691,8 @@ export async function addBookEntryAction(formData: FormData) {
       tx.bookEntry.count({ where: { sectionId: section.id } }),
     ]);
     if (!poem) return { status: "missing" as const, projectId: section.projectId };
+    const document = parseRichDocument(poem.contentJson);
+    if (!await lockAndCheckMediaIds(tx, document ? richMediaIds(document) : [], false)) return { status: "media" as const, projectId: section.projectId };
     const total = Number(countRows[0]?.total ?? 0);
     if (total + poem.content.length > 2_000_000 || await tx.bookEntry.count({ where: { section: { projectId: section.projectId } } }) >= 500) return { status: "limit" as const, projectId: section.projectId };
     await tx.bookEntry.create({ data: { sectionId: section.id, sourcePoemId: poem.id, title: poem.title, content: poem.content, contentJson: poem.contentJson ?? Prisma.DbNull, language: poem.language, sortOrder: sectionCount, startOnNewPage: true } });
@@ -655,6 +702,7 @@ export async function addBookEntryAction(formData: FormData) {
   });
   if (!result) redirect("/admin/publishing/books");
   if (result.status === "missing") redirect(`/admin/publishing/books/${result.projectId}?error=poem`);
+  if (result.status === "media") redirect(`/admin/publishing/books/${result.projectId}?error=media`);
   if (result.status === "limit") redirect(`/admin/publishing/books/${result.projectId}?error=entry-limit`);
   revalidatePath(`/admin/publishing/books/${result.projectId}`);
   redirect(`/admin/publishing/books/${result.projectId}?entry=added`);

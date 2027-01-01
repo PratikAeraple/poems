@@ -3,14 +3,15 @@ import Link from "next/link";
 import { Prisma } from "@prisma/client";
 import { AdminShell } from "@/components/admin-shell";
 import { MediaUploadForm } from "@/components/media-upload-form";
-import { updateMediaAssetAction } from "@/app/admin/actions";
+import { deleteMediaAssetAction, updateMediaAssetAction } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ConfirmForm } from "@/components/confirm-form";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 24;
 
-type Query = { saved?: string; error?: string; q?: string; access?: string; page?: string };
+type Query = { saved?: string; deleted?: string; cleanup?: string; error?: string; q?: string; access?: string; page?: string };
 
 export default async function MediaLibraryPage({ searchParams }: { searchParams: Promise<Query> }) {
   const admin = await requireAdmin();
@@ -34,13 +35,14 @@ export default async function MediaLibraryPage({ searchParams }: { searchParams:
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const shownPage = Math.min(page, pages);
   const assets = await db.mediaAsset.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: (shownPage - 1) * PAGE_SIZE, take: PAGE_SIZE, select: { id: true, originalName: true, mimeType: true, sizeBytes: true, altText: true, caption: true, isPublic: true, createdAt: true } });
-  const usage = assets.length ? await db.$queryRaw<{ id: string; poemCount: bigint; revisionCount: bigint }[]>`
+  const usage = assets.length ? await db.$queryRaw<{ id: string; poemCount: bigint; revisionCount: bigint; bookCount: bigint }[]>`
     SELECT m.id,
       (SELECT COUNT(*)::bigint FROM "Poem" p WHERE p."contentJson"::text LIKE '%' || '/api/media/' || m.id || '%') AS "poemCount",
-      (SELECT COUNT(*)::bigint FROM "PoemRevision" r WHERE r."contentJson"::text LIKE '%' || '/api/media/' || m.id || '%') AS "revisionCount"
+      (SELECT COUNT(*)::bigint FROM "PoemRevision" r WHERE r."contentJson"::text LIKE '%' || '/api/media/' || m.id || '%') AS "revisionCount",
+      (SELECT COUNT(*)::bigint FROM "BookEntry" b WHERE b."contentJson"::text LIKE '%' || '/api/media/' || m.id || '%') AS "bookCount"
     FROM "MediaAsset" m WHERE m.id IN (${Prisma.join(assets.map((asset) => asset.id))})
   ` : [];
-  const usageById = new Map(usage.map((item) => [item.id, { poems: Number(item.poemCount), revisions: Number(item.revisionCount) }]));
+  const usageById = new Map(usage.map((item) => [item.id, { poems: Number(item.poemCount), revisions: Number(item.revisionCount), books: Number(item.bookCount) }]));
   const pageUrl = (next: number) => {
     const params = new URLSearchParams();
     if (search) params.set("q", search);
@@ -51,7 +53,8 @@ export default async function MediaLibraryPage({ searchParams }: { searchParams:
   return <AdminShell title="Media library" admin={admin}>
     <div className="admin-page-title"><div><p className="eyebrow">Private image storage</p><h2>Media library</h2><p>Images remain private unless you explicitly mark them public. References include current poems and saved revisions.</p></div></div>
     {query.saved ? <p className="notice" role="status">Media details saved.</p> : null}
-    {query.error ? <p className="form-error" role="alert">{query.error === "in-use" ? "This image is used in published or scheduled writing. Keep it public or remove it from that writing first." : "Check the media details and try again."}</p> : null}
+    {query.deleted ? <p className="notice" role="status">Image removed from the library.{query.cleanup === "pending" ? " Its file could not be removed automatically; the host owner may need to clean up the orphaned file." : ""}</p> : null}
+    {query.error ? <p className="form-error" role="alert">{query.error === "in-use" ? "This image is used in published or scheduled writing. Keep it public or remove it from that writing first." : query.error === "delete-in-use" ? "This image is still referenced by current writing, saved revisions, or book snapshots. Remove the image from each version before deleting it." : "Check the media details and try again."}</p> : null}
     <MediaUploadForm />
     <section className="panel media-library-controls" aria-label="Media library filters">
       <form method="get" className="form-row">
@@ -63,11 +66,12 @@ export default async function MediaLibraryPage({ searchParams }: { searchParams:
     </section>
     {assets.length ? <>
       <div className="media-grid">{assets.map((asset) => {
-        const refs = usageById.get(asset.id) ?? { poems: 0, revisions: 0 };
+        const refs = usageById.get(asset.id) ?? { poems: 0, revisions: 0, books: 0 };
         return <article className="panel media-card" key={asset.id}>
           <Image src={`/api/media/${asset.id}`} alt={asset.altText || ""} width={420} height={300} unoptimized />
-          <div><h3>{asset.originalName}</h3><p>{asset.mimeType} · {(asset.sizeBytes / 1024).toFixed(0)} KiB · {asset.isPublic ? "Public" : "Private"}</p><p>Added {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(asset.createdAt)}</p><p className="media-reference-count">Current writing: {refs.poems} · saved revisions: {refs.revisions}</p><code>/api/media/{asset.id}</code></div>
+          <div><h3>{asset.originalName}</h3><p>{asset.mimeType} · {(asset.sizeBytes / 1024).toFixed(0)} KiB · {asset.isPublic ? "Public" : "Private"}</p><p>Added {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(asset.createdAt)}</p><p className="media-reference-count">Current writing: {refs.poems} · saved revisions: {refs.revisions} · book snapshots: {refs.books}</p><code>/api/media/{asset.id}</code></div>
           <form className="form-stack" action={updateMediaAssetAction}><input type="hidden" name="id" value={asset.id} /><label>Alternative text<input name="altText" maxLength={300} defaultValue={asset.altText} /></label><label>Caption<input name="caption" maxLength={500} defaultValue={asset.caption} /></label><label>Access<select name="isPublic" defaultValue={String(asset.isPublic)}><option value="false">Private · administrator only</option><option value="true">Public · accessible by direct URL</option></select></label><button className="button secondary" type="submit">Save media details</button></form>
+          {refs.poems === 0 && refs.revisions === 0 && refs.books === 0 ? <ConfirmForm className="media-delete-form" action={deleteMediaAssetAction} message={`Permanently delete “${asset.originalName}”? This cannot be undone.`}><input type="hidden" name="id" value={asset.id} /><button className="button danger-outline" type="submit">Delete unused image</button></ConfirmForm> : <p className="field-hint">Deletion is disabled while this image appears in writing, saved revisions, or book snapshots.</p>}
         </article>;
       })}</div>
       <nav className="analytics-pagination" aria-label="Media library pages"><span>Page {shownPage} of {pages}</span>{shownPage > 1 ? <Link className="button secondary" href={pageUrl(shownPage - 1)}>Previous</Link> : null}{shownPage < pages ? <Link className="button secondary" href={pageUrl(shownPage + 1)}>Next</Link> : null}</nav>

@@ -65,7 +65,7 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
   let heatmapData: Array<{ weekday: number; hour: number; sessions: bigint; activeSeconds: bigint }> = [];
   let engagementRows: Array<{ type: string; count: number }> = [];
   let protectionEvents: Array<{ id: string; type: string; title: string; slug: string | null; occurredAt: Date }> = [];
-  let savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; createdAt: Date }> = [];
+  let savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; createdAt: string }> = [];
   if (section === "visitors") {
     const [list, total] = await Promise.all([
       db.analyticsVisitor.findMany({ where: visitorWhere, orderBy: { lastSeenAt: "desc" }, take: 50, skip: (visitorPage - 1) * 50, select: { id: true, reference: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, deviceType: true, browser: true, operatingSystem: true } }),
@@ -107,7 +107,7 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
       url.searchParams.set("utm_source", item.source);
       url.searchParams.set("utm_medium", item.medium);
       url.searchParams.set("utm_campaign", item.campaign);
-      return { id: item.id, name: item.name, url: url.toString(), visits: stats.get(`${item.source}\0${item.medium}\0${item.campaign}`) ?? 0, createdAt: item.createdAt };
+      return { id: item.id, name: item.name, url: url.toString(), visits: stats.get(`${item.source}\0${item.medium}\0${item.campaign}`) ?? 0, createdAt: fmt(item.createdAt) };
     });
     headers = ["Source", "Medium", "Campaign", "Sessions"];
     rows = sources.map((item, index) => ({ key: `${item.source}:${item.medium}:${item.campaign}:${index}`, cells: [item.source, item.medium ?? "Unknown", item.campaign ?? "—", String(item._count._all)] }));

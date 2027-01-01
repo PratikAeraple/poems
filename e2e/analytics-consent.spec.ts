@@ -67,11 +67,11 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
   await page.goto("/admin/analytics/visitors");
-  const visitorProfile = page.locator('a[href^="/admin/analytics/visitors/"]').first();
+  const visitorProfile = page.locator('a[href^="/admin/analytics/visitors/"]:visible').first();
   await expect(visitorProfile).toBeVisible();
   await visitorProfile.click();
   await expect(page.getByRole("heading", { name: "Session history and page timeline" })).toBeVisible();
-  const sessionProfile = page.locator('a[href^="/admin/analytics/sessions/"]').first();
+  const sessionProfile = page.locator('a[href^="/admin/analytics/sessions/"]:visible').first();
   await expect(sessionProfile).toBeVisible();
   await sessionProfile.click();
   await expect(page.getByRole("heading", { name: "Internal page journey" })).toBeVisible();
