@@ -31,6 +31,8 @@ export default async function AnalyticsOverviewPage({ searchParams }: { searchPa
     { label: "Returning browser references", value: number(data.totals.returningVisitors), note: "First seen earlier and active in this period · estimated", icon: Users },
     { label: "Scroll completion estimate", value: data.totals.scrollCompletionRate === null ? "—" : `${data.totals.scrollCompletionRate}%`, note: "100% scroll milestones ÷ poem opens; not proof of reading", icon: Activity },
     { label: "Top country", value: data.countries[0]?.code ?? "Unknown", note: data.countries[0] ? `${number(data.countries[0].count)} visitors · approximate` : "No country data available", icon: Globe2 },
+    { label: "Most popular collection", value: data.topCollection?.title ?? "—", note: data.topCollection ? `${number(data.topCollection.views)} recorded page views` : "No collection page views in this period", icon: BookOpen },
+    { label: "Top traffic source", value: data.sources[0]?.name ?? "—", note: data.sources[0] ? `${number(data.sources[0].count)} consented sessions` : "No source data in this period", icon: Globe2 },
   ];
   const max = Math.max(1, ...data.daily.map((item) => item.views));
   return <AdminShell title="Analytics overview" admin={admin}>

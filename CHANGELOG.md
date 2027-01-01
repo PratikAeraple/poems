@@ -12,6 +12,7 @@
 - CI run `53059884517` passed after casting the advisory-lock result for Prisma. The overview now also includes active session average, pages per session, new/returning browser estimates, and scroll completion estimates.
 - Added authenticated same-origin campaign creation, saved campaign links, and reporting-period counts from consented sessions. CI run `53062203359` passed including isolated migration, 9 Playwright scenarios across Chromium/Firefox/WebKit, Compose validation, and image build.
 - Added an audited administrator control for detailed analytics retention (7–365 days). The scheduler reads the current bounded policy and applies a changed policy on its next retention pass; increasing retention cannot restore records already removed. Unit and browser coverage added; CI pending.
+- Added recorded top collection and top traffic source metrics to the analytics overview; both show empty-state labels when no matching session or page data exists. CI pending.
 
 # Phase 2 — Admin, branding, and rich writing foundation (2026-12-31)
 - Added additive owner/developer admin roles, self-change protection in the dashboard, locked last-owner safeguards, session revocation on disable, operator-attributed CLI actions, and interactive independent TOTP-protected admin creation/reset commands.

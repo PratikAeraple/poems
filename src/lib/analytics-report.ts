@@ -75,7 +75,7 @@ export function analyticsWindow(range: string | undefined, now = new Date(), cus
 export async function analyticsOverview(from: Date | null, to: Date) {
   const range = { gte: from ?? new Date(0), lt: to };
   const liveSince = new Date(Date.now() - 60_000);
-  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days] = await Promise.all([
+  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: range } }),
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: { gte: torontoDayStart(new Date()), lt: to } } }),
     db.analyticsSession.count({ where: { startedAt: range } }),
@@ -92,6 +92,7 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     db.analyticsVisitor.groupBy({ by: ["countryCode"], where: { withdrawnAt: null, lastSeenAt: range, countryCode: { not: null } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 8 }),
     db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", arrivedAt: range, poemId: { not: null } }, _count: { _all: true }, _avg: { activeSeconds: true, maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 10 }),
     db.$queryRaw<Array<{ label: string; views: bigint }>>`SELECT TO_CHAR(DATE_TRUNC('day', "arrivedAt" AT TIME ZONE 'America/Toronto'), 'Mon DD') AS label, COUNT(*) AS views FROM "AnalyticsPageView" WHERE "arrivedAt" >= ${from ?? new Date(0)} AND "arrivedAt" < ${to} GROUP BY 1 ORDER BY MIN("arrivedAt") ASC`,
+    db.analyticsPageView.groupBy({ by: ["path", "title"], where: { category: "collection", arrivedAt: range }, _count: { _all: true }, orderBy: { _count: { path: "desc" } }, take: 1 }),
   ]);
   const poemIds = poems.map((entry) => entry.poemId).filter((value): value is string => Boolean(value));
   const poemRecords = poemIds.length ? await db.poem.findMany({ where: { id: { in: poemIds } }, select: { id: true, title: true, slug: true } }) : [];
@@ -109,6 +110,7 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     sources: sources.map((row) => ({ name: row.source, count: row._count._all })),
     pages: pages.map((row) => ({ path: row.path, title: row.title, category: row.category, views: row._count._all, activeSeconds: row._sum.activeSeconds ?? 0 })),
     countries: countries.map((row) => ({ code: row.countryCode ?? "Unknown", count: row._count._all })),
+    topCollection: collections[0] ? { title: collections[0].title, path: collections[0].path, views: collections[0]._count._all } : null,
     poems: poems.map((row) => ({ id: row.poemId!, title: poemMap.get(row.poemId!)?.title ?? "Removed poem", slug: poemMap.get(row.poemId!)?.slug ?? "", views: row._count._all, averageActiveSeconds: Math.round(row._avg.activeSeconds ?? 0), averageScroll: Math.round(row._avg.maxScrollPercent ?? 0) })),
     daily: days.map((item) => ({ label: item.label, views: Number(item.views) })),
   };
