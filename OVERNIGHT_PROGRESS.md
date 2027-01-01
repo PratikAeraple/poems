@@ -7,6 +7,7 @@
 - Production remains untouched; this persistent source goal continues after this batch.
 - CI run `53211742021` found a stale cross-browser E2E expectation: browser projects intentionally share the isolated test database, so Firefox sees the name already changed by Chromium. The test now accepts the persistent pre-test greeting and still verifies each browser can update it; this is a test correction, not a product-code change.
 - [IMPLEMENTED, LOCAL] Poetry-card canvas overflow is now explicit: exported PNG/JPEG is blocked while any selected lines are omitted, and the author gets a clear instruction to shorten the excerpt or reduce its size. E2E covers the overlong and recovered cases; lint/typecheck/92 unit tests pass, with CI pending.
+- [IMPLEMENTED, LOCAL] The card studio can remove a selected browser-local custom template after confirmation. E2E covers saving and removal; cross-browser CI is pending.
 
 Current pushed source tip at checkpoint start: `7bd3c11` (`main`). CI `53208825622` passed all checks, Chromium/Firefox/WebKit and production-image runtime smoke. CI `53209394000` exposed a browser-test collision with the existing comment throttle; the regression now uses an isolated context. Production remains owner-operated and unchanged.
 

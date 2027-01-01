@@ -98,6 +98,17 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
       localStorage.setItem(customTemplateKey, JSON.stringify(next)); setCustomTemplates(next); setTemplateId(id); setCustomName(""); setStatus("Custom template saved in this browser.");
     } catch { setStatus("This browser could not save the custom template."); }
   }
+  function removeCustomTemplate() {
+    const current = customTemplates.find((item) => item.id === templateId);
+    if (!current || !window.confirm(`Delete saved card template “${current.name}” from this browser?`)) return;
+    const next = customTemplates.filter((item) => item.id !== current.id);
+    try {
+      localStorage.setItem(customTemplateKey, JSON.stringify(next));
+      setCustomTemplates(next);
+      chooseTemplate("ivory");
+      setStatus("Saved template removed from this browser.");
+    } catch { setStatus("This browser could not update saved templates."); }
+  }
   function chooseFormat(value: string) { setFormat(value); if (value !== "custom") { setWidth(sizes[value][0]); setHeight(sizes[value][1]); } }
   async function uploadBackground(file?: File) {
     if (!file) return;
@@ -129,7 +140,7 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
     {format === "custom" ? <div className="form-row"><label>Width<input type="number" min="320" max="2160" value={width} onChange={(event) => setWidth(Number(event.target.value))} /></label><label>Height<input type="number" min="320" max="3840" value={height} onChange={(event) => setHeight(Number(event.target.value))} /></label></div> : null}
     <div className="form-row"><label>Text alignment<select value={alignment} onChange={(event) => setAlignment(event.target.value as CanvasTextAlign)}><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select></label><label>Typeface<select value={font} onChange={(event) => setFont(event.target.value)}>{fontChoices.map((item) => <option value={item} key={item}>{item.replaceAll("'", "")}</option>)}</select></label></div>
     <div className="form-row"><label>Paper colour<input aria-label="Paper colour" type="color" value={paperColor} onChange={(event) => setPaperColor(event.target.value)} /></label><label>Text colour<input aria-label="Text colour" type="color" value={inkColor} onChange={(event) => setInkColor(event.target.value)} /></label><label>Accent colour<input aria-label="Accent colour" type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} /></label></div>
-    <div className="form-row"><label>Background image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBackground(event.target.files?.[0])} /></label><label>Save this design<input value={customName} maxLength={40} placeholder="Name your template" onChange={(event) => setCustomName(event.target.value)} /></label></div><button className="button secondary" type="button" onClick={saveCustomTemplate}>Save custom template on this device</button>
+    <div className="form-row"><label>Background image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBackground(event.target.files?.[0])} /></label><label>Save this design<input value={customName} maxLength={40} placeholder="Name your template" onChange={(event) => setCustomName(event.target.value)} /></label></div><div className="button-row"><button className="button secondary" type="button" onClick={saveCustomTemplate}>Save custom template on this device</button>{templateId.startsWith("custom-") ? <button className="button danger-outline" type="button" onClick={removeCustomTemplate}>Delete saved custom template</button> : null}</div>
     <label className="check-row"><input type="checkbox" checked={watermark} onChange={(event) => setWatermark(event.target.checked)} /> Include copyright and website attribution</label>
     <div className="button-row"><button className="button" type="button" disabled={textOverflows} onClick={() => exportCard("png")}>Download PNG</button><button className="button secondary" type="button" disabled={textOverflows} onClick={() => exportCard("jpeg")}>Download JPEG</button></div>{status ? <p role="status" className="comment-success">{status}</p> : null}</section>
     <section className="panel card-studio-preview"><h3>Preview · {template.name}</h3><canvas ref={canvasRef} aria-label={`${poem?.title ?? "Custom"} poetry card preview`} /><p>Rendered locally in this browser. Uploaded background images are not sent to the server.</p></section></div>;

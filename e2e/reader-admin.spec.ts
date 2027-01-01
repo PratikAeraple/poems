@@ -371,6 +371,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("button", { name: "Download PNG" })).toBeDisabled();
   await page.getByLabel("Poem text or excerpt").fill("A short, complete card excerpt.");
   await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete saved custom template" }).click();
+  await expect(page.getByLabel("Template").locator("option")).toHaveCount(10);
   await page.goto("/admin/settings");
   await expect(page.getByRole("heading", { name: "Theme and reading layout" })).toBeVisible();
   await expect(page.getByText("LIVE LIGHT PREVIEW")).toBeVisible();
