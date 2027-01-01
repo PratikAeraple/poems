@@ -16,7 +16,7 @@ import { TableKit } from "@tiptap/extension-table";
 import LinkExtension from "@tiptap/extension-link";
 import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem, type RichDocument } from "@/lib/rich-content";
 import { normalizeLiteraryLink } from "@/lib/literary-link";
-import { writingStats } from "@/lib/writing-stats";
+import { formatWritingDuration, writingStats } from "@/lib/writing-stats";
 import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
 import { parseWritingRecovery, serializeWritingRecovery, type WritingRecovery } from "@/lib/writing-recovery";
 
@@ -66,6 +66,18 @@ const PoemImage = Node.create({
 });
 
 export type WritingMediaChoice = { id: string; name: string; altText: string; caption: string; isPublic: boolean };
+
+function ActiveWritingDuration({ lastEditAt }: { lastEditAt: { current: number } }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden && lastEditAt.current > 0 && Date.now() - lastEditAt.current < 60_000) setSeconds((value) => value + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [lastEditAt]);
+  return <span>Active writing this session · {formatWritingDuration(seconds)}</span>;
+}
+
 export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran", recoveryKey = "new", mediaAssets = [] }: { initialText?: string; initialDocument?: unknown; authorName?: string; recoveryKey?: string; mediaAssets?: WritingMediaChoice[] }) {
   const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
   const initialStats = writingStats(plainTextFromRich(initial));
@@ -82,6 +94,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [formatSnapshot, setFormatSnapshot] = useState<FormatSnapshot | null>(null);
   const [recovery, setRecovery] = useState<WritingRecovery | null>(null);
   const restoring = useRef(false);
+  const lastEditAt = useRef(0);
   const toolbarSelection = useRef<{ from: number; to: number } | null>(null);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const [findText, setFindText] = useState("");
@@ -100,6 +113,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       const jsonInput = form?.querySelector<HTMLInputElement>('input[name="contentJson"]');
       if (contentInput) contentInput.value = plain;
       if (jsonInput) jsonInput.value = JSON.stringify(document);
+      lastEditAt.current = Date.now();
       setStats(writingStats(plain));
     },
   });
@@ -344,6 +358,6 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
     <div className="writing-preview-controls"><strong>Publishing preview</strong><div><button className="button secondary" type="button" aria-pressed={previewMode === "desktop"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "desktop" ? "off" : "desktop"); }}>Desktop</button><button className="button secondary" type="button" aria-pressed={previewMode === "phone"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "phone" ? "off" : "phone"); }}>Phone</button><button className="button secondary" type="button" aria-pressed={previewDark} onClick={() => setPreviewDark((dark) => !dark)}>{previewDark ? "Light preview" : "Dark preview"}</button></div></div>
     {previewMode !== "off" ? <section className={`writing-preview-frame${previewMode === "phone" ? " is-phone" : ""}${previewDark ? " is-dark" : ""}`} aria-label={`${previewMode} publishing preview`}><article className="writing-preview-page"><p className="eyebrow">{previewMode === "phone" ? "Phone preview" : "Desktop preview"}</p><h2>{previewTitle}</h2><p className="poem-meta">By {authorName}</p><div className="poem-text" lang={previewLanguage}><RichPoem document={editor.getJSON() as RichDocument} /></div><p className="legal-note">© {authorName}. All rights reserved.</p></article></section> : null}
     <details className="writing-outline"><summary>Document outline{outline.length ? ` · ${outline.length}` : ""}</summary>{outline.length ? <ol>{outline.map((item, index) => <li key={`${item.position}:${index}`} style={{ marginInlineStart: `${Math.max(0, item.level - 1) * 12}px` }}><button type="button" onClick={() => editor.chain().focus().setTextSelection(item.position + 1).scrollIntoView().run()}>{item.title}</button></li>)}</ol> : <p>Add a heading to create an outline.</p>}</details>
-    <div className="writing-status"><span>{stats.words} words</span><span>{stats.characters} characters</span><span>{stats.stanzas} {stats.stanzas === 1 ? "stanza" : "stanzas"}</span><span>{stats.readingMinutes ? `About ${stats.readingMinutes} min reading` : "No reading time yet"}</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
+    <div className="writing-status"><span>{stats.words} words</span><span>{stats.characters} characters</span><span>{stats.stanzas} {stats.stanzas === 1 ? "stanza" : "stanzas"}</span><span>{stats.readingMinutes ? `About ${stats.readingMinutes} min reading` : "No reading time yet"}</span><ActiveWritingDuration lastEditAt={lastEditAt} /><span>Active time pauses when this tab is hidden or unchanged for 60 seconds.</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
   </div>;
 }

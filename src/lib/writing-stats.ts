@@ -1,5 +1,12 @@
 export type WritingStats = { words: number; characters: number; paragraphs: number; stanzas: number; readingMinutes: number };
 
+export function formatWritingDuration(seconds: number) {
+  const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  const minutes = Math.floor(safe / 60);
+  const remainder = safe % 60;
+  return minutes ? `${minutes}m ${String(remainder).padStart(2, "0")}s` : `${remainder}s`;
+}
+
 export function writingStats(value: string): WritingStats {
   const text = value.replace(/\r\n?/g, "\n");
   const trimmed = text.trim();

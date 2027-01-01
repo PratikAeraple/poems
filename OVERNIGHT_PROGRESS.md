@@ -59,6 +59,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] Authenticated revision preflight plus atomic server guard rejects stale saves while preserving the current form for reconciliation. The E2E check now targets the specific conflict alert because Next’s route announcer also uses role `alert`; new CI is pending.
 - [IN PROGRESS] Admin revision history now compares a saved version side-by-side with current writing and can restore it as a new revision with confirmation and stale-version protection. Cross-browser test covers create, compare, restore, and retained history; CI is pending.
 - [IN PROGRESS] CI `53202195208` isolated the publishing rejection to Tiptap's default `link.attrs.title: null`, omitted from the server parser allowlist. The allowlist now accepts null or bounded plain-text link titles and renders them through React escaping. Regression unit and browser checks are local; verify with the next CI run.
+- [IMPLEMENTED] Added active writing-time feedback scoped to the current editor session. It accumulates only while the document tab is visible and changed within the last minute; it stores no timing history. Unit formatting tests and a writer browser assertion are added; cross-browser Actions verification is pending.
 
 ## Phase 6 — website and customization
 
