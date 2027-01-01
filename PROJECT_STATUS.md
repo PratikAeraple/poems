@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `a2c9956` (`main`). GitHub Actions `53193467981` passed, including Chromium, Firefox, and WebKit. The writer now applies block styles to the preserved selection; the regression suite confirms the selected Punjabi verse supports superscript/subscript. Reading progress records every crossed scroll milestone and treats a short fully visible page as an estimate of 100% visibility. The local structured-table batch passes lint, typecheck, 80 unit tests, production build, and dependency audit. Production remains untouched; the owner will deploy source separately.
+Latest pushed revision: `d966932` (`main`). GitHub Actions `53193467981` passed for its parent `a2c9956`, including Chromium, Firefox, and WebKit. The local table and per-poem analytics batch is in progress: prior table code passes lint/typecheck/80 unit tests/build/audit; this report update adds Toronto date comparison and archive-aware charts. Production remains untouched; the owner will deploy source separately.
 
 ## Latest continuation note — 2027-01-01
 

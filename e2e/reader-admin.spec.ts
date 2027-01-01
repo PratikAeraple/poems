@@ -124,6 +124,15 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(sessionCookie?.secure).toBe(false); // CI uses an exact localhost origin over HTTP.
   await expect(page.getByRole("heading", { name: /good evening, test/i })).toBeVisible();
   await expect(page.getByText("Privacy by default")).toBeVisible();
+  await page.goto("/admin/poems");
+  const publishedPoemRow = page.locator(".admin-table tbody tr").filter({ has: page.getByText("published", { exact: true }) }).first();
+  await expect(publishedPoemRow.getByRole("link", { name: "Analytics" })).toBeVisible();
+  await publishedPoemRow.getByRole("link", { name: "Analytics" }).click();
+  await expect(page).toHaveURL(/\/admin\/analytics\/poems\/[a-z0-9]+$/);
+  await expect(page.getByRole("heading", { name: "Estimated reading funnel" })).toBeVisible();
+  await page.getByLabel("Reporting period").selectOption("week");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(page).toHaveURL(/range=week/);
   await page.goto("/admin/users");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Administrators");
   await expect(page.getByRole("heading", { name: /^Test Owner/ })).toBeVisible();

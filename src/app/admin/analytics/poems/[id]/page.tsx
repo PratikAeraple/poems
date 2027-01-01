@@ -1,19 +1,71 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
+import { AnalyticsTrendChart } from "@/components/analytics-trend-chart";
 import { requireAdmin } from "@/lib/auth";
+import { analyticsAggregateDayRange } from "@/lib/analytics-aggregate-dates";
+import { analyticsWindow } from "@/lib/analytics-report";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-export default async function PoemAnalytics({ params }: { params: Promise<{ id: string }> }) {
-  const admin = await requireAdmin(); const { id } = await params;
+
+const ranges = [["24h", "24 hours"], ["today", "Today"], ["yesterday", "Yesterday"], ["7d", "7 days"], ["14d", "14 days"], ["30d", "30 days"], ["90d", "90 days"], ["week", "This week"], ["last-week", "Previous week"], ["month", "This month"], ["last-month", "Previous month"], ["year", "This year"], ["last-year", "Previous year"], ["all", "All time"]];
+const number = (value: number) => new Intl.NumberFormat("en-CA").format(value);
+
+export default async function PoemAnalytics({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ range?: string; from?: string; to?: string }> }) {
+  const admin = await requireAdmin();
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const poem = await db.poem.findUnique({ where: { id }, select: { id: true, title: true, slug: true } });
   if (!poem) notFound();
-  const [views, aggregate, funnel] = await Promise.all([
-    db.analyticsPageView.count({ where: { poemId: id } }),
-    db.analyticsPageView.aggregate({ where: { poemId: id }, _avg: { activeSeconds: true, maxScrollPercent: true }, _sum: { activeSeconds: true }, _max: { activeSeconds: true } }),
-    db.analyticsEvent.groupBy({ by: ["type"], where: { poemId: id, type: { in: ["scroll_25", "scroll_50", "scroll_75", "scroll_100"] } }, _count: { _all: true } }),
+  const window = analyticsWindow(query.range, new Date(), query.from, query.to);
+  const from = window.from ?? new Date(0);
+  const range = { gte: from, lt: window.to };
+  const aggregateDays = analyticsAggregateDayRange(window.from, window.to);
+  const where = { poemId: id, arrivedAt: range };
+  const [views, details, funnel, uniqueRows, shares, likes, comments, archived, archivedCompletion, dailyDetails, dailyArchived] = await Promise.all([
+    db.analyticsPageView.count({ where }),
+    db.analyticsPageView.aggregate({ where, _avg: { maxScrollPercent: true }, _sum: { activeSeconds: true } }),
+    db.analyticsEvent.groupBy({ by: ["type"], where: { poemId: id, occurredAt: range, type: { in: ["scroll_25", "scroll_50", "scroll_75", "scroll_100"] } }, _count: { _all: true } }),
+    db.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(DISTINCT "session"."visitorId")::bigint AS count FROM "AnalyticsPageView" AS "page" JOIN "AnalyticsSession" AS "session" ON "session"."id" = "page"."sessionId" WHERE "page"."poemId" = ${id} AND "page"."arrivedAt" >= ${from} AND "page"."arrivedAt" < ${window.to}`,
+    db.analyticsEvent.count({ where: { poemId: id, type: "share_link", occurredAt: range } }),
+    db.poemLike.count({ where: { poemId: id, createdAt: range } }),
+    db.poemComment.count({ where: { poemId: id, status: "APPROVED", createdAt: range } }),
+    db.analyticsDailyAggregate.aggregate({ where: { kind: "poem", dimensionKey: id, day: aggregateDays }, _sum: { count: true, activeSeconds: true } }),
+    db.analyticsDailyAggregate.aggregate({ where: { kind: "completion", dimensionKey: id, day: aggregateDays }, _sum: { count: true } }),
+    db.$queryRaw<Array<{ label: string; count: bigint }>>`SELECT TO_CHAR(DATE_TRUNC('day', "arrivedAt" AT TIME ZONE 'America/Toronto'), 'YYYY-MM-DD') AS label, COUNT(*)::bigint AS count FROM "AnalyticsPageView" WHERE "poemId" = ${id} AND "arrivedAt" >= ${from} AND "arrivedAt" < ${window.to} GROUP BY 1 ORDER BY 1 ASC`,
+    db.analyticsDailyAggregate.groupBy({ by: ["day"], where: { kind: "poem", dimensionKey: id, day: aggregateDays }, _sum: { count: true } }),
   ]);
+  const archivedViews = Number(archived._sum.count ?? BigInt(0));
+  const totalViews = views + archivedViews;
+  const activeSeconds = Number(details._sum.activeSeconds ?? 0) + Number(archived._sum.activeSeconds ?? BigInt(0));
   const funnelCounts = new Map(funnel.map((row) => [row.type, row._count._all]));
-  return <AdminShell title="Poem analytics" admin={admin}><div className="analytics-heading"><div><p className="eyebrow">Measured poem performance</p><h2>{poem.title}</h2><p>Views include public poem opens after optional consent. Scroll progress estimates visibility, not reading comprehension.</p></div><Link className="button secondary" href={`/poems/${poem.slug}`}>Open public poem</Link></div><div className="analytics-metrics"><article className="analytics-metric"><span>Views</span><strong>{views}</strong><small>Recorded opens</small></article><article className="analytics-metric"><span>Total active</span><strong>{Math.floor((aggregate._sum.activeSeconds ?? 0) / 60)}m</strong><small>Visible, recent activity</small></article><article className="analytics-metric"><span>Average active</span><strong>{Math.round(aggregate._avg.activeSeconds ?? 0)}s</strong><small>Per recorded page view</small></article><article className="analytics-metric"><span>Average max scroll</span><strong>{Math.round(aggregate._avg.maxScrollPercent ?? 0)}%</strong><small>Approximate progress</small></article></div><section className="panel analytics-panel"><h3>Scroll progress funnel</h3><p>Unique recorded milestone events; a lower stage count is expected as visitors leave.</p><div className="analytics-list">{[25, 50, 75, 100].map((step) => <div className="analytics-list-row" key={step}><span>Reached {step}%</span><strong>{funnelCounts.get(`scroll_${step}`) ?? 0}</strong></div>)}</div><p className="analytics-footnote">Unique readers, repeat views, reactions and share clicks are not currently distinguishable or connected to this event stream. No historical activity is backfilled.</p></section></AdminShell>;
+  funnelCounts.set("scroll_100", (funnelCounts.get("scroll_100") ?? 0) + Number(archivedCompletion._sum.count ?? BigInt(0)));
+  const daily = new Map(dailyDetails.map((row) => [row.label, Number(row.count)]));
+  for (const row of dailyArchived) {
+    const label = row.day.toISOString().slice(0, 10);
+    daily.set(label, (daily.get(label) ?? 0) + Number(row._sum.count ?? BigInt(0)));
+  }
+  const trend = [...daily].sort(([a], [b]) => a.localeCompare(b)).map(([label, value]) => ({ label, value }));
+  let comparisonText = "Previous-period comparison unavailable for All time.";
+  if (window.from) {
+    const duration = window.to.getTime() - window.from.getTime();
+    const previousFrom = new Date(window.from.getTime() - duration);
+    const previousTo = window.from;
+    const previousDays = analyticsAggregateDayRange(previousFrom, previousTo);
+    const [previousViews, previousArchive] = await Promise.all([
+      db.analyticsPageView.count({ where: { poemId: id, arrivedAt: { gte: previousFrom, lt: previousTo } } }),
+      db.analyticsDailyAggregate.aggregate({ where: { kind: "poem", dimensionKey: id, day: previousDays }, _sum: { count: true } }),
+    ]);
+    const previousTotal = previousViews + Number(previousArchive._sum.count ?? BigInt(0));
+    comparisonText = previousTotal === 0 ? (totalViews === 0 ? "No views in either period." : "New views this period; the previous period had none.") : `${totalViews >= previousTotal ? "+" : ""}${Math.round((totalViews - previousTotal) / previousTotal * 100)}% compared with the previous period.`;
+  }
+  const visitors = Number(uniqueRows[0]?.count ?? BigInt(0));
+  const completionRate = totalViews ? Math.min(100, Math.round((funnelCounts.get("scroll_100") ?? 0) / totalViews * 100)) : null;
+  return <AdminShell title="Poem analytics" admin={admin}>
+    <div className="analytics-heading"><div><p className="eyebrow">Measured poem performance · {window.label}</p><h2>{poem.title}</h2><p>Views include consented public poem opens. Scroll progress estimates visible page position, not comprehension.</p></div><div className="admin-actions"><Link className="button secondary" href={`/admin/poems/${poem.id}`}>Edit poem</Link>{poem.slug ? <Link className="button secondary" href={`/poems/${poem.slug}`}>Open public poem</Link> : null}</div></div>
+    <form className="analytics-range" aria-label="Poem reporting period"><label htmlFor="poem-range">Reporting period<select id="poem-range" name="range" defaultValue={query.range ?? "30d"}>{ranges.map(([value, label]) => <option value={value} key={value}>{label}</option>)}<option value="custom">Custom dates</option></select></label><label htmlFor="poem-from">From<input id="poem-from" type="date" name="from" defaultValue={query.from} /></label><label htmlFor="poem-to">Through<input id="poem-to" type="date" name="to" defaultValue={query.to} /></label><button className="button secondary" type="submit">Apply</button></form>
+    <div className="analytics-metrics"><article className="analytics-metric"><span>Recorded opens</span><strong>{number(totalViews)}</strong><small>{comparisonText}</small></article><article className="analytics-metric"><span>Estimated unique browsers</span><strong>{number(visitors)}</strong><small>Retained consented records only; devices/cookie deletion affect estimates</small></article><article className="analytics-metric"><span>Active reading time</span><strong>{Math.floor(activeSeconds / 60)}m {activeSeconds % 60}s</strong><small>Visible, recently active seconds; archived totals included</small></article><article className="analytics-metric"><span>Average maximum scroll</span><strong>{details._avg.maxScrollPercent === null ? "—" : `${Math.round(details._avg.maxScrollPercent)}%`}</strong><small>Retained detail only · current retention window</small></article><article className="analytics-metric"><span>100% visibility estimate</span><strong>{completionRate === null ? "—" : `${completionRate}%`}</strong><small>Milestone events ÷ recorded opens; not proof of reading</small></article><article className="analytics-metric"><span>Link shares</span><strong>{number(shares)}</strong><small>Only consented share actions in the selected period</small></article><article className="analytics-metric"><span>Appreciations</span><strong>{number(likes)}</strong><small>Actual likes; counted separately from optional analytics</small></article><article className="analytics-metric"><span>Approved comments</span><strong>{number(comments)}</strong><small>Approved submissions in this period</small></article></div>
+    <section className="analytics-columns"><article className="panel analytics-panel"><h3>Daily poem opens</h3><p>Toronto calendar dates · archived daily opens are included.</p><AnalyticsTrendChart points={trend} /></article><article className="panel analytics-panel"><h3>Estimated reading funnel</h3><p>Milestones are unique per page view. A scroll milestone does not confirm the text was read.</p><div className="analytics-list">{[25, 50, 75, 100].map((step) => <div className="analytics-list-row" key={step}><span>Reached {step}%</span><strong>{number(funnelCounts.get(`scroll_${step}`) ?? 0)}</strong></div>)}</div><p className="analytics-footnote">Older daily archives preserve 100% milestone totals; 25%, 50%, and 75% milestones are available only while detailed event records remain.</p></article></section>
+    <p className="analytics-footnote">Dates use America/Toronto. Location is not collected by this implementation. Detailed unique-browser counts, average scroll, link-share events, and 25/50/75% milestones follow the configured detail-retention period.</p>
+  </AdminShell>;
 }
