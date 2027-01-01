@@ -21,10 +21,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     WHERE "status" = 'PUBLISHED'
       AND "visibility" = 'PUBLIC'
       AND "publishedAt" <= CURRENT_TIMESTAMP
-      AND to_tsvector('simple'::regconfig, concat_ws(' ', "title", "excerpt", "content"))
+      AND to_tsvector('simple'::regconfig, coalesce("title", '') || ' ' || coalesce("excerpt", '') || ' ' || "content")
         @@ plainto_tsquery('simple'::regconfig, ${query})
     ORDER BY ts_rank(
-      to_tsvector('simple'::regconfig, concat_ws(' ', "title", "excerpt", "content")),
+      to_tsvector('simple'::regconfig, coalesce("title", '') || ' ' || coalesce("excerpt", '') || ' ' || "content"),
       plainto_tsquery('simple'::regconfig, ${query})
     ) DESC, "publishedAt" DESC
     LIMIT 30

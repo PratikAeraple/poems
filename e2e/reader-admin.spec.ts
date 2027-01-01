@@ -7,6 +7,8 @@ test("public reading and owner dashboard remain legible across viewport classes"
   const anonymousAdminSearch = await page.request.get("/api/admin/search?q=synthetic", { maxRedirects: 0 });
   expect(anonymousAdminSearch.status()).toBe(307);
   expect(anonymousAdminSearch.headers().location).toContain("/admin/login");
+  const anonymousTemplateRead = await page.request.get("/api/admin/publishing/card-templates", { maxRedirects: 0 });
+  expect(anonymousTemplateRead.status()).toBe(401);
   const appErrors: string[] = [];
   const isCancelledWebKitPrefetch = (message: string) => test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message);
   page.on("pageerror", (error) => { if (!isCancelledWebKitPrefetch(error.message)) appErrors.push(error.message); });
@@ -361,14 +363,26 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.reload();
     await expect(page.getByText(/current detailed-record policy is 120 days/i)).toBeVisible();
   }
+  const cardOrigin = new URL(page.url()).origin;
+  const existingCardTemplates = await page.request.get("/api/admin/publishing/card-templates");
+  expect(existingCardTemplates.status()).toBe(200);
+  const crossOriginCardTemplate = await page.request.post("/api/admin/publishing/card-templates", { headers: { origin: "https://attacker.invalid" }, data: { action: "delete", id: "custom-abcdef123456" } });
+  expect(crossOriginCardTemplate.status()).toBe(403);
+  const invalidCardTemplate = await page.request.post("/api/admin/publishing/card-templates", { headers: { origin: cardOrigin }, data: { action: "save", template: { id: "custom-abcdef123456", name: "Unsafe", paper: "url(https://invalid)", ink: "#000000", accent: "#ffffff", font: "Arial", mark: "paper" } } });
+  expect(invalidCardTemplate.status()).toBe(400);
+  const existingCardTemplateList = (await existingCardTemplates.json()).templates as Array<{ id: string; name: string }>;
+  for (const item of existingCardTemplateList.filter((template) => template.name.startsWith("E2E Card "))) {
+    const removed = await page.request.post("/api/admin/publishing/card-templates", { headers: { origin: cardOrigin }, data: { action: "delete", id: item.id } });
+    expect(removed.status()).toBe(200);
+  }
   await page.goto("/admin/publishing/cards");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Poetry cards");
   await expect(page.getByLabel("Template").locator("option")).toHaveCount(10);
   await page.getByLabel("Poem to include in card").selectOption({ label: "A Synthetic Test Poem" });
   await expect(page.locator("canvas[aria-label^='A Synthetic Test Poem']")).toBeVisible();
-  await page.getByLabel("Save this design").fill(`Card ${projectName}`);
-  await page.getByRole("button", { name: "Save custom template on this device" }).click();
-  await expect(page.getByRole("status")).toContainText("saved in this browser");
+  await page.getByLabel("Save this design").fill(`E2E Card ${projectName}`);
+  await page.getByRole("button", { name: "Save custom template" }).click();
+  await expect(page.getByRole("status")).toContainText("saved to the shared library");
   await expect(page.getByLabel("Template").locator("option")).toHaveCount(11);
   if (test.info().project.name === "chromium") {
     const pngDownload = page.waitForEvent("download");

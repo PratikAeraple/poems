@@ -5,7 +5,6 @@ import { CARD_FONTS as fontChoices, CARD_TEMPLATES as templates, parseCustomCard
 
 type PoemChoice = { id: string; title: string; content: string };
 const sizes: Record<string, [number, number]> = { square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920], custom: [1080, 1080] };
-const customTemplateKey = "words-by-simran:card-templates:v1";
 
 function wrapText(context: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   if (!text) return [""];
@@ -41,13 +40,14 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
   const [alignment, setAlignment] = useState<CanvasTextAlign>("center");
   const [watermark, setWatermark] = useState(true);
   const [status, setStatus] = useState("");
+  const [savingTemplate, setSavingTemplate] = useState(false);
   const [textOverflows, setTextOverflows] = useState(false);
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      try { setCustomTemplates(parseCustomCardTemplates(JSON.parse(localStorage.getItem(customTemplateKey) ?? "[]"))); }
-      catch { setCustomTemplates([]); }
-    });
-    return () => cancelAnimationFrame(frame);
+    let active = true;
+    void fetch("/api/admin/publishing/card-templates", { credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => { if (!response.ok) throw new Error("load failed"); const value = await response.json() as { templates?: unknown }; if (active) setCustomTemplates(parseCustomCardTemplates(value.templates)); })
+      .catch(() => { if (active) setStatus("Saved shared templates could not be loaded. Try refreshing this page."); });
+    return () => { active = false; };
   }, []);
   const baseTemplate = useMemo(() => [...templates, ...customTemplates].find((item) => item.id === templateId) ?? templates[0], [customTemplates, templateId]);
   const template = useMemo(() => ({ ...baseTemplate, paper: paperColor, ink: inkColor, accent: accentColor, font }), [accentColor, baseTemplate, font, inkColor, paperColor]);
@@ -89,25 +89,33 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
 
   function choosePoem(id: string) { setPoemId(id); setText(poems.find((item) => item.id === id)?.content ?? ""); }
   function chooseTemplate(id: string) { const selected = [...templates, ...customTemplates].find((item) => item.id === id) ?? templates[0]; setTemplateId(id); setPaperColor(selected.paper); setInkColor(selected.ink); setAccentColor(selected.accent); setFont(selected.font); }
-  function saveCustomTemplate() {
+  async function saveCustomTemplate() {
     const name = customName.trim();
     if (name.length < 2 || name.length > 40) { setStatus("Name the template with 2 to 40 characters."); return; }
     try {
       const id = `custom-${crypto.randomUUID().slice(0, 20)}`;
-      const next = [...customTemplates, { id, name, paper: paperColor, ink: inkColor, accent: accentColor, font, mark: baseTemplate.mark }].slice(-30);
-      localStorage.setItem(customTemplateKey, JSON.stringify(next)); setCustomTemplates(next); setTemplateId(id); setCustomName(""); setStatus("Custom template saved in this browser.");
-    } catch { setStatus("This browser could not save the custom template."); }
+      setSavingTemplate(true);
+      const response = await fetch("/api/admin/publishing/card-templates", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save", template: { id, name, paper: paperColor, ink: inkColor, accent: accentColor, font, mark: baseTemplate.mark } }) });
+      const result = await response.json() as { templates?: unknown };
+      if (!response.ok) throw new Error(response.status === 409 ? "The shared template limit was reached or the identifier was already used." : "The shared template could not be saved.");
+      const next = parseCustomCardTemplates(result.templates);
+      setCustomTemplates(next); setTemplateId(id); setCustomName(""); setStatus("Custom template saved to the shared library.");
+    } catch (error) { setStatus(error instanceof Error ? error.message : "The shared template could not be saved."); }
+    finally { setSavingTemplate(false); }
   }
-  function removeCustomTemplate() {
+  async function removeCustomTemplate() {
     const current = customTemplates.find((item) => item.id === templateId);
-    if (!current || !window.confirm(`Delete saved card template “${current.name}” from this browser?`)) return;
-    const next = customTemplates.filter((item) => item.id !== current.id);
+    if (!current || !window.confirm(`Delete saved card template “${current.name}” from the shared library?`)) return;
+    setSavingTemplate(true);
     try {
-      localStorage.setItem(customTemplateKey, JSON.stringify(next));
-      setCustomTemplates(next);
+      const response = await fetch("/api/admin/publishing/card-templates", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id: current.id }) });
+      const result = await response.json() as { templates?: unknown };
+      if (!response.ok) throw new Error("The shared template could not be deleted.");
+      setCustomTemplates(parseCustomCardTemplates(result.templates));
       chooseTemplate("ivory");
-      setStatus("Saved template removed from this browser.");
-    } catch { setStatus("This browser could not update saved templates."); }
+      setStatus("Saved template removed from the shared library.");
+    } catch (error) { setStatus(error instanceof Error ? error.message : "The shared template could not be deleted."); }
+    finally { setSavingTemplate(false); }
   }
   function chooseFormat(value: string) { setFormat(value); if (value !== "custom") { setWidth(sizes[value][0]); setHeight(sizes[value][1]); } }
   async function uploadBackground(file?: File) {
@@ -134,13 +142,13 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
     } catch { setStatus("The image could not be exported in this browser."); }
   }
 
-  return <div className="card-studio"><section className="panel card-studio-controls"><div className="form-row"><label>Poem<select aria-label="Poem to include in card" value={poemId} onChange={(event) => choosePoem(event.target.value)}><option value="">Custom excerpt</option>{poems.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label><label>Template<select aria-label="Card template" value={templateId} onChange={(event) => chooseTemplate(event.target.value)}>{templates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}{customTemplates.length ? <optgroup label="Saved in this browser">{customTemplates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</optgroup> : null}</select></label></div>
+  return <div className="card-studio"><section className="panel card-studio-controls"><div className="form-row"><label>Poem<select aria-label="Poem to include in card" value={poemId} onChange={(event) => choosePoem(event.target.value)}><option value="">Custom excerpt</option>{poems.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label><label>Template<select aria-label="Card template" value={templateId} onChange={(event) => chooseTemplate(event.target.value)}>{templates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}{customTemplates.length ? <optgroup label="Shared custom templates">{customTemplates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</optgroup> : null}</select></label></div>
     <label>Poem text or excerpt<textarea rows={7} value={text} maxLength={12000} onChange={(event) => setText(event.target.value)} /></label>{textOverflows ? <p className="form-error" role="alert">The full selection does not fit this card. Shorten it or reduce the text size; export is disabled so lines are not silently omitted.</p> : null}
     <div className="form-row"><label>Format<select value={format} onChange={(event) => chooseFormat(event.target.value)}><option value="square">Instagram square · 1080 × 1080</option><option value="portrait">Instagram portrait · 1080 × 1350</option><option value="story">Story / WhatsApp status · 1080 × 1920</option><option value="custom">Custom dimensions</option></select></label><label>Text size<input type="range" min="24" max="76" step="2" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} /><span>{fontSize}px</span></label></div>
     {format === "custom" ? <div className="form-row"><label>Width<input type="number" min="320" max="2160" value={width} onChange={(event) => setWidth(Number(event.target.value))} /></label><label>Height<input type="number" min="320" max="3840" value={height} onChange={(event) => setHeight(Number(event.target.value))} /></label></div> : null}
     <div className="form-row"><label>Text alignment<select value={alignment} onChange={(event) => setAlignment(event.target.value as CanvasTextAlign)}><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select></label><label>Typeface<select value={font} onChange={(event) => setFont(event.target.value)}>{fontChoices.map((item) => <option value={item} key={item}>{item.replaceAll("'", "")}</option>)}</select></label></div>
     <div className="form-row"><label>Paper colour<input aria-label="Paper colour" type="color" value={paperColor} onChange={(event) => setPaperColor(event.target.value)} /></label><label>Text colour<input aria-label="Text colour" type="color" value={inkColor} onChange={(event) => setInkColor(event.target.value)} /></label><label>Accent colour<input aria-label="Accent colour" type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} /></label></div>
-    <div className="form-row"><label>Background image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBackground(event.target.files?.[0])} /></label><label>Save this design<input value={customName} maxLength={40} placeholder="Name your template" onChange={(event) => setCustomName(event.target.value)} /></label></div><div className="button-row"><button className="button secondary" type="button" onClick={saveCustomTemplate}>Save custom template on this device</button>{templateId.startsWith("custom-") ? <button className="button danger-outline" type="button" onClick={removeCustomTemplate}>Delete saved custom template</button> : null}</div>
+    <div className="form-row"><label>Background image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBackground(event.target.files?.[0])} /></label><label>Save this design<input value={customName} maxLength={40} placeholder="Name your template" onChange={(event) => setCustomName(event.target.value)} /></label></div><div className="button-row"><button className="button secondary" type="button" disabled={savingTemplate || customTemplates.length >= 30} onClick={() => void saveCustomTemplate()}>{savingTemplate ? "Saving…" : "Save custom template"}</button>{templateId.startsWith("custom-") ? <button className="button danger-outline" type="button" disabled={savingTemplate} onClick={() => void removeCustomTemplate()}>Delete saved custom template</button> : null}</div>
     <label className="check-row"><input type="checkbox" checked={watermark} onChange={(event) => setWatermark(event.target.checked)} /> Include copyright and website attribution</label>
     <div className="button-row"><button className="button" type="button" disabled={textOverflows} onClick={() => exportCard("png")}>Download PNG</button><button className="button secondary" type="button" disabled={textOverflows} onClick={() => exportCard("jpeg")}>Download JPEG</button></div>{status ? <p role="status" className="comment-success">{status}</p> : null}</section>
     <section className="panel card-studio-preview"><h3>Preview · {template.name}</h3><canvas ref={canvasRef} aria-label={`${poem?.title ?? "Custom"} poetry card preview`} /><p>Rendered locally in this browser. Uploaded background images are not sent to the server.</p></section></div>;

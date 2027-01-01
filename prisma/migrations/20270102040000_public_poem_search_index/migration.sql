@@ -2,5 +2,5 @@
 -- Search rows are still filtered by publication and visibility in every request.
 CREATE INDEX "Poem_public_search_gin_idx"
 ON "Poem" USING GIN (
-  to_tsvector('simple'::regconfig, concat_ws(' ', "title", "excerpt", "content"))
+  to_tsvector('simple'::regconfig, coalesce("title", '') || ' ' || coalesce("excerpt", '') || ' ' || "content")
 );
