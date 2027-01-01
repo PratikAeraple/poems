@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Extension } from "@tiptap/core";
+import { Extension, type Editor } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -12,6 +12,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import FontFamily from "@tiptap/extension-font-family";
 import { legacyTextToRich, parseRichDocument, plainTextFromRich, type RichDocument } from "@/lib/rich-content";
 import { writingStats } from "@/lib/writing-stats";
+import { findEditorTextRanges, type EditorTextSegment } from "@/lib/editor-find";
 
 const fonts = ["Georgia", "Garamond", "Times New Roman", "Arial", "Courier New", "Inter", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
 const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 96];
@@ -26,6 +27,10 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
   const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
   const initialStats = writingStats(plainTextFromRich(initial));
   const [stats, setStats] = useState(initialStats);
+  const [findOpen, setFindOpen] = useState(false);
+  const [findText, setFindText] = useState("");
+  const [replacementText, setReplacementText] = useState("");
+  const [findMessage, setFindMessage] = useState("");
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), Underline, TextStyle, WritingTypography, Color, Highlight.configure({ multicolor: true }), FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
@@ -49,6 +54,36 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
   editor.state.doc.descendants((node, position) => {
     if (node.type.name === "heading") outline.push({ title: node.textContent.slice(0, 100) || "Untitled heading", level: Number(node.attrs.level), position });
   });
+  const matchingRanges = (current: Editor, query: string) => {
+    const segments: EditorTextSegment[] = [];
+    current.state.doc.descendants((node, position) => { if (node.isText && node.text) segments.push({ text: node.text, position }); });
+    return findEditorTextRanges(segments, query);
+  };
+  const findNext = () => {
+    const ranges = matchingRanges(editor, findText);
+    if (!ranges.length) { setFindMessage(findText ? "No exact matches in this document." : "Enter text to find."); return; }
+    const selectionStart = editor.state.selection.to;
+    const next = ranges.find((range) => range.from >= selectionStart) ?? ranges[0];
+    editor.chain().focus().setTextSelection(next).scrollIntoView().run();
+    setFindMessage(`${ranges.length} ${ranges.length === 1 ? "match" : "matches"} · selected one.`);
+  };
+  const replaceCurrent = () => {
+    const ranges = matchingRanges(editor, findText);
+    if (!ranges.length) { setFindMessage(findText ? "No exact matches in this document." : "Enter text to find."); return; }
+    const selection = editor.state.selection;
+    const current = ranges.find((range) => range.from === selection.from && range.to === selection.to) ?? ranges[0];
+    editor.chain().focus().insertContentAt(current, replacementText).run();
+    setFindMessage("Replaced one match.");
+  };
+  const replaceAll = () => {
+    const ranges = matchingRanges(editor, findText);
+    if (!ranges.length) { setFindMessage(findText ? "No exact matches in this document." : "Enter text to find."); return; }
+    editor.chain().command(({ tr }) => {
+      for (const range of [...ranges].reverse()) tr.insertText(replacementText, range.from, range.to);
+      return true;
+    }).run();
+    setFindMessage(`Replaced ${ranges.length} ${ranges.length === 1 ? "match" : "matches"}.`);
+  };
 
   const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}>{label}</button>;
   return <div className="field writing-studio"><label id="writing-label">Writing</label>
@@ -80,8 +115,10 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
         {button("Undo", false, () => editor.chain().focus().undo().run(), "Ctrl/⌘ Z")}
         {button("Redo", false, () => editor.chain().focus().redo().run(), "Ctrl/⌘ Shift Z")}
         {button("Clear formatting", false, () => editor.chain().focus().unsetAllMarks().clearNodes().run())}
+        <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => setFindOpen((open) => !open)}>Find and replace</button>
       </div>
     </div>
+    {findOpen ? <section className="writing-find-panel" aria-label="Find and replace in writing"><label>Find exact text<input aria-label="Find in writing" value={findText} maxLength={500} onChange={(event) => { setFindText(event.target.value); setFindMessage(""); }} /></label><label>Replace with<input aria-label="Replace writing text" value={replacementText} maxLength={500} onChange={(event) => setReplacementText(event.target.value)} /></label><div><button className="button secondary" type="button" onClick={findNext}>Find next</button><button className="button secondary" type="button" onClick={replaceCurrent}>Replace</button><button className="button secondary" type="button" onClick={replaceAll}>Replace all</button><button className="text-link" type="button" onClick={() => setFindOpen(false)}>Close</button></div><p aria-live="polite">{findMessage || "Searches exact text within each formatted text run."}</p></section> : null}
     <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />
     <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
     <div id="writing-content" aria-labelledby="writing-label"><EditorContent editor={editor} /></div>

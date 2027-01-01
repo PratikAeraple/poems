@@ -13,7 +13,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TODO] Deeper individual page journeys and event filtering; table sort/column controls.
 - [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
 - [TESTED] Responsive page-view trend chart with keyboard/pointer focusable points, live point readout, peak summary, and table alternative. CI `53149619632` passed including Chromium/Firefox/WebKit browser assertions.
-- [IN PROGRESS] The overview trend now compares recorded daily page views and sessions, merging archived session counts with retained details and adding a shared scale, dual legend, and table column. Local lint, typecheck, 41 unit tests, and production build pass; browser/CI verification is pending.
+- [TESTED] The overview trend compares recorded daily page views and sessions, merging archived session counts with retained details and adding a shared scale, dual legend, and table column. Isolated chart, archive fixture, and recent-event report browser checks passed CI `53153483729`.
 - [TESTED] Server-side session search by session or visitor reference, source/browser/device filters, and 50-row pagination. Isolated browser assertion and CI `53150056205` passed.
 - [TODO] More chart families, accessible comparisons, expanded campaign and poem reports.
 - [TESTED] Authenticated aggregate CSV/XLSX/PDF downloads with formula-safe inline spreadsheet text, report metadata, bundled Devanagari/Gurmukhi/Urdu PDF fonts, openpyxl/PDF parser checks, and CI run `53070528845`.
@@ -35,7 +35,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
-- [TODO] Remaining editor tool groups, find/replace, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
+- [IN PROGRESS] Exact Unicode find/replace over structured editor text nodes, with next-match selection, single/all replacement, a 5,000-match safety bound, and responsive search controls is implemented and locally tested (43 unit tests, lint, typecheck, build); cross-browser CI is pending.
+- [TODO] Remaining editor tool groups, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization
 
@@ -84,6 +85,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Added consented, deduplicated protection interaction events and an independent event-logging switch; linked measured events to the engagement report and extended browser coverage. The editor CI failure was a test expectation for the cursor-active second paragraph, not an editor runtime error; corrected and rerunning checks.
 - 2027-01-01: Protection events and editor fixes passed full CI `53152444923`; live watermark preview, event toggle round-trip, and detailed recent event rows are the next source-only checkpoint.
 - 2027-01-01: Watermark preview and event-toggle browser checks passed full CI `53152774981`; added the dual-metric page-view/session analytics chart with archived counts.
+- 2027-01-01: Dual-metric analytics chart, archived session aggregation, and the consented event detail table passed full CI `53153483729`; implemented exact Unicode editor find/replace and added unit/browser coverage.
 
 - [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).

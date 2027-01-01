@@ -236,6 +236,15 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await expect(page.locator(".writing-status")).toContainText("7 words");
   await expect(page.locator(".writing-status")).toContainText("2 stanzas");
+  await page.getByRole("button", { name: "Find and replace" }).click();
+  await page.getByLabel("Find in writing").fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  await page.getByLabel("Replace writing text").fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
+  await page.getByRole("button", { name: "Find next" }).click();
+  await expect(page.locator(".writing-find-panel p")).toContainText("1 match");
+  await page.getByRole("button", { name: "Replace", exact: true }).click();
+  await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
+  await page.getByRole("button", { name: "Close" }).click();
+  await editor.press("Control+End");
   await page.getByLabel("Paragraph style").selectOption("6");
   await expect(editor.locator("h6")).toHaveCount(1);
   await page.getByText("Document outline", { exact: false }).click();
