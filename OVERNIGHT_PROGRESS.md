@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `6ef27a5` (`main`). CI `53199799638` passed lint, typecheck, shell, unit, migration, audit, and build, then repeated the same Chromium link-menu hit-target failure. The prior delayed native-toggle close did not run before the browser hit test, so the fix now closes sibling menus synchronously on summary click; new CI will validate this. Analytics now includes separately labeled measured likes, approved comments, and consented shares, plus an allowlisted recent protection-event filter. Current local work adds persistent visitor-table column visibility via `useSyncExternalStore`; SSR first renders every column, and mobile cards remain complete. Local lint, typecheck, and 85 unit tests pass; build is running and browser CI is pending. Production is owner-operated and unchanged.
+Current pushed source tip: `d26e1fc` (`main`). CI `53200565539` passed lint, typecheck, shell, unit, migration, and audit, and is building. Its browser matrix will verify synchronous editor menu closure, protection-event filtering, and the persistent visitor column picker. A small follow-up extracts bounds-safe browser column preference parsing with unit coverage; current local lint/typecheck and 86 unit tests are passing, with build and CI pending. Production remains owner-operated and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -9,7 +9,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [IMPLEMENTED] Analytics overview now includes actual poem appreciation, approved comment, and consented link-share totals. Their notes distinguish normal engagement from optional consent-based events and detail retention. Existing archive aggregation is not applied to these actions because the archive does not preserve them; share totals are explicitly retention-bounded.
 - [IMPLEMENTED] Administrators can filter the recent protection-interaction table by one of six allowlisted event types without changing aggregate engagement counts. Browser coverage checks an existing context-menu event, then filters for print events and gets an honest empty state.
-- [IN PROGRESS] Visitor table columns can be customized and persisted locally; mobile visitor cards continue to show the full record. Browser coverage verifies hide/reload/restore. Local lint/typecheck pass; full CI pending.
+- [IN PROGRESS] Visitor table columns can be customized and persisted locally; mobile visitor cards continue to show the full record. Browser coverage verifies hide/reload/restore; malformed preferences are ignored, duplicates/ranges are normalized, and an empty selection falls back to all columns. Unit coverage is added.
 
 - [TESTED] Consent-first visitor/session/page tracking; decline and withdrawal; administrator exclusion; validated same-origin endpoints. Existing analytics security, browser, retention, and archive tests.
 - [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.

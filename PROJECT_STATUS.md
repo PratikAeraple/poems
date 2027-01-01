@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `6ef27a5` (`main`); CI `53199799638` passed source, migration, audit, and build, but browser verification repeated the link-menu overlap. The delayed toggle handler was insufficient; current local source closes sibling menus synchronously on summary click. It also adds persistent visitor-table column selection while keeping all SSR columns and complete mobile cards. Local lint/typecheck/unit checks pass; build and follow-up CI are pending. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `d26e1fc` (`main`); CI `53200565539` has passed source, unit, migration, and audit stages and is building. This revision adds synchronous editor-menu closure, visitor protection-event filtering, and a persistent visitor column picker that keeps complete mobile cards. The current local follow-up adds unit-tested validation for stored column preferences; lint/typecheck and 86 unit tests pass. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 
