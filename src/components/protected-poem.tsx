@@ -9,6 +9,9 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
   const [copied, setCopied] = useState(false);
   const [concealed, setConcealed] = useState(false);
   const showNotice = useCallback(() => { setNotice(true); window.setTimeout(() => setNotice(false), 3600); }, []);
+  const recordProtectionEvent = useCallback((protectionType: "copy" | "cut" | "context_menu" | "drag" | "print" | "save") => {
+    void fetch("/api/analytics/events", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "protection", path: window.location.pathname, protectionType }), keepalive: true }).catch(() => undefined);
+  }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey)) return;
@@ -17,11 +20,11 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
       if (!restricted) return;
       const selection = window.getSelection();
       const article = document.querySelector(".protected-writing");
-      if (article && selection?.rangeCount && article.contains(selection.anchorNode)) { event.preventDefault(); showNotice(); }
+      if (article && selection?.rangeCount && article.contains(selection.anchorNode)) { event.preventDefault(); showNotice(); void recordProtectionEvent(key === "p" ? "print" : key === "s" ? "save" : key === "x" ? "cut" : "copy"); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [settings.enabled, settings.blockCopy, settings.restrictBrowserSave, showNotice]);
+  }, [settings.enabled, settings.blockCopy, settings.restrictBrowserSave, recordProtectionEvent, showNotice]);
   useEffect(() => {
     if (!settings.enabled || !settings.concealWhenHidden) return;
     const update = () => setConcealed(document.visibilityState === "hidden");
@@ -35,13 +38,13 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
       else { await navigator.clipboard.writeText(url); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
     } catch { /* Dismissal or unavailable share target is not an application error. */ }
   }
-  const block = (event: React.SyntheticEvent) => { event.preventDefault(); showNotice(); };
+  const block = (protectionType: "copy" | "cut" | "context_menu" | "drag") => (event: React.SyntheticEvent) => { event.preventDefault(); showNotice(); recordProtectionEvent(protectionType); };
   const watermark = settings.watermarkText.replaceAll("{author}", authorName);
   const active = settings.enabled;
   return <>
     <article className={`poem-protection-frame${concealed ? " poem-concealed" : ""}${active && settings.restrictPrinting ? " is-print-restricted" : ""}`}>
       {active && settings.watermarkEnabled ? <div className={`watermark-tile${settings.repeatedWatermark ? " is-repeated" : ""}`} aria-hidden="true" style={{ opacity: settings.watermarkOpacity, transform: `translate(-50%,-50%) rotate(${settings.watermarkRotation}deg)` }}>{Array.from({ length: settings.repeatedWatermark ? 18 : 1 }, (_, index) => <span key={index}>{watermark}</span>)}</div> : null}
-      <div className={`poem-text protected-writing${active && settings.disableSelection ? " is-unselectable" : ""}${active && settings.blockDrag ? " blocks-drag" : ""}`} lang={language} dir={language === "ur" ? "rtl" : "auto"} onCopy={active && settings.blockCopy ? block : undefined} onCut={active && settings.blockCopy ? block : undefined} onContextMenu={active && settings.blockContextMenu ? block : undefined} onDragStart={active && settings.blockDrag ? block : undefined}>{children}</div>
+      <div className={`poem-text protected-writing${active && settings.disableSelection ? " is-unselectable" : ""}${active && settings.blockDrag ? " blocks-drag" : ""}`} lang={language} dir={language === "ur" ? "rtl" : "auto"} onCopy={active && settings.blockCopy ? block("copy") : undefined} onCut={active && settings.blockCopy ? block("cut") : undefined} onContextMenu={active && settings.blockContextMenu ? block("context_menu") : undefined} onDragStart={active && settings.blockDrag ? block("drag") : undefined}>{children}</div>
       {active && settings.restrictPrinting ? <div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© {authorName}. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div> : null}
     </article>
     <button className="text-link share-link" type="button" onClick={share}>{copied ? "Link copied" : "Share this page"}</button>

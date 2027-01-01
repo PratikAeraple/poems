@@ -8,6 +8,7 @@ import { currentAdmin } from "@/lib/auth";
 import { classifyDevice, parseConsent, safeUtm, sanitizedPath, signAnalyticsValue, sourceFrom, validDimension, verifyAnalyticsValue } from "@/lib/analytics-security";
 import { readBoundedJson } from "@/lib/bounded-json";
 import { sessionCookieSecure } from "@/lib/session-cookie";
+import { getContentProtection } from "@/lib/content-protection";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +18,8 @@ const SESSION = "poems-analytics-session";
 const heartbeatTimes = new Map<string, number>();
 
 const eventSchema = z.object({
-  kind: z.enum(["pageview", "heartbeat", "milestone"]),
-  pageId: z.string().uuid(),
+  kind: z.enum(["pageview", "heartbeat", "milestone", "protection"]),
+  pageId: z.string().uuid().optional(),
   path: z.string().max(512),
   title: z.string().max(160).optional(),
   activeSeconds: z.number().int().min(0).max(30).optional(),
@@ -28,6 +29,7 @@ const eventSchema = z.object({
   viewportWidth: z.number().int().min(0).max(10_000).optional(), viewportHeight: z.number().int().min(0).max(10_000).optional(),
   colourScheme: z.enum(["light", "dark"]).optional(), language: z.string().max(35).optional(), timezone: z.string().max(80).optional(),
   referrer: z.string().max(2048).optional(), utmSource: z.string().max(120).optional(), utmMedium: z.string().max(120).optional(), utmCampaign: z.string().max(120).optional(),
+  protectionType: z.enum(["copy", "cut", "context_menu", "drag", "print", "save"]).optional(),
 }).strict();
 
 function sameOrigin(request: Request) {
@@ -69,6 +71,9 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "invalid_event" }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
   const path = sanitizedPath(parsed.data.path);
   if (!path || path.startsWith("/admin") || path.startsWith("/api/")) return response(400);
+  if (parsed.data.kind === "pageview" && !parsed.data.pageId) return response(400);
+  if (parsed.data.kind === "protection" && !parsed.data.protectionType) return response(400);
+  if (parsed.data.kind === "protection" && !(await getContentProtection()).logProtectionEvents) return response();
 
   const userAgent = (request.headers.get("user-agent") ?? "").slice(0, 512);
   const device = classifyDevice(userAgent);
@@ -117,6 +122,7 @@ export async function POST(request: Request) {
     }
 
     if (parsed.data.kind === "pageview") {
+      const pageId = parsed.data.pageId!;
       if (!session) {
         const source = sourceFrom(parsed.data.referrer ?? null, utmSource);
         const referrer = referrerDomain(parsed.data.referrer);
@@ -125,14 +131,23 @@ export async function POST(request: Request) {
         session = { id: created.id, lastActiveAt: now };
         jar.set(SESSION, signAnalyticsValue("session", created.id), cookieOptions(request));
       }
-      const existing = await tx.analyticsPageView.findUnique({ where: { id: parsed.data.pageId }, select: { sessionId: true } });
+      const existing = await tx.analyticsPageView.findUnique({ where: { id: pageId }, select: { sessionId: true } });
       if (existing) return existing.sessionId === session.id ? response() : response(409);
-      await tx.analyticsPageView.create({ data: { id: parsed.data.pageId, sessionId: session.id, path, title: parsed.data.title?.slice(0, 160) || "Untitled page", category: pageCategory(path), poemId: publicPoem?.id ?? null } });
+      await tx.analyticsPageView.create({ data: { id: pageId, sessionId: session.id, path, title: parsed.data.title?.slice(0, 160) || "Untitled page", category: pageCategory(path), poemId: publicPoem?.id ?? null } });
       await tx.analyticsSession.update({ where: { id: session.id }, data: { pageViews: { increment: 1 }, lastActiveAt: now, exitPath: path } });
       await tx.analyticsVisitor.update({ where: { id: visitorId }, data: { lastSeenAt: now } });
       return response();
     }
 
+    if (parsed.data.kind === "protection") {
+      if (!session) return response(409);
+      const page = await tx.analyticsPageView.findFirst({ where: { sessionId: session.id, path, poemId: { not: null } }, orderBy: { arrivedAt: "desc" }, select: { id: true, poemId: true } });
+      if (!page?.poemId) return response(404);
+      await tx.analyticsEvent.createMany({ data: [{ visitorId, sessionId: session.id, pageViewId: page.id, poemId: page.poemId, type: `blocked_${parsed.data.protectionType}`, occurredAt: now }], skipDuplicates: true });
+      return response();
+    }
+
+    if (!parsed.data.pageId) return response(400);
     if (!session) return response(409);
     const page = await tx.analyticsPageView.findFirst({ where: { id: parsed.data.pageId, sessionId: session.id, path }, select: { id: true, poemId: true, arrivedAt: true, maxScrollPercent: true } });
     if (!page) return response(404);

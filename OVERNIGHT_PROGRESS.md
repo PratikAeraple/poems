@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `f53d12a` (`main`; chart CI `53149619632`, session-filter CI `53150056205` passed; override/editor CI running)
+Current source tip at last pushed checkpoint: `11f33aa` (`main`; chart CI `53149619632` and session-filter CI `53150056205` passed; editor CI `53151426800` failed on a test assertion about the active paragraph; correction is in the current working tree)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -25,14 +25,15 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
 - [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; E2E/settings CI run `53071675262` passed across Chromium, Firefox, and WebKit.
 - [IN PROGRESS] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and unit/browser tests are implemented. CI `53150648759` caught an existing random-poem assertion that omitted new synthetic public fixture slugs; the assertion now includes all seeded fixture choices. The current CI rerun must verify migration and override round-trip.
-- [TODO] Audited observable events, print notice verification, anti-scraping thresholds and protection event management UI.
+- [IN PROGRESS] Consented, same-origin, deduplicated protection interaction event capture (`copy`, `cut`, context menu, drag, print/save shortcuts) stores only event type and poem/page association; owner can disable event logging separately from deterrence. Dashboard engagement view includes the measured event counts and disclosure. E2E coverage and local checks are in progress; no clipboard or selected text is sent.
+- [TODO] Print notice verification, anti-scraping thresholds and a detailed protection event management UI.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
 
 ## Phase 5 — writing studio
 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
-- [IN PROGRESS] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi draft browser assertions are added; CI is running.
+- [IN PROGRESS] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi draft browser assertion identified that the active cursor was in the second paragraph; expected outline and public heading text are corrected accordingly. Full CI rerun is pending.
 - [TODO] Remaining editor tool groups, find/replace, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization
@@ -70,7 +71,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 ## Change log for this assignment
 
-- 2027-01-01: Refreshed this checklist against source tip `f53d12a`; production remains untouched.
+- 2027-01-01: Refreshed this checklist against source tip `11f33aa`; production remains untouched.
 - 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions (CI `53069532290`).
 - 2027-01-01: Implemented aggregate CSV/XLSX/PDF downloads (CI `53070528845`), configurable protection settings (CI `53071675262`), Unicode writing counts (CI `53071892701`), owner-safe release checks (CI `53072507812`), private poem exports (CI `53072848861`), and anonymous appreciation/unlike (CI `53073412669`).
 - 2027-01-01: Added accessible, interactive responsive daily page-view chart and table fallback; local lint, typecheck, 36 unit tests, and production build passed.
@@ -79,6 +80,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Added source implementation for poem-level inherit/custom protection overrides, audit logging, and isolated fixtures; additive migration and full CI are pending.
 - 2027-01-01: CI `53150648759` failed on the existing random-route e2e expectation after adding published test-only override fixtures; expanded the test's allowed seeded slugs. This was test fixture coverage, not an application runtime failure.
 - 2027-01-01: Added editor heading/highlight controls and document-outline navigation; 38 local unit tests, lint, typecheck, and build pass.
+- 2027-01-01: Added consented, deduplicated protection interaction events and an independent event-logging switch; linked measured events to the engagement report and extended browser coverage. The editor CI failure was a test expectation for the cursor-active second paragraph, not an editor runtime error; corrected and rerunning checks.
 
 - [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).

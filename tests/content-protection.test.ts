@@ -9,6 +9,7 @@ test("maximum protection defaults to bounded public-content deterrence", () => {
   assert.equal(defaultContentProtection.restrictPrinting, true);
   assert.equal(defaultContentProtection.watermarkOpacity, 0.07);
   assert.equal(defaultContentProtection.concealWhenHidden, false);
+  assert.equal(defaultContentProtection.logProtectionEvents, true);
 });
 
 test("standard and strict presets resolve consistently", () => {
@@ -36,6 +37,26 @@ test("maximum preset cannot be weakened by submitted checkbox values", () => {
     assert.equal(parsed.data.blockCopy, true);
     assert.equal(parsed.data.restrictPrinting, true);
     assert.equal(parsed.data.concealWhenHidden, false);
+  }
+});
+
+test("consented protection-event collection can be disabled without changing poem deterrence", () => {
+  const disabled = parseContentProtection({ ...defaultContentProtection, preset: "custom", logProtectionEvents: false });
+  assert.equal(disabled.success, true);
+  if (disabled.success) {
+    assert.equal(disabled.data.logProtectionEvents, false);
+    assert.equal(disabled.data.blockCopy, true);
+  }
+});
+
+test("older stored protection settings retain custom values and receive the event-log default", () => {
+  const { logProtectionEvents: _unused, ...olderSettings } = defaultContentProtection;
+  void _unused;
+  const parsed = parseContentProtection({ ...olderSettings, watermarkText: "© {author} · personal site" });
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.equal(parsed.data.logProtectionEvents, true);
+    assert.equal(parsed.data.watermarkText, "© {author} · personal site");
   }
 });
 

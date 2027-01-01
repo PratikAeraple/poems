@@ -282,6 +282,7 @@ export async function updateContentProtectionAction(formData: FormData) {
     watermarkEnabled: bool("watermarkEnabled"),
     repeatedWatermark: bool("repeatedWatermark"),
     concealWhenHidden: bool("concealWhenHidden"),
+    logProtectionEvents: bool("logProtectionEvents"),
     watermarkText: formData.get("watermarkText"),
     watermarkOpacity: Number(formData.get("watermarkOpacity")),
     watermarkRotation: Number(formData.get("watermarkRotation")),

@@ -226,7 +226,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Paragraph style").selectOption("6");
   await expect(editor.locator("h6")).toHaveCount(1);
   await page.getByText("Document outline", { exact: false }).click();
-  await expect(page.locator(".writing-outline button").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  await expect(page.locator(".writing-outline button").first()).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.locator(".writing-outline button").first().click();
   await editor.press("Control+a");
   await editor.press("Control+b");
@@ -258,7 +258,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("link", { name: draftTitle })).toBeVisible();
   await page.goto(`/poems/${draftSlug}`);
   await expect(page.locator(".poem-text strong").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
-  await expect(page.locator(".poem-text h6").first()).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  await expect(page.locator(".poem-text h6").first()).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.goto("/admin/collections");
   const collectionRow = page.locator(".collection-admin-row").filter({ has: page.getByRole("heading", { name: collectionName }) });
   await collectionRow.getByRole("button", { name: "Hide" }).click();

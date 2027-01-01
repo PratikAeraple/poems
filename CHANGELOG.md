@@ -45,6 +45,9 @@
 
 ## Unreleased
 
+- Added consent-gated, same-origin logging for observable copy, cut, context-menu, drag, print and save deterrence interactions. Events store only the action category and associated poem/page, deduplicate by page and category, never include copied text, and can be disabled independently in protection settings.
+- Extended engagement analytics disclosure and Playwright coverage for consented protection events and post-withdrawal silence; preserved older JSON settings through a defaulted event-logging field.
+- Corrected editor browser assertions to verify the heading and outline for the actual cursor-active paragraph.
 - Added a per-poem protection override control that can inherit global policy or save validated custom browser deterrence switches; changes are administrator-authenticated and audit logged.
 - Expanded the writing toolbar to Heading 1 through Heading 6, safe highlight colour selection, and a navigable document outline with click-to-focus heading navigation.
 - Added filter-preserving server pagination and search/filter controls for analytics sessions.

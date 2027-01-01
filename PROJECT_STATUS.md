@@ -72,6 +72,8 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 ## 2027-01-01 overnight continuation
 
+- Current source work extends beyond the older notes below: consented and deduplicated protection interaction events, owner-controlled event logging, engagement counts, per-poem overrides, heading/highlight/outline editor work, interactive analytics chart, session filters, and the tests are present in the working branch. The current source batch is not yet pushed; local lint, typecheck, unit tests (40), build and dependency audit passed. Latest CI before this batch failed only because a browser assertion expected the wrong active editor paragraph; it is corrected locally and must pass a fresh CI run.
+
 - Added mature 7-day and 30-day consented return cohorts (commit `2b9681236d5dcdc88b485637b67612d7269f629a`; CI run `53069532290` passed).
 - Added aggregated CSV, XLSX and PDF analytics report routes and report links. XLSX formula-like strings are emitted as safe inline text. CI run `53070528845` passed.
 - Added the first configurable content-protection policy page and persisted, audited setting, with public poem rendering scoped to that policy. Local lint/typecheck/build/unit checks passed (30 tests); this batch is not yet committed or production verified.

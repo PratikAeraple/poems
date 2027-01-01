@@ -27,6 +27,22 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   const analyticsCookies = (await page.context().cookies()).filter((cookie) => cookie.name.startsWith("poems-analytics-"));
   expect(analyticsCookies.some((cookie) => cookie.name === "poems-analytics-choice")).toBe(true);
   expect(analyticsCookies.some((cookie) => cookie.name === "poems-analytics-visitor" && cookie.httpOnly)).toBe(true);
+  const pageView = page.waitForResponse((response) => {
+    const request = response.request();
+    if (!request.url().endsWith("/api/analytics/events") || request.method() !== "POST") return false;
+    try { return (JSON.parse(request.postData() ?? "{}") as { kind?: string }).kind === "pageview"; } catch { return false; }
+  });
+  await page.goto("/poems/test-poem-synthetic");
+  expect((await pageView).status()).toBe(204);
+  const protection = page.waitForResponse((response) => {
+    const request = response.request();
+    if (!request.url().endsWith("/api/analytics/events") || request.method() !== "POST") return false;
+    try { return (JSON.parse(request.postData() ?? "{}") as { kind?: string }).kind === "protection"; } catch { return false; }
+  });
+  await page.locator(".protected-writing").dispatchEvent("contextmenu");
+  const protectionResponse = await protection;
+  expect(protectionResponse.status()).toBe(204);
+  expect(JSON.parse(protectionResponse.request().postData() ?? "{}")).toEqual({ kind: "protection", path: "/poems/test-poem-synthetic", protectionType: "context_menu" });
   await page.goto("/poems/test-poem-synthetic#analytics-preferences");
   await page.getByRole("button", { name: "Decline" }).click();
   await expect(page.getByRole("heading", { name: "A little privacy choice" })).toBeHidden();
