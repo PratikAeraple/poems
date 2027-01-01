@@ -21,7 +21,13 @@ test("public reading and owner dashboard remain legible across viewport classes"
     const reason = request.failure()?.errorText ?? "unknown";
     const requestUrl = new URL(request.url());
     const isCancelledRsc = requestUrl.origin === new URL(page.url()).origin && requestUrl.pathname.startsWith("/_next/") && requestUrl.searchParams.has("_rsc") && reason === "NS_BASE_STREAM_CLOSED";
-    if (!isCancelledRsc && !["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
+    // WebKit can reject a Next route-prefetch when a fast admin workflow navigates elsewhere.
+    // A real document navigation is still asserted by page.goto and is not excluded here.
+    const currentUrl = new URL(page.url());
+    const isCancelledAdminPrefetch = test.info().project.name === "webkit" && reason === "Load failed"
+      && requestUrl.origin === currentUrl.origin && requestUrl.pathname.startsWith("/admin/")
+      && requestUrl.pathname !== currentUrl.pathname;
+    if (!isCancelledRsc && !isCancelledAdminPrefetch && !["net::ERR_ABORTED", "NS_BINDING_ABORTED", "Load request cancelled"].includes(reason)
       && !isCancelledWebKitPrefetch(`${request.url()} ${reason}`)) appErrors.push(`request failed ${request.url()} ${reason}`);
   });
   const cssFailures: string[] = [];

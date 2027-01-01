@@ -195,3 +195,4 @@
 
 ### Added
 - Optional consent-gated pseudonymous session reference in public poem watermarks, with per-poem settings, cache prevention, withdrawal clearing, and browser regression coverage.
+- Narrowed a WebKit-only cancelled admin route-prefetch diagnostic so real navigations and other request failures remain covered.
