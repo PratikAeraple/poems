@@ -287,3 +287,6 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - Added a maintained Tiptap Link extension with automatic linking/paste linking disabled. The editor supports selected-text links to internal `/poems/slug` routes and HTTPS URLs only. The shared parser rejects unsafe protocols, credentials, malformed destinations, and unsupported attributes; public rendering adds `noopener noreferrer nofollow`.
 - Added unit cases for safe internal link rendering and rejection of `javascript:`, HTTP, protocol-relative, mailto, and credential-bearing HTTPS values. Writer browser flow covers link application and rejected URL retention. Local lint, typecheck, 85 unit tests, build, dependency audit, and diff checks pass; GitHub Actions/browser tests are pending.
+
+
+- Additional link-safety test confirms canonical HTTPS destinations render with safe link attributes; local lint, typecheck, 85 unit tests and whitespace checks pass. CI for this assertion is pending.

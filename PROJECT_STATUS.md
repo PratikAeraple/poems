@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `20c5b56` (`main`); Actions `53198394301` is validating the exact export status filter locator. Earlier run `53197989695` executed session filter tests but failed on its inherited book export label selector; exact matching is pushed. Local unpushed link-writing batch adds safe internal poem/HTTPS marks, server rendering, unsafe scheme tests and E2E; lint, typecheck, 85 unit tests, build, audit, and diff checks pass. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `e46f36f` (`main`); Actions `53198811458` has passed source/unit/migration/audit stages and is in build/browser verification. Link writing allows safe internal poem or HTTPS URLs and rejects unsafe schemes; local lint, typecheck, 85 unit tests, build, audit, and diff checks pass. A follow-up adds a positive HTTPS rendering assertion and is local/pending push. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

@@ -75,6 +75,9 @@ test("literary links render only internal poem paths or safe HTTPS destinations"
   const html = renderToStaticMarkup(createElement(RichPoem, { document: content }));
   assert.match(html, /href="\/poems\/a-quiet-night"/);
   assert.match(html, /rel="noopener noreferrer nofollow"/);
+  const external = parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Author source", marks: [{ type: "link", attrs: { href: "https://example.invalid/" } }] }] }] });
+  assert.ok(external);
+  assert.match(renderToStaticMarkup(createElement(RichPoem, { document: external })), /href="https:\/\/example\.invalid\/"/);
   for (const href of ["javascript:alert(1)", "http://example.invalid", "//example.invalid", "mailto:reader@example.invalid", "https://user:pass@example.invalid/"]) {
     assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "unsafe", marks: [{ type: "link", attrs: { href } }] }] }] }), null, href);
   }
