@@ -178,6 +178,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Language").selectOption("pa");
   const editor = page.locator(".writing-studio-content");
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
+  await expect(page.locator(".writing-status")).toContainText("7 words");
+  await expect(page.locator(".writing-status")).toContainText("2 stanzas");
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);

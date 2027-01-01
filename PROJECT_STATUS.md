@@ -60,3 +60,5 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Added aggregated CSV, XLSX and PDF analytics report routes and report links. XLSX formula-like strings are emitted as safe inline text. CI run `53070528845` passed.
 - Added the first configurable content-protection policy page and persisted, audited setting, with public poem rendering scoped to that policy. Local lint/typecheck/build/unit checks passed (30 tests); this batch is not yet committed or production verified.
 - Remaining priorities: trusted ingress boundary for client IP/location (currently not trusted/enabled), detailed visitor/session pages and verified geographic data, remaining reader/engagement/media/publishing features, broader test and release automation. Production deployment was not attempted.
+
+- Additional overnight source work: administrator-configurable, audited protection settings scoped to public poems; Unicode-aware editor word/character/stanza/read-time counts; retained visitor totals now include all retained sessions rather than only the latest 50. No production deployment was attempted.

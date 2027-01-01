@@ -47,3 +47,4 @@
 
 - Added consented visitor return cohorts and aggregate XLSX/PDF analytics report downloads alongside CSV.
 - Added administrator-configurable, audited public poem protection settings for scoped copy, context-menu, drag, shortcut, print, watermark and hidden-tab behavior.
+- Added Unicode-aware live writer counts for words, characters, stanzas and estimated reading minutes; visitor profiles now summarize all retained sessions while showing a bounded recent timeline.

@@ -11,6 +11,7 @@ import Highlight from "@tiptap/extension-highlight";
 import TextAlign from "@tiptap/extension-text-align";
 import FontFamily from "@tiptap/extension-font-family";
 import { legacyTextToRich, parseRichDocument, plainTextFromRich, type RichDocument } from "@/lib/rich-content";
+import { writingStats } from "@/lib/writing-stats";
 
 const fonts = ["Georgia", "Garamond", "Times New Roman", "Arial", "Courier New", "Inter", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
 const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 96];
@@ -23,7 +24,8 @@ const WritingTypography = Extension.create({
 
 export function WritingEditor({ initialText = "", initialDocument }: { initialText?: string; initialDocument?: unknown }) {
   const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
-  const [wordCount, setWordCount] = useState(initialText.trim() ? initialText.trim().split(/\s+/u).length : 0);
+  const initialStats = writingStats(plainTextFromRich(initial));
+  const [stats, setStats] = useState(initialStats);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [StarterKit, Underline, TextStyle, WritingTypography, Color, Highlight.configure({ multicolor: true }), FontFamily, TextAlign.configure({ types: ["heading", "paragraph"] })],
@@ -37,7 +39,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
       const jsonInput = form?.querySelector<HTMLInputElement>('input[name="contentJson"]');
       if (contentInput) contentInput.value = plain;
       if (jsonInput) jsonInput.value = JSON.stringify(document);
-      setWordCount(plain.trim() ? plain.trim().split(/\s+/u).length : 0);
+      setStats(writingStats(plain));
     },
   });
 
@@ -77,6 +79,6 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
     <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />
     <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
     <div id="writing-content" aria-labelledby="writing-label"><EditorContent editor={editor} /></div>
-    <div className="writing-status"><span>{wordCount} words</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
+    <div className="writing-status"><span>{stats.words} words</span><span>{stats.characters} characters</span><span>{stats.stanzas} {stats.stanzas === 1 ? "stanza" : "stanzas"}</span><span>{stats.readingMinutes ? `About ${stats.readingMinutes} min reading` : "No reading time yet"}</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>
   </div>;
 }

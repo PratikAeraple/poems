@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Source baseline: `8507e06b1a09c57c9f45ea1bc11561a775aba203` (`main`)
+Current source tip at last update: `1d54a07` (`main`; more verified work is being pushed)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -13,7 +13,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TODO] Deeper individual page journeys and session/event filtering; table sort/column controls.
 - [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
 - [TODO] More useful accessible charts, comparisons, campaign and poem reports.
-- [IMPLEMENTED] Authenticated aggregate CSV/XLSX/PDF downloads with formula-safe inline spreadsheet text, report metadata, and bundled Devanagari/Gurmukhi/Urdu PDF fonts. [IN PROGRESS] Route/browser response assertions and isolated CI.
+- [TESTED] Authenticated aggregate CSV/XLSX/PDF downloads with formula-safe inline spreadsheet text, report metadata, bundled Devanagari/Gurmukhi/Urdu PDF fonts, openpyxl/PDF parser checks, and CI run `53070528845`.
 - [BLOCKED] Country/city/ISP/IP reporting until an authenticated trusted proxy boundary replaces/isolates shared Tunnel ingress; never trust forwarded headers directly.
 - [TODO] Add geographic database lifecycle/status only after a trusted origin data contract exists.
 - [TODO] Full analytics functional/privacy tests and deployment verification.
@@ -21,12 +21,14 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 4 — protection and copyright
 
 - [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
-- [TODO] Admin-configurable presets and per-poem policies, configurable repeated/session watermark, audited observable events, print notice verification, anti-scraping thresholds and management UI.
+- [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; latest CI is pending.
+- [TODO] Per-poem overrides, audited observable events, print notice verification, anti-scraping thresholds and protection event management UI.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
 
 ## Phase 5 — writing studio
 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
+- [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass, browser assertion is in CI.
 - [TODO] Editor tool groups, formatting extensions, find/replace, outline, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization
