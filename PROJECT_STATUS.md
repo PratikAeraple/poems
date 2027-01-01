@@ -17,7 +17,9 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Overview includes preceding-period comparisons plus measured average active session time, pages per session, new/returning browser references, and a clearly labeled scroll-completion estimate. These are derived from recorded events only.
 - Existing scheduled worker marks sessions ended after 30 minutes idle and deletes detailed sessions/visitors older than 90 days. It is the same scheduler, not another service.
 - Authenticated same-origin campaign creation stores an internal destination and allowlisted UTM parameters; the sources page lists saved links and counts matching consented sessions for the reporting period. Anonymous campaign writes are denied. Campaign names and public links are never accepted as raw HTML.
+- Administrators can configure detailed retention from 7 to 365 days. Inputs are bounded server-side and updates are audit logged. The scheduler applies a changed policy on its next retention pass; increasing the period never restores data already deleted.
 - Tests for consent signature separation, tampering, paths, UA classification, UTM/source sanitization, report range boundaries/DST, CSV safety, Playwright consent-withdrawal/admin exclusion behavior, campaign-write authorization, and admin campaign save/reload behavior.
+- Retention range/fallback/cutoff unit tests and browser checks for anonymous settings denial and authenticated setting persistence.
 
 ## Important limits and privacy boundary
 
@@ -26,7 +28,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, Excel/PDF export, or retention settings UI. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories are removed after 90 days, so reports over older dates are empty. Aggregates are not retained long term.
-- GitHub Actions run `53061058770` passed on `2cf526b`, including isolated PostgreSQL migration, lint, typecheck, 21 unit tests, build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. The current campaign changes are not yet committed or CI-verified. The prior CI run found that Prisma cannot decode PostgreSQL's `void` advisory-lock result; it now casts the result to text. Production migration, backup, and deployment remain unverified.
+- GitHub Actions run `53062203359` passed on `5b74c49`, including isolated PostgreSQL migration, lint, typecheck, unit tests, build, Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. New retention-control changes are local and awaiting CI. The prior CI run found that Prisma cannot decode PostgreSQL's `void` advisory-lock result; it now casts the result to text. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 
@@ -35,18 +37,17 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Generated SQL compared with `prisma migrate diff` against the pre-change schema: matched.
 - `npm run lint`: passed without errors.
 - `npm run typecheck`: passed.
-- `npm run test:unit`: 21 passed, 0 failed.
+- `npm run test:unit`: 23 passed, 0 failed after retention-policy tests were added.
 - `npm run build`: passed and listed all analytics page/API routes.
 - `npm audit --audit-level=high`: 0 vulnerabilities. Compose validation requires the project placeholder env file; no production env values are available in this checkout. A direct local Playwright run could not start because its required isolated PostgreSQL-backed web server was unavailable; GitHub Actions is the configured isolated browser/migration environment. Earlier CI passed the 9 Playwright tests across Chromium/Firefox/WebKit, isolated PostgreSQL migration, Compose configuration, and Docker image build. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
 
 ## Git and production
 
-- Branch `main`, latest pushed revision before campaign persistence changes: `2cf526b3f61a478196d409464be9b776bec00e50`.
-- Campaign persistence changes are currently local and uncommitted. Historical `Dockerfile`, CLI, and admin action work is preserved.
+- Branch `main`, latest pushed revision: `5b74c49023db17b825e336212e0dbcdacfd35143`; retention-control changes are currently local and uncommitted. Historical `Dockerfile`, CLI, and admin action work is preserved.
 - Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
 ## Next actions
 
-1. Continue the outstanding Phase 3 work: long-term aggregates, fuller cohort/retention and engagement analytics, additional filters, adjustable retention, geographic data behind a trustworthy proxy boundary, and richer reports.
+1. Continue the outstanding Phase 3 work: long-term aggregates, fuller cohort/retention and engagement analytics, additional filters, geographic data behind a trustworthy proxy boundary, interactive graphs, and richer reports.
 2. From the clean project checkout, the owner must run `sudo ./scripts/deploy.sh` to create/verify the production backup, apply the additive migration, deploy, and run the script's post-deploy health and isolated restore checks.
 3. Verify live consent withdrawal, analytics ingestion, admin pages, and scheduled cleanup after deployment; Phase 3 must remain marked incomplete until these checks and the remaining features are completed.

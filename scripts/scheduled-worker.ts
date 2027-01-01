@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { db } from "../src/lib/db";
-import { analyticsInactivityCutoff, analyticsRetentionCutoff } from "../src/lib/analytics-retention";
+import { analyticsDetailRetentionDays, analyticsInactivityCutoff, analyticsRetentionCutoff } from "../src/lib/analytics-retention";
 
 const heartbeatPath = "/tmp/poems-scheduler-heartbeat";
 const intervalMs = 30_000;
@@ -19,16 +19,19 @@ async function publishDue() {
   if (result.count) console.info(`Scheduled publications released: ${result.count}`);
 }
 
-let lastAnalyticsRetentionDay = "";
+let lastAnalyticsRetentionPolicy = "";
 async function maintainAnalyticsRetention() {
   const now = new Date();
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   const withdrawnTombstoneCutoff = new Date(now.getTime() - 24 * 60 * 60_000);
-  if (day === lastAnalyticsRetentionDay) {
+  const setting = await db.analyticsSetting.findUnique({ where: { key: "detail_retention_days" }, select: { value: true } });
+  const retentionDays = analyticsDetailRetentionDays(setting?.value);
+  const policy = `${day}:${retentionDays}`;
+  if (policy === lastAnalyticsRetentionPolicy) {
     await db.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });
     return;
   }
-  const cutoff = analyticsRetentionCutoff(now);
+  const cutoff = analyticsRetentionCutoff(now, retentionDays);
   const inactiveBefore = analyticsInactivityCutoff(now);
   await db.$transaction(async (tx) => {
     await tx.analyticsSession.updateMany({ where: { endedAt: null, lastActiveAt: { lt: inactiveBefore } }, data: { endedAt: inactiveBefore } });
@@ -36,7 +39,7 @@ async function maintainAnalyticsRetention() {
     await tx.analyticsVisitor.deleteMany({ where: { withdrawnAt: { lt: withdrawnTombstoneCutoff } } });
     await tx.analyticsVisitor.deleteMany({ where: { lastSeenAt: { lt: cutoff } } });
   });
-  lastAnalyticsRetentionDay = day;
+  lastAnalyticsRetentionPolicy = policy;
 }
 
 async function main() {
