@@ -219,6 +219,20 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.reload();
     await expect(page.getByText(/current detailed-record policy is 120 days/i)).toBeVisible();
   }
+  await page.goto("/admin/publishing/cards");
+  await expect(page.getByRole("heading", { name: "Poetry cards" })).toBeVisible();
+  await expect(page.getByLabel("Template").locator("option")).toHaveCount(10);
+  await page.getByLabel("Poem").selectOption({ label: "A Synthetic Test Poem" });
+  await expect(page.locator("canvas[aria-label^='A Synthetic Test Poem']")).toBeVisible();
+  await page.getByLabel("Save this design").fill(`Card ${projectName}`);
+  await page.getByRole("button", { name: "Save custom template on this device" }).click();
+  await expect(page.getByRole("status")).toContainText("saved in this browser");
+  await expect(page.getByLabel("Template").locator("option")).toHaveCount(11);
+  if (test.info().project.name === "chromium") {
+    const pngDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download PNG" }).click();
+    expect((await pngDownload).suggestedFilename()).toMatch(/\.png$/);
+  }
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);
   await mkdir("artifacts/visual", { recursive: true });
@@ -281,6 +295,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".writing-preview-frame")).toHaveCount(0);
   await expect(page.locator(".writing-status")).toContainText("7 words");
   await expect(page.locator(".writing-status")).toContainText("2 stanzas");
+  await page.getByRole("button", { name: "Formatting tools" }).click();
   await page.getByRole("button", { name: "Find and replace" }).click();
   await page.getByLabel("Find in writing").fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   await page.getByLabel("Replace writing text").fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");

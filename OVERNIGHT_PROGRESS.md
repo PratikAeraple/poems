@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip before this local batch: `a01101c` (`main`). CI `53163761893` passed lint, typecheck, shell/unit, isolated Prisma migration, build, and audit, then failed E2E because an expanded sticky mobile writing toolbar covered the phone preview control and browser projects raced shared guestbook fixtures. The E2E now closes the toolbar before preview checks and CI browser projects are serialized against the shared isolated database. Current local additions are browser-local saved poem links and an excerpt-only RSS feed; source checks are rerunning and CI for these changes is pending.
+Current pushed source tip before this local batch: `84812c7` (`main`). CI `53164832829` passed lint, typecheck, shell/unit, isolated Prisma migration, build, and audit, then failed browser tests because the writing toolbar was still closed before Find and Replace and browser projects ran concurrently against shared guestbook records. The current E2E reopens the compact toolbar before editing tools, and the CI workflow runs each browser project in a separate sequential invocation. Local-only work now adds an authenticated poetry card studio with ten templates, locally saved custom designs, private in-browser backgrounds, and PNG/JPEG export; CI for this batch is pending.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -51,6 +51,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TODO] Visual QA coverage for new screens; physical-device testing remains unavailable.
 - [IMPLEMENTED] Public saved-poem list is browser-local and stores only validated public slugs, titles, and save timestamps; no account or server tracking is introduced. Unit and E2E paths are added.
 - [IMPLEMENTED] `/feed.xml` is a dynamic RSS feed limited to published, public, indexable poems and explicit excerpts (maximum 320 characters); it omits full poem bodies and is advertised through RSS metadata. Unit coverage verifies escaping and excerpt-only output.
+- [IMPLEMENTED] Authenticated `/admin/publishing/cards` renders selected writing into square, portrait, story/status, or bounded custom PNG/JPEG cards; ten starter templates, language-aware fonts, colour/alignment controls, optional attribution, background-image byte-signature/size checks, and device-local custom template storage are implemented. Browser and parser tests are added; current CI is pending.
 
 ## Phase 7 — reader accounts and engagement
 
@@ -101,6 +102,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).
 
 - 2027-01-01: CI `53163761893` confirmed the remaining mobile preview E2E blocker was hit testing through the expanded sticky toolbar; guestbook assertion was also affected by browser-project concurrency over shared CI fixtures. The browser flow now collapses the toolbar before scrolling, and CI serializes projects using that shared database. Added an excerpt-only, escaped `/feed.xml` feed and RSS discovery metadata; these changes await CI.
+- 2027-01-01: CI `53164832829` passed source/database/build/audit checks but exposed the next compact-toolbar interaction and confirmed guestbook fixture races between browser projects. CI now invokes each project sequentially; the editor test reopens the toolbar before Find and Replace. Added the authenticated Poetry Cards studio, ten templates, safe local template parsing, and browser-local PNG/JPEG export; local checks pass, CI pending.
 
 - 2027-01-01: Added audited public reader comment moderation as a new additive Prisma model/migration, pending-only submission API, approved-only display, no-email form, same-origin and size checks, one-minute browser-token throttling, and responsive owner moderation screen. Added E2E submission/approval coverage and corrected the compact-toolbar post-reload test. Local source validation passed; CI pending.
 

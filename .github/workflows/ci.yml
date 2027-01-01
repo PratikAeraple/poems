@@ -46,7 +46,11 @@ jobs:
       - run: npm run schedule:once
       - run: npm run schedule:once
       - run: npx tsx scripts/assert-e2e-analytics-archive.ts
-      - run: npm run test:e2e
+      - name: Run browser projects serially against the isolated shared database
+        run: |
+          npm run test:e2e -- --project=chromium
+          npm run test:e2e -- --project=firefox
+          npm run test:e2e -- --project=webkit
       - name: Upload isolated browser failure traces
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
