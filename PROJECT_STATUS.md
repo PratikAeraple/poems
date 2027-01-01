@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `2e5082c` (`main`); GitHub Actions `53195910544` is pending. The previous book-project CI failed only because the chapter-creation label became ambiguous after the rename field was added; its test now uses exact matching. Local unpushed work adds an additive, privacy-minimal admin notification table, transactional submission notices, per-admin mark-read controls, retention cleanup, and notification tests. Lint/typecheck, schema validation, 82 unit tests, production build, and dependency audit pass. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `8b0e08c` (`main`); GitHub Actions `53196529245` is pending. The previous book-project CI failed only because the chapter-creation label became ambiguous after the rename field was added; the test now uses exact matching. Notifications use an additive table, transactional generic notices, per-admin mark-read controls, and worker retention cleanup. Local lint/typecheck, schema validation, 82 unit tests, production build, and dependency audit pass. A responsive 390px notification-popover assertion is in the next source patch. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

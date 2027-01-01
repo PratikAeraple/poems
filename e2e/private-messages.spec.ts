@@ -21,10 +21,14 @@ test("public contact submits privately and an administrator can triage the inbox
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".admin-notifications > summary").click();
   const inboxNotice = page.locator(".admin-notification-popover li").filter({ hasText: "A new private message is waiting in the inbox." });
   await expect(inboxNotice).toBeVisible();
   await expect(inboxNotice).not.toContainText(subject);
+  const notificationBounds = await page.locator(".admin-notification-popover").evaluate((element) => { const rect = element.getBoundingClientRect(); return { left: rect.left, right: rect.right, viewport: document.documentElement.clientWidth }; });
+  expect(notificationBounds.left).toBeGreaterThanOrEqual(0);
+  expect(notificationBounds.right).toBeLessThanOrEqual(notificationBounds.viewport);
   await inboxNotice.getByRole("button", { name: "Mark notification read" }).click();
   await expect(inboxNotice).toHaveCount(0);
   await page.goto("/admin/messages?status=UNREAD");
