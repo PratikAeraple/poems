@@ -5,6 +5,7 @@
 - Added accessible hide/show and reorder controls for analytics visitor table columns, with browser-local persistence and safe fallback when stored preferences are malformed or new columns are added.
 - Added reader self-service display-name editing under the verified account session and same-origin request checks.
 - Added archive-aware previous-period comparisons for preserved poem-view and reading-engagement aggregates; unique visitor comparisons remain withheld when detailed retention makes them incomplete.
+- Prevented poetry-card exports from silently omitting lines when the selected writing exceeds the current canvas layout; the interface now explains the overflow and disables PNG/JPEG export until the selection fits.
 
 ## 2027-01-01
 

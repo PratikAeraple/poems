@@ -41,6 +41,7 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
   const [alignment, setAlignment] = useState<CanvasTextAlign>("center");
   const [watermark, setWatermark] = useState(true);
   const [status, setStatus] = useState("");
+  const [textOverflows, setTextOverflows] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try { setCustomTemplates(parseCustomCardTemplates(JSON.parse(localStorage.getItem(customTemplateKey) ?? "[]"))); }
@@ -75,6 +76,7 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
     const fittedLine = fittedSize * 1.48;
     context.font = `${fittedSize}px ${template.font}`;
     const maxTextHeight = h * .68; const drawCount = Math.min(lines.length, Math.floor(maxTextHeight / fittedLine));
+    setTextOverflows(lines.length > drawCount);
     const anchorX = alignment === "left" ? w * .15 : alignment === "right" ? w * .85 : w / 2;
     context.textAlign = alignment;
     let y = h / 2 - (drawCount * fittedLine) / 2;
@@ -112,6 +114,7 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
   function exportCard(type: "png" | "jpeg") {
     const canvas = canvasRef.current;
     if (!canvas || !text.trim()) { setStatus("Choose or enter some writing before exporting."); return; }
+    if (textOverflows) { setStatus("Shorten the text or reduce its size so the entire selection fits before exporting."); return; }
     try {
       canvas.toBlob((blob) => {
         if (!blob) { setStatus("The image could not be exported in this browser."); return; }
@@ -121,13 +124,13 @@ export function PoetryCardStudio({ poems, authorName, domain }: { poems: PoemCho
   }
 
   return <div className="card-studio"><section className="panel card-studio-controls"><div className="form-row"><label>Poem<select aria-label="Poem to include in card" value={poemId} onChange={(event) => choosePoem(event.target.value)}><option value="">Custom excerpt</option>{poems.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label><label>Template<select aria-label="Card template" value={templateId} onChange={(event) => chooseTemplate(event.target.value)}>{templates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}{customTemplates.length ? <optgroup label="Saved in this browser">{customTemplates.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</optgroup> : null}</select></label></div>
-    <label>Poem text or excerpt<textarea rows={7} value={text} maxLength={12000} onChange={(event) => setText(event.target.value)} /></label>
+    <label>Poem text or excerpt<textarea rows={7} value={text} maxLength={12000} onChange={(event) => setText(event.target.value)} /></label>{textOverflows ? <p className="form-error" role="alert">The full selection does not fit this card. Shorten it or reduce the text size; export is disabled so lines are not silently omitted.</p> : null}
     <div className="form-row"><label>Format<select value={format} onChange={(event) => chooseFormat(event.target.value)}><option value="square">Instagram square · 1080 × 1080</option><option value="portrait">Instagram portrait · 1080 × 1350</option><option value="story">Story / WhatsApp status · 1080 × 1920</option><option value="custom">Custom dimensions</option></select></label><label>Text size<input type="range" min="24" max="76" step="2" value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} /><span>{fontSize}px</span></label></div>
     {format === "custom" ? <div className="form-row"><label>Width<input type="number" min="320" max="2160" value={width} onChange={(event) => setWidth(Number(event.target.value))} /></label><label>Height<input type="number" min="320" max="3840" value={height} onChange={(event) => setHeight(Number(event.target.value))} /></label></div> : null}
     <div className="form-row"><label>Text alignment<select value={alignment} onChange={(event) => setAlignment(event.target.value as CanvasTextAlign)}><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select></label><label>Typeface<select value={font} onChange={(event) => setFont(event.target.value)}>{fontChoices.map((item) => <option value={item} key={item}>{item.replaceAll("'", "")}</option>)}</select></label></div>
     <div className="form-row"><label>Paper colour<input aria-label="Paper colour" type="color" value={paperColor} onChange={(event) => setPaperColor(event.target.value)} /></label><label>Text colour<input aria-label="Text colour" type="color" value={inkColor} onChange={(event) => setInkColor(event.target.value)} /></label><label>Accent colour<input aria-label="Accent colour" type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} /></label></div>
     <div className="form-row"><label>Background image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadBackground(event.target.files?.[0])} /></label><label>Save this design<input value={customName} maxLength={40} placeholder="Name your template" onChange={(event) => setCustomName(event.target.value)} /></label></div><button className="button secondary" type="button" onClick={saveCustomTemplate}>Save custom template on this device</button>
     <label className="check-row"><input type="checkbox" checked={watermark} onChange={(event) => setWatermark(event.target.checked)} /> Include copyright and website attribution</label>
-    <div className="button-row"><button className="button" type="button" onClick={() => exportCard("png")}>Download PNG</button><button className="button secondary" type="button" onClick={() => exportCard("jpeg")}>Download JPEG</button></div>{status ? <p role="status" className="comment-success">{status}</p> : null}</section>
+    <div className="button-row"><button className="button" type="button" disabled={textOverflows} onClick={() => exportCard("png")}>Download PNG</button><button className="button secondary" type="button" disabled={textOverflows} onClick={() => exportCard("jpeg")}>Download JPEG</button></div>{status ? <p role="status" className="comment-success">{status}</p> : null}</section>
     <section className="panel card-studio-preview"><h3>Preview · {template.name}</h3><canvas ref={canvasRef} aria-label={`${poem?.title ?? "Custom"} poetry card preview`} /><p>Rendered locally in this browser. Uploaded background images are not sent to the server.</p></section></div>;
 }

@@ -366,6 +366,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByRole("button", { name: "Download PNG" }).click();
     expect((await pngDownload).suggestedFilename()).toMatch(/\.png$/);
   }
+  await page.getByLabel("Poem text or excerpt").fill(Array.from({ length: 180 }, (_, index) => `Synthetic stanza line ${index + 1}`).join("\n"));
+  await expect(page.getByRole("alert")).toContainText("full selection does not fit");
+  await expect(page.getByRole("button", { name: "Download PNG" })).toBeDisabled();
+  await page.getByLabel("Poem text or excerpt").fill("A short, complete card excerpt.");
+  await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
   await page.goto("/admin/settings");
   await expect(page.getByRole("heading", { name: "Theme and reading layout" })).toBeVisible();
   await expect(page.getByText("LIVE LIGHT PREVIEW")).toBeVisible();
