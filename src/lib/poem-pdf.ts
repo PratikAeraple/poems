@@ -54,7 +54,7 @@ export async function poemPdf(poem: PdfPoem): Promise<Uint8Array> {
   const blocks = poem.document?.content.map((node) => ({ node, text: blockText(node) })) ?? poem.content.split("\n\n").map((text) => ({ node: { type: "paragraph" } as RichNode, text }));
   for (const { node, text } of blocks) {
     if (node.type === "horizontalRule") document.moveDown(0.45);
-    const align = node.attrs?.textAlign === "center" || node.attrs?.textAlign === "right" || node.attrs?.textAlign === "justify" ? node.attrs.textAlign : poem.language === "ur" ? "right" : "left";
+    const align = node.attrs?.textAlign === "center" || node.attrs?.textAlign === "right" || node.attrs?.textAlign === "justify" ? node.attrs.textAlign : node.attrs?.textDirection === "ltr" ? "left" : node.attrs?.textDirection === "rtl" || poem.language === "ur" ? "right" : "left";
     const spacing = typeof node.attrs?.lineSpacing === "string" && ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"].includes(node.attrs.lineSpacing) ? Number(node.attrs.lineSpacing) : 1.45;
     const indent = Number.isInteger(node.attrs?.indentLevel) ? Math.max(0, Math.min(6, Number(node.attrs?.indentLevel))) * 16 : 0;
     const spacingBeforeValue = node.attrs?.spacingBefore;

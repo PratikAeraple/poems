@@ -21,7 +21,7 @@ test("Word export is a valid OOXML package preserving multilingual lines, blank 
 });
 
 test("Word export preserves safe rich marks and block spacing", async () => {
-  const bytes = await poemDocx({ title: "A formatted poem", author: "Simran", content: "marked text", language: "en", document: { type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 2, textAlign: "center", spacingBefore: 12, spacingAfter: 24 }, content: [{ type: "text", text: "marked", marks: [{ type: "bold" }, { type: "underline" }, { type: "textStyle", attrs: { color: "#733d46", fontSize: "24px", fontFamily: "Georgia" } }] }, { type: "hardBreak" }, { type: "text", text: "next line", marks: [{ type: "superscript" }] }] }] } });
+  const bytes = await poemDocx({ title: "A formatted poem", author: "Simran", content: "marked text", language: "en", document: { type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 2, textAlign: "center", spacingBefore: 12, spacingAfter: 24, textDirection: "rtl" }, content: [{ type: "text", text: "marked", marks: [{ type: "bold" }, { type: "underline" }, { type: "textStyle", attrs: { color: "#733d46", fontSize: "24px", fontFamily: "Georgia" } }] }, { type: "hardBreak" }, { type: "text", text: "next line", marks: [{ type: "superscript" }] }] }] } });
   const zip = await JSZip.loadAsync(bytes);
   const document = await zip.file("word/document.xml")?.async("string");
   assert.ok(document);
@@ -31,6 +31,7 @@ test("Word export preserves safe rich marks and block spacing", async () => {
   assert.match(document, /<w:spacing w:before="180" w:after="360" w:line="360"/);
   assert.match(document, /<w:ind w:left="720"\/>/);
   assert.match(document, /<w:jc w:val="center"\/>/);
+  assert.match(document, /<w:bidi\/>/);
   assert.match(document, /<w:vertAlign w:val="superscript"\/>/);
   assert.match(document, /SHA-256 content checksum/);
 });

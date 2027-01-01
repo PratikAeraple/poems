@@ -49,7 +49,7 @@ function richParagraph(node: RichNode, font: string, language: string, prefix = 
   const lineSpacing = typeof attrs.lineSpacing === "string" && ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"].includes(attrs.lineSpacing) ? ` w:line=\"${Math.round(Number(attrs.lineSpacing) * 240)}\" w:lineRule=\"auto\"` : "";
   const spacing = spacingBefore || spacingAfter || lineSpacing ? `<w:spacing${spacingBefore ? ` w:before=\"${spacingBefore}\"` : ""}${spacingAfter ? ` w:after=\"${spacingAfter}\"` : ""}${lineSpacing}/>` : "";
   const indent = Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `<w:ind w:left=\"${Number(attrs.indentLevel) * 360}\"/>` : "";
-  const rtl = language === "ur" ? "<w:bidi/>" : "";
+  const rtl = attrs.textDirection === "ltr" ? "" : attrs.textDirection === "rtl" || language === "ur" ? "<w:bidi/>" : "";
   return `<w:p><w:pPr>${paragraphStyle}${alignment ? `<w:jc w:val=\"${alignment}\"/>` : ""}${spacing}${indent}${rtl}</w:pPr>${prefix ? run(prefix, font) : ""}${inlineRuns(node.content ?? [], font)}</w:p>`;
 }
 

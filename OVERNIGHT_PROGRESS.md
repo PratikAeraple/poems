@@ -236,3 +236,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TODO] Run full source validation and push this batch; confirm Chromium, Firefox, WebKit and runtime image CI. Continue with next incomplete source backlog after results.
 
 - [IN PROGRESS] Writing studio paragraph spacing before/after (0–48px bounded preset values) is now stored as structured JSON, validated, rendered publicly, and mapped into Word/PDF exports. Unit and browser assertions are added; source validation and CI remain pending.
+
+- [IN PROGRESS] Added explicit block writing direction (`auto`, `ltr`, `rtl`) for paragraphs and headings. The value is allowlisted in stored rich JSON and carried into public semantic `dir` attributes and Word/PDF exports. Unit and browser regression assertions are present; build/CI pending.
