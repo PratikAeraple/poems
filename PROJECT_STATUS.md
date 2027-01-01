@@ -199,3 +199,9 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 
 - CI `53182229718` confirmed the prior writer assertion was a duplicate-row strict-mode issue; the media test still ran the pre-slug-fix commit. The new run for `dae4285` contains the slug correction and route assertions.
 - The analytics-profile browser test was redirected back to the administrator sign-in page before its visitor link assertion. It now explicitly asserts successful login before continuing, so future CI reports the actual auth failure boundary rather than a misleading missing-profile assertion. A protection-event test now selects the first of multiple legitimate matching recorded rows.
+
+
+### Media library management checkpoint — 2027-01-01
+
+- Added server-paginated media library (24 per page), bounded search over filenames/alt text/captions, public/private access filters, library-wide storage totals, and SQL-derived usage counts for current poem JSON and saved revisions. The editor remains capped to a recent asset selection to keep its writing page payload bounded.
+- Added a browser assertion for the known media reference after draft creation. `npm run lint`, `npm run typecheck`, and all 70 unit tests pass locally. Full E2E CI is pending. Safe deletion is still intentionally absent; source must coordinate database references and persistent file cleanup before offering it.

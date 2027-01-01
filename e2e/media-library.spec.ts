@@ -47,6 +47,7 @@ test("admin image uploads are validated and private media stays private", async 
   const draftUrl = page.url();
   await page.goto("/admin/media");
   const updatedCard = page.locator(".media-card").filter({ hasText: name });
+  await expect(updatedCard).toContainText("Current writing: 1 · saved revisions: 1");
   await updatedCard.getByLabel("Access").selectOption("false");
   await updatedCard.getByRole("button", { name: "Save media details" }).click();
   await expect(page).toHaveURL(/saved=1/);
