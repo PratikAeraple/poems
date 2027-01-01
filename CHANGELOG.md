@@ -117,3 +117,4 @@
 - Added accessible horizontal breakdown charts to device, traffic-source, and poem analytics pages, using actual filtered records and retaining the underlying tables.
 - Corrected the editor browser test to verify superscript and subscript on the actual selected Punjabi text after replacement.
 - Added bounded per-poem watermark text/opacity/rotation and copy-warning overrides with an admin preview and public rendering coverage.
+- Made the mobile multilingual editor formatting regression deterministic by targeting the final verse before applying heading and superscript/subscript marks.

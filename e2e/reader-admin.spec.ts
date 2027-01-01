@@ -359,7 +359,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
   await page.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Formatting tools" }).click();
-  await editor.press("Control+End");
+  const finalVerse = editor.locator("p").last();
+  await finalVerse.click();
+  await finalVerse.press("End");
   await page.getByLabel("Paragraph style").selectOption("6");
   await expect(editor.locator("h6")).toHaveCount(1);
   await page.getByLabel("Line spacing").selectOption("1.5");
@@ -368,10 +370,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor.locator("h6")).toHaveAttribute("style", /margin-inline-start:\s*1em/);
   await editor.press("Shift+Home");
   await page.getByRole("button", { name: "Superscript" }).click();
-  await expect(editor.locator("h6 sup")).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
+  await expect(editor.locator("h6 sup")).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.getByRole("button", { name: "Superscript" }).click();
   await page.getByRole("button", { name: "Subscript" }).click();
-  await expect(editor.locator("h6 sub")).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
+  await expect(editor.locator("h6 sub")).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.getByRole("button", { name: "Subscript" }).click();
   await editor.press("Control+End");
   await editor.press("Enter");
