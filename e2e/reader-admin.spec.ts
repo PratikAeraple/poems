@@ -84,6 +84,16 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: "Content protection" })).toBeVisible();
   await expect(page.getByLabel("Watermark text")).toHaveValue("© {author} · poems.brutehack.com");
   await expect(page.getByLabel("Restrict text selection")).toBeChecked();
+  if (test.info().project.name === "chromium") {
+    await page.getByLabel("Copy warning").fill("CI protection settings round trip.");
+    await page.getByRole("button", { name: "Save protection settings" }).click();
+    await expect(page.getByRole("status")).toContainText("saved");
+    await page.reload();
+    await expect(page.getByLabel("Copy warning")).toHaveValue("CI protection settings round trip.");
+    await page.getByLabel("Protection preset").selectOption("maximum");
+    await page.getByRole("button", { name: "Save protection settings" }).click();
+    await expect(page.getByRole("status")).toContainText("saved");
+  }
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.locator(".protected-writing")).toHaveClass(/is-unselectable/);
   await expect(page.locator(".is-print-restricted")).toHaveCount(1);
