@@ -17,7 +17,7 @@ import { writingStats } from "@/lib/writing-stats";
 import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
 import { parseWritingRecovery, serializeWritingRecovery, type WritingRecovery } from "@/lib/writing-recovery";
 
-const fonts = ["Georgia", "Garamond", "Times New Roman", "Arial", "Courier New", "Inter", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
+const fonts = ["Arial", "Times New Roman", "Georgia", "Garamond", "Courier New", "Verdana", "Inter", "Roboto", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Libre Baskerville", "Montserrat", "Poppins", "Dancing Script", "Caveat", "Great Vibes", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
 const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 96];
 const lineSpacingValues = ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"];
 const paragraphSpacingValues = [0, 4, 8, 12, 16, 24, 32, 48];

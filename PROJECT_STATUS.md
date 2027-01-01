@@ -239,3 +239,5 @@ The writing editor now has safe block-level paragraph spacing controls with auth
 The local follow-up adds a small measured top-10 bar visualization to aggregate PDF reports, plus explicit block RTL/LTR direction in the editor and multilingual exports. Unit tests pass; the report/browser CI validation is pending.
 
 CI `53188829900` confirmed paragraph-spacing rendering but exposed a browser assertion mismatch due the CSS engine serializing it as `margin-block: 12px 24px`. The assertion now checks computed CSS. It also found a media test alert selector matching Next’s route-announcer; that check now scopes to `.form-error`. Both are assertion-only fixes, pending rerun.
+
+The editor typeface list now includes local Inter, Roboto, Lora, Merriweather, Playfair Display, Cormorant Garamond, EB Garamond, Libre Baskerville, Montserrat, Poppins, Dancing Script, Caveat, and Great Vibes font assets in addition to bundled Noto script fonts and native system families. Browser persistence checks are pending.

@@ -74,7 +74,7 @@ test("admin image uploads are validated and private media stays private", async 
   await expect(unusedCard).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await unusedCard.getByRole("button", { name: "Delete unused image" }).click();
-  await expect(page.getByRole("status")).toContainText("Image removed from the library");
+  await expect(page.getByRole("status").filter({ hasText: "Image removed from the library" })).toBeVisible();
   await expect(page.locator(".media-card").filter({ hasText: unusedName })).toHaveCount(0);
   await publicContext.dispose();
 });

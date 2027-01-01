@@ -240,3 +240,6 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] Added explicit block writing direction (`auto`, `ltr`, `rtl`) for paragraphs and headings. The value is allowlisted in stored rich JSON and carried into public semantic `dir` attributes and Word/PDF exports. Unit and browser regression assertions are present; build/CI pending.
 
 - [IN PROGRESS] Analytics PDF reports now add a real-data top-10 horizontal bar visualization for the selected count dimension before the aggregate table, with an explicit no-activity state and consented-aggregate caveat. Local unit/runtime export checks pass; CI remains pending.
+
+- [IN PROGRESS] Expanded the font studio with 13 self-hosted Latin font families under SIL Open Font licenses and added all requested common/editorial/handwriting families to the typeface selector. Multilingual Noto scripts remain bundled. E2E checks a Lora mark; build/CI pending.
+- [IN PROGRESS] CI `53189431788` passed the writer flow but found the media-delete assertion matched both upload and deletion live regions. Scoped that assertion to the expected status text. Local targeted Playwright could not start because its configured webServer exceeded 30 seconds; use CI’s isolated PostgreSQL-backed browser environment for complete browser verification. Font build and next CI remain pending.

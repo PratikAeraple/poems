@@ -372,6 +372,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await finalVerse.click();
   await finalVerse.press("End");
   await page.getByRole("button", { name: "Formatting tools" }).click();
+  await editor.press("Shift+Home");
+  await page.getByLabel("Font family").selectOption("Lora");
+  await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-family:\s*Lora/);
   await page.getByLabel("Paragraph style").selectOption("6");
   await expect(editor.locator("h6")).toHaveCount(1);
   await page.getByLabel("Line spacing").selectOption("1.5");
