@@ -4,8 +4,10 @@ import { db } from "@/lib/db";
 import { analyticsWindow } from "@/lib/analytics-report";
 import { analyticsAggregateDayRange } from "@/lib/analytics-aggregate-dates";
 import { analyticsCsv } from "@/lib/analytics-csv";
+import { analyticsPdf, analyticsXlsx } from "@/lib/analytics-exports";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   const admin = await currentAdmin();
@@ -13,6 +15,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const dataset = url.searchParams.get("dataset") ?? "pages";
   if (!["pages", "sources", "poems", "countries"].includes(dataset)) return NextResponse.json({ error: "unsupported_report" }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
+  const format = url.searchParams.get("format") ?? "csv";
+  if (!["csv", "xlsx", "pdf"].includes(format)) return NextResponse.json({ error: "unsupported_format" }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
   const range = analyticsWindow(url.searchParams.get("range") ?? undefined, new Date(), url.searchParams.get("from") ?? undefined, url.searchParams.get("to") ?? undefined);
   const where = { gte: range.from ?? new Date(0), lt: range.to };
   const aggregateDays = analyticsAggregateDayRange(range.from, range.to);
@@ -71,5 +75,15 @@ export async function GET(request: Request) {
     const titles = new Map(poems.map((poem) => [poem.id, poem.title]));
     rows = [["Poem title", "Views", "Active seconds", "Average maximum scroll percent", "Completion milestones"], ...[...merged.entries()].sort((a, b) => b[1].views - a[1].views).slice(0, 5000).map(([id, item]) => [titles.get(id) ?? "Removed poem", item.views, item.activeSeconds, item.scrollCount ? Math.round(item.scrollTotal / item.scrollCount) : "", item.completions])];
   }
-  return new NextResponse(analyticsCsv(rows), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="poems-analytics-${dataset}.csv"`, "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff" } });
+  const reportName = ({ pages: "Page activity", sources: "Traffic sources", poems: "Poem performance", countries: "Approximate countries" } as const)[dataset as "pages" | "sources" | "poems" | "countries"];
+  const generatedAt = new Intl.DateTimeFormat("en-CA", { dateStyle: "full", timeStyle: "long", timeZone: "America/Toronto" }).format(new Date());
+  if (format === "xlsx") {
+    const body = await analyticsXlsx(rows, reportName, range.label, generatedAt);
+    return new NextResponse(Buffer.from(body), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="words-by-simran-analytics-${dataset}.xlsx"`, "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff" } });
+  }
+  if (format === "pdf") {
+    const body = await analyticsPdf(rows, reportName, range.label, generatedAt);
+    return new NextResponse(Buffer.from(body), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="words-by-simran-analytics-${dataset}.pdf"`, "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff" } });
+  }
+  return new NextResponse(analyticsCsv(rows), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="words-by-simran-analytics-${dataset}.csv"`, "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff" } });
 }

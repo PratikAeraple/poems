@@ -92,6 +92,17 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: "Weekly return cohorts" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "1 (100%)" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Not mature" }).last()).toBeVisible();
+  await page.goto("/admin/analytics/reports");
+  await expect(page.getByRole("link", { name: "Poem report · XLSX" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Poem report · PDF" })).toBeVisible();
+  const xlsx = await page.request.get("/api/admin/analytics/export?dataset=poems&format=xlsx&range=30d");
+  expect(xlsx.status()).toBe(200);
+  expect(xlsx.headers()["content-type"]).toContain("spreadsheetml.sheet");
+  expect((await xlsx.body()).subarray(0, 2).toString()).toBe("PK");
+  const pdf = await page.request.get("/api/admin/analytics/export?dataset=poems&format=pdf&range=30d");
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
   await page.goto("/admin/analytics/sources");

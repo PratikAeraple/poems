@@ -9,11 +9,11 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TESTED] Consent-first visitor/session/page tracking; decline and withdrawal; administrator exclusion; validated same-origin endpoints. Existing analytics security, browser, retention, and archive tests.
 - [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.
-- [IMPLEMENTED] Weekly 7/30-day cohort retention uses first-seen cohorts, return sessions within each window, maturity-specific denominators, and the configured detail-retention boundary. [IN PROGRESS] Isolated DB and browser assertions pending.
+- [TESTED] Weekly 7/30-day cohort retention uses first-seen cohorts, return sessions within each window, maturity-specific denominators, and the configured detail-retention boundary. Isolated database/browser assertions passed in CI run `53069532290`.
 - [TODO] Deeper individual page journeys and session/event filtering; table sort/column controls.
 - [TODO] Actual measured engagement integration after Phase 7 likes/comments/shares exist.
 - [TODO] More useful accessible charts, comparisons, campaign and poem reports.
-- [TODO] XLSX and PDF report exports.
+- [IMPLEMENTED] Authenticated aggregate CSV/XLSX/PDF downloads with formula-safe inline spreadsheet text, report metadata, and bundled Devanagari/Gurmukhi/Urdu PDF fonts. [IN PROGRESS] Route/browser response assertions and isolated CI.
 - [BLOCKED] Country/city/ISP/IP reporting until an authenticated trusted proxy boundary replaces/isolates shared Tunnel ingress; never trust forwarded headers directly.
 - [TODO] Add geographic database lifecycle/status only after a trusted origin data contract exists.
 - [TODO] Full analytics functional/privacy tests and deployment verification.
@@ -63,4 +63,4 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Change log for this assignment
 
 - 2027-01-01: Initialized this checklist from actual source documentation. Production remains untouched.
-- 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions. Current independent task: run the cohort query/UI assertion against isolated PostgreSQL and browsers, then continue to aggregate report exports and protection controls.
+- 2027-01-01: Implemented weekly mature-window retention cohorts and seeded isolated browser assertions. Current independent task: verify authenticated CSV/XLSX/PDF response files through isolated CI, then continue to protection controls and user-facing settings.
