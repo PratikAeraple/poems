@@ -231,6 +231,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/analytics/engagement");
   await expect(page.getByRole("heading", { name: "Recent protection interactions" })).toBeVisible();
   await expect(page.getByRole("row", { name: /context menu.*A Synthetic Test Poem/ }).first()).toBeVisible();
+  await page.getByLabel("Protection event").selectOption("blocked_print");
+  await page.getByRole("button", { name: "Filter events" }).click();
+  await expect(page.getByText("No protection interactions match this filter and period.")).toBeVisible();
   await page.goto("/admin/analytics/sessions?range=all");
   await page.getByLabel("Session or visitor reference").fill("E2ECHARTS01");
   await page.getByLabel("Source", { exact: true }).fill("direct");

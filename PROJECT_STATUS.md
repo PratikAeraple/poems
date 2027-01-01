@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision at start of this checkpoint: `ed24201` (`main`); CI `53198394301` passed all stages. The link-writing run `53198811458` exposed a real toolbar interaction issue: opening a second native details menu left the previous special-character menu open and intercepting clicks. The toolbar now closes other open menus whenever one is opened. The overview also gains measured likes, approved comments, and consented link-share totals with their different collection bases called out. Local lint, typecheck, 85 unit tests, and production build pass for this follow-up; its cross-browser CI is pending. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `1f66013` (`main`); CI `53199550799` passed lint, typecheck, unit, migration, and audit stages and is building before browser checks. This revision fixes the writer toolbar’s proven overlapping open-menu defect and adds measured engagement totals to the analytics overview. The current local source adds an allowlisted filter for recent protection interactions with an empty-state browser assertion; lint/typecheck pass and CI is pending. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

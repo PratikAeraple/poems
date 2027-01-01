@@ -1,13 +1,14 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `ed24201` (`main`). CI `53198394301` passed all steps, including all three browser engines and production Docker image build. Link-writing run `53198811458` failed in the Chromium writing workflow because the Special characters `<details>` menu remained open and intercepted the subsequent Apply link button; this is now fixed in the shared toolbar by closing sibling menus on open. A separate overview update adds measured poem appreciations, approved comments, and consented link shares with distinctions in their notes. Local lint, typecheck, 85 unit tests, and production build pass; the new CI run is pending. Production is owner-operated and unchanged.
+Current pushed source tip: `1f66013` (`main`). CI `53198394301` passed all steps, including the cross-browser tests and production Docker image build. Link-writing run `53198811458` exposed a toolbar interaction defect: an open Special characters menu intercepted Apply link; the toolbar now closes sibling menus when another menu opens. The analytics overview adds actual poem appreciations, approved comments, and consented link-share totals with their collection/retention bases called out. Local lint, typecheck, 85 unit tests, build, audit, and diff checks pass; CI `53199550799` passed through unit/migration/audit and is building, browser verification pending. The next source batch adds a safe event-type filter to protection interactions. Production is owner-operated and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
 ## Phase 3 — first-party analytics
 
 - [IMPLEMENTED] Analytics overview now includes actual poem appreciation, approved comment, and consented link-share totals. Their notes distinguish normal engagement from optional consent-based events and detail retention. Existing archive aggregation is not applied to these actions because the archive does not preserve them; share totals are explicitly retention-bounded.
+- [IMPLEMENTED] Administrators can filter the recent protection-interaction table by one of six allowlisted event types without changing aggregate engagement counts. Browser coverage checks an existing context-menu event, then filters for print events and gets an honest empty state.
 
 - [TESTED] Consent-first visitor/session/page tracking; decline and withdrawal; administrator exclusion; validated same-origin endpoints. Existing analytics security, browser, retention, and archive tests.
 - [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.
