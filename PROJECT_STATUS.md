@@ -18,7 +18,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Existing scheduled worker marks sessions ended after 30 minutes idle and deletes detailed sessions/visitors older than 90 days. It is the same scheduler, not another service.
 - Authenticated same-origin campaign creation stores an internal destination and allowlisted UTM parameters; the sources page lists saved links and counts matching consented sessions for the reporting period. Anonymous campaign writes are denied. Campaign names and public links are never accepted as raw HTML.
 - Administrators can configure detailed retention from 7 to 365 days. Inputs are bounded server-side and updates are audit logged. The scheduler applies a changed policy on its next retention pass; increasing the period never restores data already deleted.
-- The daily aggregate table keeps non-identifying Toronto-day totals for pages, poem views, active seconds, and traffic source sessions. Scheduler aggregation is transactionally paired with deletion. A CI-only synthetic expired visitor/page fixture checks aggregate survival and personal/session detail removal.
+- The daily aggregate table keeps non-identifying Toronto-day totals for pages, poem views, completion milestones, active seconds, and traffic source sessions. Scheduler aggregation is transactionally paired with deletion and serialized with an advisory lock. CI-only expired-session fixtures check aggregation totals across repeated scheduler runs and confirm visitor/session detail removal.
 - Tests for consent signature separation, tampering, paths, UA classification, UTM/source sanitization, report range boundaries/DST, CSV safety, Playwright consent-withdrawal/admin exclusion behavior, campaign-write authorization, and admin campaign save/reload behavior.
 - Retention range/fallback/cutoff unit tests and browser checks for anonymous settings denial and authenticated setting persistence.
 
@@ -29,7 +29,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - There is no verified retention cohort, selectable table columns, automated reporting schedule, or Excel/PDF export. Retention is configurable from 7 to 365 days. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories default to 90 days and are removed according to the configured policy. Overview totals and top source/collection summaries include aggregates. CSV exports include archived page/source/poem totals, but aggregate rows do not preserve historical source medium/campaign or scroll-depth distributions; individual detail pages remain limited to retained detail.
-- GitHub Actions run `53063963410` passed on the current documentation revision; the functional source revision `d1d97ea` passed the same full pipeline in run `53063496307`, including isolated PostgreSQL migration, lint, typecheck, 23 unit tests, production build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. Run `53062893698` exposed a shared-database browser test race; the test now limits the write to Chromium and passed. Production migration, backup, and deployment remain unverified.
+- GitHub Actions run `53065745330` passed on `be96144`, including isolated PostgreSQL migration, lint, typecheck, 23 unit tests, production build, Playwright tests across Chromium/Firefox/WebKit, synthetic retention aggregation/deletion, Compose validation, and production Docker image build. The current extension adds two expired sessions and repeated scheduler invocation to the archive assertion, plus reporting-window fixes; its CI is pending. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 
@@ -38,13 +38,13 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Generated SQL compared with `prisma migrate diff` against the pre-change schema: matched.
 - `npm run lint`: passed without errors.
 - `npm run typecheck`: passed.
-- `npm run test:unit`: 23 passed, 0 failed.
+- `npm run test:unit`: 24 passed, 0 failed locally after aggregate-date tests were added.
 - `npm run build`: passed and listed all analytics page/API routes.
-- `npm audit --audit-level=high`: 0 vulnerabilities. Compose configuration passed in CI using the committed placeholder env file. The direct local Playwright run could not start because its PostgreSQL-backed web server was unavailable; GitHub Actions runs browser tests against isolated PostgreSQL. CI run `53063496307` passed 9 browser scenarios across Chromium/Firefox/WebKit and a Docker image build. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
+- `npm audit --audit-level=high`: 0 vulnerabilities. Compose configuration passed in CI using the committed placeholder env file. The direct local Playwright run could not start because its PostgreSQL-backed web server was unavailable; GitHub Actions runs browser tests against isolated PostgreSQL. CI run `53065745330` passed the synthetic aggregate migration/worker check, 9 browser scenarios across Chromium/Firefox/WebKit, Compose validation, and Docker image build for the prior aggregate revision. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
 
 ## Git and production
 
-- Branch `main`, latest pushed revision: `f2442fde96fb863f496dc90e83ac88a93a11d987`. The functional analytics changes at `d1d97ea226e7c7220310958fefc06fc1d2d0998a` passed full CI. Historical `Dockerfile`, CLI, and admin action work is preserved.
+- Branch `main`, latest pushed revision: `be961447098c19772410ab54487e955b2307ee99`; current extended archive test and reporting changes are uncommitted and pending CI. Historical `Dockerfile`, CLI, and admin action work is preserved.
 - Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
 ## Next actions

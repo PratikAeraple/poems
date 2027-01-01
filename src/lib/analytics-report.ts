@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { analyticsAggregateDayRange } from "@/lib/analytics-aggregate-dates";
 
 export type RangeKey = "24h" | "today" | "yesterday" | "7d" | "14d" | "30d" | "90d" | "week" | "last-week" | "month" | "last-month" | "year" | "last-year" | "all";
 
@@ -74,8 +75,9 @@ export function analyticsWindow(range: string | undefined, now = new Date(), cus
 
 export async function analyticsOverview(from: Date | null, to: Date) {
   const range = { gte: from ?? new Date(0), lt: to };
+  const aggregateDays = analyticsAggregateDayRange(from, to);
   const liveSince = new Date(Date.now() - 60_000);
-  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections, archived, archivedSources, archivedCollections] = await Promise.all([
+  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections, archived, archivedSources, archivedCollections, archivedDays] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: range } }),
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: { gte: torontoDayStart(new Date()), lt: to } } }),
     db.analyticsSession.count({ where: { startedAt: range } }),
@@ -91,11 +93,12 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     db.analyticsPageView.groupBy({ by: ["path", "title", "category"], where: { arrivedAt: range }, _count: { _all: true }, _sum: { activeSeconds: true }, orderBy: { _count: { path: "desc" } }, take: 10 }),
     db.analyticsVisitor.groupBy({ by: ["countryCode"], where: { withdrawnAt: null, lastSeenAt: range, countryCode: { not: null } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 8 }),
     db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", arrivedAt: range, poemId: { not: null } }, _count: { _all: true }, _avg: { activeSeconds: true, maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 10 }),
-    db.$queryRaw<Array<{ label: string; views: bigint }>>`SELECT TO_CHAR(DATE_TRUNC('day', "arrivedAt" AT TIME ZONE 'America/Toronto'), 'Mon DD') AS label, COUNT(*) AS views FROM "AnalyticsPageView" WHERE "arrivedAt" >= ${from ?? new Date(0)} AND "arrivedAt" < ${to} GROUP BY 1 ORDER BY MIN("arrivedAt") ASC`,
+    db.$queryRaw<Array<{ label: string; views: bigint }>>`SELECT TO_CHAR(DATE_TRUNC('day', "arrivedAt" AT TIME ZONE 'America/Toronto'), 'YYYY-MM-DD') AS label, COUNT(*) AS views FROM "AnalyticsPageView" WHERE "arrivedAt" >= ${from ?? new Date(0)} AND "arrivedAt" < ${to} GROUP BY 1 ORDER BY MIN("arrivedAt") ASC`,
     db.analyticsPageView.groupBy({ by: ["path", "title"], where: { category: "collection", arrivedAt: range }, _count: { _all: true }, orderBy: { _count: { path: "desc" } }, take: 1 }),
-    db.analyticsDailyAggregate.groupBy({ by: ["kind"], where: { day: { gte: from ?? new Date(0), lt: to } }, _sum: { count: true, activeSeconds: true } }),
-    db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "source", day: { gte: from ?? new Date(0), lt: to } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
-    db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "page", dimensionKey: { startsWith: "/collections/" }, day: { gte: from ?? new Date(0), lt: to } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
+    db.analyticsDailyAggregate.groupBy({ by: ["kind"], where: { day: aggregateDays }, _sum: { count: true, activeSeconds: true } }),
+    db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "source", day: aggregateDays }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
+    db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "page", dimensionKey: { startsWith: "/collections/" }, day: aggregateDays }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 500 }),
+    db.analyticsDailyAggregate.groupBy({ by: ["day"], where: { kind: "page", day: aggregateDays }, _sum: { count: true }, orderBy: { day: "asc" } }),
   ]);
   const archivedByKind = new Map(archived.map((item) => [item.kind, { count: Number(item._sum.count ?? BigInt(0)), activeSeconds: Number(item._sum.activeSeconds ?? BigInt(0)) }]));
   const archivedPageViews = archivedByKind.get("page")?.count ?? 0;
@@ -119,6 +122,11 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     collectionCounts.set(row.dimensionKey, { title: current?.title ?? slug, path: row.dimensionKey, views: (current?.views ?? 0) + Number(row._sum.count ?? BigInt(0)) });
   }
   const topCollection = [...collectionCounts.values()].sort((a, b) => b.views - a.views)[0] ?? null;
+  const dailyCounts = new Map(days.map((item) => [item.label, Number(item.views)]));
+  for (const item of archivedDays) {
+    const label = item.day.toISOString().slice(0, 10);
+    dailyCounts.set(label, (dailyCounts.get(label) ?? 0) + Number(item._sum.count ?? BigInt(0)));
+  }
   const poemIds = poems.map((entry) => entry.poemId).filter((value): value is string => Boolean(value));
   const poemRecords = poemIds.length ? await db.poem.findMany({ where: { id: { in: poemIds } }, select: { id: true, title: true, slug: true } }) : [];
   const poemMap = new Map(poemRecords.map((poem) => [poem.id, poem]));
@@ -137,7 +145,7 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     countries: countries.map((row) => ({ code: row.countryCode ?? "Unknown", count: row._count._all })),
     topCollection,
     poems: poems.map((row) => ({ id: row.poemId!, title: poemMap.get(row.poemId!)?.title ?? "Removed poem", slug: poemMap.get(row.poemId!)?.slug ?? "", views: row._count._all, averageActiveSeconds: Math.round(row._avg.activeSeconds ?? 0), averageScroll: Math.round(row._avg.maxScrollPercent ?? 0) })),
-    daily: days.map((item) => ({ label: item.label, views: Number(item.views) })),
+    daily: [...dailyCounts].sort(([a], [b]) => a.localeCompare(b)).map(([label, views]) => ({ label, views })),
   };
 }
 

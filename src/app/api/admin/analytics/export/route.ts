@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { analyticsWindow } from "@/lib/analytics-report";
+import { analyticsAggregateDayRange } from "@/lib/analytics-aggregate-dates";
 import { analyticsCsv } from "@/lib/analytics-csv";
 
 export const dynamic = "force-dynamic";
@@ -14,11 +15,12 @@ export async function GET(request: Request) {
   if (!["pages", "sources", "poems", "countries"].includes(dataset)) return NextResponse.json({ error: "unsupported_report" }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
   const range = analyticsWindow(url.searchParams.get("range") ?? undefined, new Date(), url.searchParams.get("from") ?? undefined, url.searchParams.get("to") ?? undefined);
   const where = { gte: range.from ?? new Date(0), lt: range.to };
+  const aggregateDays = analyticsAggregateDayRange(range.from, range.to);
   let rows: Array<Array<string | number>>;
   if (dataset === "pages") {
     const [result, archived] = await Promise.all([
       db.analyticsPageView.groupBy({ by: ["path", "title", "category"], where: { arrivedAt: where }, _count: { _all: true }, _sum: { activeSeconds: true }, _avg: { maxScrollPercent: true }, orderBy: { _count: { path: "desc" } }, take: 5000 }),
-      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "page", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true, activeSeconds: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "page", day: aggregateDays }, _sum: { count: true, activeSeconds: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
     ]);
     const merged = new Map<string, { title: string; path: string; category: string; views: number; activeSeconds: number; scrollTotal: number; scrollCount: number }>();
     for (const item of result) merged.set(item.path, { title: item.title, path: item.path, category: item.category, views: item._count._all, activeSeconds: item._sum.activeSeconds ?? 0, scrollTotal: (item._avg.maxScrollPercent ?? 0) * item._count._all, scrollCount: item._count._all });
@@ -30,7 +32,7 @@ export async function GET(request: Request) {
   } else if (dataset === "sources") {
     const [result, archived] = await Promise.all([
       db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: where }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 5000 }),
-      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "source", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "source", day: aggregateDays }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
     ]);
     const merged = new Map<string, { source: string; medium: string; campaign: string; sessions: number }>();
     for (const item of result) merged.set(`${item.source}\0${item.medium ?? ""}\0${item.campaign ?? ""}`, { source: item.source, medium: item.medium ?? "", campaign: item.campaign ?? "", sessions: item._count._all });
@@ -46,9 +48,9 @@ export async function GET(request: Request) {
   } else {
     const [result, archived, currentCompletions, archiveCompletions] = await Promise.all([
       db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", poemId: { not: null }, arrivedAt: where }, _count: { _all: true }, _sum: { activeSeconds: true }, _avg: { maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 5000 }),
-      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "poem", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true, activeSeconds: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "poem", day: aggregateDays }, _sum: { count: true, activeSeconds: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
       db.analyticsEvent.groupBy({ by: ["poemId"], where: { type: "scroll_100", poemId: { not: null }, occurredAt: where }, _count: { _all: true } }),
-      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "completion", day: { gte: where.gte, lt: where.lt } }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
+      db.analyticsDailyAggregate.groupBy({ by: ["dimensionKey"], where: { kind: "completion", day: aggregateDays }, _sum: { count: true }, orderBy: { dimensionKey: "asc" }, take: 5000 }),
     ]);
     const merged = new Map<string, { views: number; activeSeconds: number; scrollTotal: number; scrollCount: number; completions: number }>();
     for (const item of result) if (item.poemId) merged.set(item.poemId, { views: item._count._all, activeSeconds: item._sum.activeSeconds ?? 0, scrollTotal: (item._avg.maxScrollPercent ?? 0) * item._count._all, scrollCount: item._count._all, completions: 0 });

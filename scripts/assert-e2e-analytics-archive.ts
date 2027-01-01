@@ -14,12 +14,13 @@ async function main() {
   const poemViews = await db.analyticsDailyAggregate.findUnique({ where: { day_kind_dimensionKey: { day, kind: "poem", dimensionKey: poem.id } } });
   const completion = await db.analyticsDailyAggregate.findUnique({ where: { day_kind_dimensionKey: { day, kind: "completion", dimensionKey: poem.id } } });
   const source = await db.analyticsDailyAggregate.findUnique({ where: { day_kind_dimensionKey: { day, kind: "source", dimensionKey: "e2e-archive-source" } } });
-  assert.equal(page?.count, BigInt(1));
-  assert.equal(page?.activeSeconds, BigInt(42));
-  assert.equal(poemViews?.count, BigInt(1));
+  assert.equal(page?.count, BigInt(2));
+  assert.equal(page?.activeSeconds, BigInt(60));
+  assert.equal(poemViews?.count, BigInt(2));
   assert.equal(completion?.count, BigInt(1));
-  assert.equal(source?.count, BigInt(1));
+  assert.equal(source?.count, BigInt(2));
   assert.equal(await db.analyticsSession.findUnique({ where: { id: "e2e-analytics-retention-session" } }), null);
+  assert.equal(await db.analyticsSession.findUnique({ where: { id: "e2e-analytics-retention-session2" } }), null);
   assert.equal(await db.analyticsVisitor.findUnique({ where: { id: "e2e-analytics-retention-fixture" } }), null);
   console.log("Synthetic expired analytics was aggregated; visitor and session detail was removed.");
 }

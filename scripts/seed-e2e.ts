@@ -20,6 +20,9 @@ async function main() {
   await db.analyticsSession.upsert({ where: { id: sessionId }, update: { startedAt: old, lastActiveAt: old, endedAt: old, activeSeconds: 42, pageViews: 1 }, create: { id: sessionId, reference: randomUUID().slice(0, 12).toUpperCase(), visitorId, startedAt: old, lastActiveAt: old, endedAt: old, entryPath: `/poems/${poem.slug}`, exitPath: `/poems/${poem.slug}`, source: "e2e-archive-source", activeSeconds: 42, pageViews: 1 } });
   await db.analyticsPageView.upsert({ where: { id: pageViewId }, update: { arrivedAt: old, lastActiveAt: old, activeSeconds: 42, maxScrollPercent: 100 }, create: { id: pageViewId, sessionId, path: `/poems/${poem.slug}`, title: poem.title, category: "poem", poemId: poem.id, arrivedAt: old, lastActiveAt: old, activeSeconds: 42, maxScrollPercent: 100 } });
   await db.analyticsEvent.createMany({ data: [{ visitorId, sessionId, pageViewId, poemId: poem.id, type: "scroll_100", occurredAt: old }], skipDuplicates: true });
+  const secondSessionId = "e2e-analytics-retention-session2";
+  await db.analyticsSession.upsert({ where: { id: secondSessionId }, update: { startedAt: old, lastActiveAt: old, endedAt: old, activeSeconds: 18, pageViews: 1 }, create: { id: secondSessionId, reference: randomUUID().slice(0, 12).toUpperCase(), visitorId, startedAt: old, lastActiveAt: old, endedAt: old, entryPath: `/poems/${poem.slug}`, exitPath: `/poems/${poem.slug}`, source: "e2e-archive-source", activeSeconds: 18, pageViews: 1 } });
+  await db.analyticsPageView.upsert({ where: { id: "e2e-analytics-retention-page2" }, update: { arrivedAt: old, lastActiveAt: old, activeSeconds: 18, maxScrollPercent: 50 }, create: { id: "e2e-analytics-retention-page2", sessionId: secondSessionId, path: `/poems/${poem.slug}`, title: poem.title, category: "poem", poemId: poem.id, arrivedAt: old, lastActiveAt: old, activeSeconds: 18, maxScrollPercent: 50 } });
   console.log(`Synthetic fixtures are ready for ${admin.email}.`);
 }
 

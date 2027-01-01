@@ -43,6 +43,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx tsx scripts/seed-e2e.ts
       - run: npm run schedule:once
+      - run: npm run schedule:once
       - run: npx tsx scripts/assert-e2e-analytics-archive.ts
       - run: npm run test:e2e
       - name: Upload isolated browser failure traces
