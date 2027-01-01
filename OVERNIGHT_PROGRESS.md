@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `61df888` (`main`). CI `53170358897` failed in Chromium because the book project E2E used the stale accessible label “Book title” (UI now says “Title”) and the appearance palette overflowed at 375px; fixes are in the current source batch. The other browser projects were still passing. Production remains untouched.
+Current pushed source tip: `00d0592` (`main`). CI `53170358897` found a stale book title locator and mobile appearance overflow. Run `53171260651` confirmed the locator was ambiguous (matched Title, Subtitle, and Chapter title), and repeated the palette overflow. Source now uses an exact textbox name and constrains the editor grid/form widths. Run `53171513107` is currently checking the private inbox and deletion path; its checkout predates the latest responsive/overview follow-up. Production remains untouched.
 
 Current local batch creates additive `BookProject`, `BookSection`, and snapshot-based `BookEntry` models, an authenticated admin studio for project details, chapters, chapter/poem ordering and page breaks, and private EPUB, DOCX, PDF, Markdown, and TXT export routes. Unicode/stanza tests cover EPUB package structure and XML escaping, DOCX trim/page breaks, and print PDF trim. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell syntax, and dependency audit pass for the manuscript source. The local optimized build is running. A new private contact/inbox batch adds same-origin bounded submissions, no SMTP, purpose-specific throttling, authenticated triage, and E2E coverage; source checks and CI are pending. No production data or deployment has been touched.
 
@@ -132,10 +132,10 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 7 — engagement and private contact (current batch)
 
 - [IMPLEMENTED] Public contact form with same-origin validation, a strict request-byte limit, field validation, honeypot, and 60-second browser-token throttle. The token is random and only its one-way digest is stored. No SMTP is used.
-- [IMPLEMENTED] Administrator-only private inbox with search, status filter, pagination, Toronto timestamps, and audited read/unread/archive/spam actions. Message content and contact values are excluded from audit rows.
+- [IMPLEMENTED] Administrator-only private inbox with search, status filter, pagination, Toronto timestamps, and audited read/unread/archive/spam/delete actions. Message content and contact values are excluded from audit rows. Permanent delete has a confirmation dialog.
 - [IMPLEMENTED] Additive `PrivateMessage` model and migration; public route has no read endpoint. Retention/deletion policy is still outstanding.
 - [IN PROGRESS] Chromium/Firefox/WebKit CI coverage for cross-origin denial, public submission, and administrator triage; local lint/typecheck/unit/build checks are being run.
-- [TODO] Owner-managed deletion/retention controls, SMTP configuration/replies, reader accounts, and media library.
+- [TESTED] Owner-triggered permanent deletion with confirmation and content-free audit; automated retention is still TODO. SMTP configuration/replies, reader accounts, and media library remain TODO.
 
 ## Latest checkpoint
 

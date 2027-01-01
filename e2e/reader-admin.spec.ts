@@ -98,6 +98,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: "Needs your attention" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Unread private messages/ })).toBeVisible();
   const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "poems-test-session");
   expect(sessionCookie?.httpOnly).toBe(true);
   expect(sessionCookie?.sameSite).toBe("Strict");
