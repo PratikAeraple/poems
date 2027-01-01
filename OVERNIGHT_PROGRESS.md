@@ -1,7 +1,6 @@
 # Overnight development progress — Words by Simran
 
 Current pushed source tip: `5b6230f` (`main`); GitHub Actions `53204295596` has passed migration, lint, typecheck, unit, audit, and build steps; cross-browser browser tests and image build are running. The pushed batch adds normalized categories/tags with an additive migration, admin creation, visibility/deletion controls, authoring assignment, public filters/category pages, sitemap inclusion, and browser coverage. A follow-up locally adds category/tag edits with audited updates and browser assertions; lint, typecheck, 89 unit tests, and production build pass. Production remains owner-operated and unchanged.
-Current pushed source tip: `884a0b6` (`main`). CI `53202195208` passed all checks through build but confirmed the editor issue: Tiptap emits link `title: null`, which the server parser rejected because its allowlist omitted `title`. Bounded/null-aware title validation, safe React title rendering, and regression coverage are local and need CI. Public-library filtering is pushed. Dashboard widget customization now supports per-admin browser-local hide/show, reorder and reset with malformed-value normalization; unit and E2E coverage is local, not committed yet. Local lint/typecheck/unit/build should be re-run after this batch. Production remains owner-operated and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -314,3 +313,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ### Public tag browsing — 2027-01-01
 
 - Added public tag directory and paginated individual tag pages, plus navigation and sitemap entries. Queries are derived exclusively from currently public published poems; empty/nonexistent tag slugs do not reveal non-public content. E2E checks the seeded tag landing page, linked public poem, and sitemap. Local lint/typecheck, 89 unit tests, production build, and diff checks pass; full cross-browser CI is pending.
+
+
+### Tag directory visual check — 2027-01-01
+
+- Reused the established responsive poem-list layout for the new tag directory and added a 390px browser screenshot plus a no-overflow assertion. Local lint, typecheck, 89 unit tests, and production build pass. Cross-browser result is pending CI.

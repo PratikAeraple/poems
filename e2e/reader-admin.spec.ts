@@ -39,6 +39,11 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.goto("/categories/synthetic-test-category");
   await expect(page.getByRole("heading", { name: "Synthetic Test Category" })).toBeVisible();
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tags");
+  await expect(page.getByRole("heading", { name: "Writing by topic" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-tags-390.png`, fullPage: true });
   await page.goto("/tags/synthetic-test-tag");
   await expect(page.getByRole("heading", { name: "#Synthetic Test Tag" })).toBeVisible();
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();

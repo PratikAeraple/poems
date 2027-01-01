@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `5b6230f` (`main`). GitHub Actions `53204295596` passed migration, lint, typecheck, unit, audit, and build; cross-browser E2E and image build are running. The latest source adds normalized categories/tags, admin management and visibility, poem assignment, public filters/category pages, and sitemap routes. A local follow-up adds category/tag editing with audit logging and browser assertions; lint, typecheck, 89 unit tests, and production build pass. Production remains untouched and owner-operated.
+Latest pushed revision: `5ab83cf` (`main`). Public tag directory/detail routes and sitemap/navigation are pushed. CI `53205398691` is checking corrected taxonomy CRUD/browser selectors and the production-image runtime smoke. A follow-up reuses responsive poem-list styles and adds a 390px no-overflow/screenshot assertion; local lint, typecheck, 89 unit tests, and production build pass. Production remains untouched and owner-operated.
 
 ## Latest continuation note — 2027-01-01
 
