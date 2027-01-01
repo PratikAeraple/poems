@@ -95,11 +95,11 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
     headers = ["Device", "Browser", "Operating system", "Visitor records"];
     rows = devices.map((item, index) => ({ key: `${item.deviceType}:${item.browser}:${item.operatingSystem}:${index}`, cells: [item.deviceType ?? "Unknown", item.browser ?? "Unknown", item.operatingSystem ?? "Unknown", String(item._count._all)] }));
   } else if (section === "sources") {
-    const [sources, campaigns, campaignStats] = await Promise.all([
+    const [sources, campaigns] = await Promise.all([
       db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to } }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 100 }),
       db.analyticsCampaign.findMany({ orderBy: { createdAt: "desc" }, take: 100, select: { id: true, name: true, source: true, medium: true, campaign: true, targetPath: true, createdAt: true } }),
-      db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to } }, _count: { _all: true }, _sum: { pageViews: true, activeSeconds: true }, orderBy: { _count: { source: "desc" } }, take: 5000 }),
     ]);
+    const campaignStats = campaigns.length ? await db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to }, OR: campaigns.map((item) => ({ source: item.source, medium: item.medium, campaign: item.campaign })) }, _count: { _all: true }, _sum: { pageViews: true, activeSeconds: true }, orderBy: { _count: { source: "desc" } }, take: campaigns.length }) : [];
     const campaignKey = (source: string, medium: string | null, campaign: string | null) => JSON.stringify([source, medium ?? "", campaign ?? ""]);
     const stats = new Map(campaignStats.map((item) => [campaignKey(item.source, item.medium, item.campaign), { visits: item._count._all, pages: item._sum.pageViews ?? 0, activeSeconds: item._sum.activeSeconds ?? 0 }]));
     const baseUrl = process.env.PUBLIC_BASE_URL ?? "https://poems.brutehack.com";

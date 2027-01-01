@@ -57,8 +57,13 @@ export async function poemPdf(poem: PdfPoem): Promise<Uint8Array> {
     const align = node.attrs?.textAlign === "center" || node.attrs?.textAlign === "right" || node.attrs?.textAlign === "justify" ? node.attrs.textAlign : poem.language === "ur" ? "right" : "left";
     const spacing = typeof node.attrs?.lineSpacing === "string" && ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"].includes(node.attrs.lineSpacing) ? Number(node.attrs.lineSpacing) : 1.45;
     const indent = Number.isInteger(node.attrs?.indentLevel) ? Math.max(0, Math.min(6, Number(node.attrs?.indentLevel))) * 16 : 0;
+    const spacingBeforeValue = node.attrs?.spacingBefore;
+    const spacingAfterValue = node.attrs?.spacingAfter;
+    const spacingBefore = Number.isInteger(spacingBeforeValue) && [0, 4, 8, 12, 16, 24, 32, 48].includes(Number(spacingBeforeValue)) ? Number(spacingBeforeValue) * 0.75 : 0;
+    const spacingAfter = Number.isInteger(spacingAfterValue) && [0, 4, 8, 12, 16, 24, 32, 48].includes(Number(spacingAfterValue)) ? Number(spacingAfterValue) * 0.75 : 0;
+    if (spacingBefore) document.y = Math.min(document.page.maxY(), document.y + spacingBefore);
     if (node.type === "heading") document.fontSize(Math.max(12, 24 - Number(node.attrs?.level ?? 2) * 1.5));
-    writeRuns(document, text, poem.language, { align, indent, lineGap: Math.max(0, (spacing - 1) * 12), paragraphGap: node.type === "paragraph" ? 9 : 5 });
+    writeRuns(document, text, poem.language, { align, indent, lineGap: Math.max(0, (spacing - 1) * 12), paragraphGap: (node.type === "paragraph" ? 9 : 5) + spacingAfter });
     if (node.type === "heading") document.fontSize(12);
   }
   document.moveDown(1.5).fillColor("#806452").font("Helvetica").fontSize(9).text(`SHA-256 content checksum: ${createHash("sha256").update(poem.content, "utf8").digest("hex")}`);

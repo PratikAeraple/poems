@@ -231,3 +231,5 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 ## Latest source-only checkpoint
 
 The latest pushed source tip before the current local checkpoint is `8d768fb`. CI `53186928553` isolated two browser findings: the media test matched both the page title and preview title, and React 19 hydration mismatch originated from an SVG `<title>` in the analytics breakdown chart. The media assertion now scopes to H1; the chart relies on its SVG group/bar accessible labels rather than nested SVG title. Local pending campaign reporting summarizes retained consented session count, page views, and active duration; archived campaign detail is not reconstructed. No production deployment was performed.
+
+CI `53188004321` passed the analytics source-page/browser flow after removing the React 19 SVG `<title>` mismatch. A remaining E2E media heading ambiguity is now scoped to the expected “Edit writing” H1. Campaign reporting aggregates only matched saved campaign keys to keep low-volume campaigns visible. The next source batch adds bounded paragraph spacing in the editor, sanitized rich renderer, and document exports; validation pending.

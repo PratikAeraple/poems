@@ -228,9 +228,11 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - The browser workflow checks source chart semantics and keyboard readout behavior with seeded test events. This local follow-up awaits build and cross-browser CI.
 
 
-## Current regression checkpoint — campaign reporting and SVG hydration
+## Current regression checkpoint — campaign reporting, SVG hydration, and writing layout
 
-- [IN PROGRESS] Saved campaign entries now summarize retained consented session count, page views, and mean active seconds. Archived data caveat remains explicit because campaign-level details are not retained in archives.
-- [IN PROGRESS] CI trace comparison identified React 19 SVG `<title>` hydration mismatch in keyboard-accessible analytics bars; redundant SVG title removed and E2E checks retain role labels, readout, and no hydration console errors.
+- [IN PROGRESS] Saved campaign entries now summarize retained consented session count, page views, and mean active seconds. Campaign aggregate queries are scoped to the displayed saved campaign keys so low-volume campaigns are not omitted by an unrelated top-group limit. Archived data caveat remains explicit because campaign-level details are not retained in archives.
+- [TESTED] CI `53188004321` confirmed the React 19 SVG `<title>` hydration mismatch was removed: analytics browser workflow passed with chart group/bar accessible labels and no route hydration errors. One media test-only broad Edit heading locator remained and is now scoped to the page H1.
 - [TESTED] The prior CI media test now targets the detail page H1 explicitly after media draft save, avoiding a false strict locator match with the editor preview heading.
 - [TODO] Run full source validation and push this batch; confirm Chromium, Firefox, WebKit and runtime image CI. Continue with next incomplete source backlog after results.
+
+- [IN PROGRESS] Writing studio paragraph spacing before/after (0–48px bounded preset values) is now stored as structured JSON, validated, rendered publicly, and mapped into Word/PDF exports. Unit and browser assertions are added; source validation and CI remain pending.

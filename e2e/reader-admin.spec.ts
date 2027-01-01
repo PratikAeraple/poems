@@ -376,6 +376,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor.locator("h6")).toHaveCount(1);
   await page.getByLabel("Line spacing").selectOption("1.5");
   await expect(editor.locator("h6")).toHaveAttribute("style", /line-height:\s*1\.5/);
+  await page.getByLabel("Paragraph spacing before").selectOption("12");
+  await page.getByLabel("Paragraph spacing after").selectOption("24");
+  await expect(editor.locator("h6")).toHaveAttribute("style", /margin-block-start:\s*12px/);
+  await expect(editor.locator("h6")).toHaveAttribute("style", /margin-block-end:\s*24px/);
   await page.getByRole("button", { name: "Indent more" }).click();
   await expect(editor.locator("h6")).toHaveAttribute("style", /margin-inline-start:\s*1em/);
   await editor.press("Shift+Home");

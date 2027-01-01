@@ -44,7 +44,10 @@ function richParagraph(node: RichNode, font: string, language: string, prefix = 
   const attrs = node.attrs ?? {};
   const paragraphStyle = node.type === "heading" ? `<w:pStyle w:val=\"Heading${Number(attrs.level)}\"/>` : "";
   const alignment = typeof attrs.textAlign === "string" ? ({ left: "left", right: "right", center: "center", justify: "both" } as Record<string, string>)[attrs.textAlign] : null;
-  const spacing = typeof attrs.lineSpacing === "string" && ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"].includes(attrs.lineSpacing) ? `<w:spacing w:line=\"${Math.round(Number(attrs.lineSpacing) * 240)}\" w:lineRule=\"auto\"/>` : "";
+  const spacingBefore = Number.isInteger(attrs.spacingBefore) && [0, 4, 8, 12, 16, 24, 32, 48].includes(Number(attrs.spacingBefore)) ? Number(attrs.spacingBefore) * 15 : 0;
+  const spacingAfter = Number.isInteger(attrs.spacingAfter) && [0, 4, 8, 12, 16, 24, 32, 48].includes(Number(attrs.spacingAfter)) ? Number(attrs.spacingAfter) * 15 : 0;
+  const lineSpacing = typeof attrs.lineSpacing === "string" && ["1", "1.15", "1.5", "1.85", "2", "2.5", "3"].includes(attrs.lineSpacing) ? ` w:line=\"${Math.round(Number(attrs.lineSpacing) * 240)}\" w:lineRule=\"auto\"` : "";
+  const spacing = spacingBefore || spacingAfter || lineSpacing ? `<w:spacing${spacingBefore ? ` w:before=\"${spacingBefore}\"` : ""}${spacingAfter ? ` w:after=\"${spacingAfter}\"` : ""}${lineSpacing}/>` : "";
   const indent = Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `<w:ind w:left=\"${Number(attrs.indentLevel) * 360}\"/>` : "";
   const rtl = language === "ur" ? "<w:bidi/>" : "";
   return `<w:p><w:pPr>${paragraphStyle}${alignment ? `<w:jc w:val=\"${alignment}\"/>` : ""}${spacing}${indent}${rtl}</w:pPr>${prefix ? run(prefix, font) : ""}${inlineRuns(node.content ?? [], font)}</w:p>`;

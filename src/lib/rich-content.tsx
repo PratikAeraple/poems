@@ -11,6 +11,7 @@ const safeFont = /^[A-Za-z0-9 ,'-]{1,80}$/;
 const safeColor = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{1,24})$/;
 const safeFontSize = /^(?:[8-9]|1[0-9]|[2-8][0-9]|9[0-6])px$/;
 const safeLineSpacing = new Set(["1", "1.15", "1.5", "1.85", "2", "2.5", "3"]);
+const safeParagraphSpacing = new Set([0, 4, 8, 12, 16, 24, 32, 48]);
 
 function validMark(value: unknown): value is Mark {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -42,10 +43,12 @@ export function parseRichDocument(value: unknown): RichDocument | null {
     const attrs = node.attrs ?? {};
     if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) return false;
     if (node.type === "poemImage") return true;
-    if (Object.keys(attrs).some((key) => !["level", "textAlign", "start", "lineSpacing", "indentLevel"].includes(key))) return false;
+    if (Object.keys(attrs).some((key) => !["level", "textAlign", "start", "lineSpacing", "indentLevel", "spacingBefore", "spacingAfter"].includes(key))) return false;
     if (attrs.textAlign !== undefined && attrs.textAlign !== null && !["left", "right", "center", "justify"].includes(String(attrs.textAlign))) return false;
     if (attrs.lineSpacing !== undefined && attrs.lineSpacing !== null && (typeof attrs.lineSpacing !== "string" || !safeLineSpacing.has(attrs.lineSpacing))) return false;
     if (attrs.indentLevel !== undefined && (!Number.isInteger(attrs.indentLevel) || Number(attrs.indentLevel) < 0 || Number(attrs.indentLevel) > 6)) return false;
+    if (attrs.spacingBefore !== undefined && (!Number.isInteger(attrs.spacingBefore) || !safeParagraphSpacing.has(Number(attrs.spacingBefore)))) return false;
+    if (attrs.spacingAfter !== undefined && (!Number.isInteger(attrs.spacingAfter) || !safeParagraphSpacing.has(Number(attrs.spacingAfter)))) return false;
     if (node.type === "heading" && ![1, 2, 3, 4, 5, 6].includes(Number(node.attrs?.level))) return false;
     if (node.type === "orderedList" && node.attrs?.start !== undefined && (!Number.isInteger(node.attrs.start) || Number(node.attrs.start) < 1 || Number(node.attrs.start) > 100_000)) return false;
     return true;
@@ -105,8 +108,8 @@ function renderNode(node: RichNode, key: string): ReactNode {
       if (!src) return null;
       return <figure className="poem-inline-image" key={key}><Image src={src} alt={typeof attrs.alt === "string" ? attrs.alt : ""} width={1200} height={800} unoptimized />{typeof attrs.caption === "string" && attrs.caption ? <figcaption>{attrs.caption}</figcaption> : null}</figure>;
     }
-    case "paragraph": return <p key={key} style={{ textAlign: typeof attrs.textAlign === "string" ? attrs.textAlign as "left" | "right" | "center" | "justify" : undefined, lineHeight: typeof attrs.lineSpacing === "string" && safeLineSpacing.has(attrs.lineSpacing) ? attrs.lineSpacing : undefined, marginInlineStart: Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `${attrs.indentLevel}em` : undefined }}>{children}</p>;
-    case "heading": { const level = Number(attrs.level); const style = { textAlign: typeof attrs.textAlign === "string" ? attrs.textAlign as "left" | "right" | "center" | "justify" : undefined, lineHeight: typeof attrs.lineSpacing === "string" && safeLineSpacing.has(attrs.lineSpacing) ? attrs.lineSpacing : undefined, marginInlineStart: Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `${attrs.indentLevel}em` : undefined }; if (level === 1) return <h1 key={key} style={style}>{children}</h1>; if (level === 2) return <h2 key={key} style={style}>{children}</h2>; if (level === 3) return <h3 key={key} style={style}>{children}</h3>; if (level === 4) return <h4 key={key} style={style}>{children}</h4>; if (level === 5) return <h5 key={key} style={style}>{children}</h5>; return <h6 key={key} style={style}>{children}</h6>; }
+    case "paragraph": return <p key={key} style={{ textAlign: typeof attrs.textAlign === "string" ? attrs.textAlign as "left" | "right" | "center" | "justify" : undefined, lineHeight: typeof attrs.lineSpacing === "string" && safeLineSpacing.has(attrs.lineSpacing) ? attrs.lineSpacing : undefined, marginInlineStart: Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `${attrs.indentLevel}em` : undefined, marginBlockStart: safeParagraphSpacing.has(Number(attrs.spacingBefore)) && Number(attrs.spacingBefore) > 0 ? `${attrs.spacingBefore}px` : undefined, marginBlockEnd: safeParagraphSpacing.has(Number(attrs.spacingAfter)) && Number(attrs.spacingAfter) > 0 ? `${attrs.spacingAfter}px` : undefined }}>{children}</p>;
+    case "heading": { const level = Number(attrs.level); const style = { textAlign: typeof attrs.textAlign === "string" ? attrs.textAlign as "left" | "right" | "center" | "justify" : undefined, lineHeight: typeof attrs.lineSpacing === "string" && safeLineSpacing.has(attrs.lineSpacing) ? attrs.lineSpacing : undefined, marginInlineStart: Number.isInteger(attrs.indentLevel) && Number(attrs.indentLevel) > 0 && Number(attrs.indentLevel) <= 6 ? `${attrs.indentLevel}em` : undefined, marginBlockStart: safeParagraphSpacing.has(Number(attrs.spacingBefore)) && Number(attrs.spacingBefore) > 0 ? `${attrs.spacingBefore}px` : undefined, marginBlockEnd: safeParagraphSpacing.has(Number(attrs.spacingAfter)) && Number(attrs.spacingAfter) > 0 ? `${attrs.spacingAfter}px` : undefined }; if (level === 1) return <h1 key={key} style={style}>{children}</h1>; if (level === 2) return <h2 key={key} style={style}>{children}</h2>; if (level === 3) return <h3 key={key} style={style}>{children}</h3>; if (level === 4) return <h4 key={key} style={style}>{children}</h4>; if (level === 5) return <h5 key={key} style={style}>{children}</h5>; return <h6 key={key} style={style}>{children}</h6>; }
     case "blockquote": return <blockquote key={key}>{children}</blockquote>;
     case "bulletList": return <ul key={key}>{children}</ul>;
     case "orderedList": return <ol key={key} start={typeof node.attrs?.start === "number" ? node.attrs.start : 1}>{children}</ol>;
