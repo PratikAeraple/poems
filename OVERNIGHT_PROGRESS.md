@@ -1,11 +1,13 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `3392449` (`main`). CI `53197608284` confirmed the chapter-form locator fix but failed at the next export filter because “Status” also matched a shell navigation link; the filter label is now exact. The appearance preference round trip passed within the same browser job. CI `53197989695` is validating bounded session filters. Local lint, typecheck, 84 unit tests, production build, and diff checks passed for current source. Production is owner-deployed and unchanged.
+Current pushed source tip: `ed24201` (`main`). CI `53198394301` passed all steps, including all three browser engines and production Docker image build. Link-writing run `53198811458` failed in the Chromium writing workflow because the Special characters `<details>` menu remained open and intercepted the subsequent Apply link button; this is now fixed in the shared toolbar by closing sibling menus on open. A separate overview update adds measured poem appreciations, approved comments, and consented link shares with distinctions in their notes. Local lint, typecheck, 85 unit tests, and production build pass; the new CI run is pending. Production is owner-operated and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
 ## Phase 3 — first-party analytics
+
+- [IMPLEMENTED] Analytics overview now includes actual poem appreciation, approved comment, and consented link-share totals. Their notes distinguish normal engagement from optional consent-based events and detail retention. Existing archive aggregation is not applied to these actions because the archive does not preserve them; share totals are explicitly retention-bounded.
 
 - [TESTED] Consent-first visitor/session/page tracking; decline and withdrawal; administrator exclusion; validated same-origin endpoints. Existing analytics security, browser, retention, and archive tests.
 - [TESTED] Visitor and session detail, page/poem/source/device/geography placeholder sections, 10-second live polling, Toronto filters, activity heatmap, campaign-link persistence, configured detail retention, additive daily archive and reporting/CSV merge. CI run `53066974009` passed these changes before this assignment; re-run against current HEAD after each new batch.

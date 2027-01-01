@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `e46f36f` (`main`); Actions `53198811458` has passed source/unit/migration/audit stages and is in build/browser verification. Link writing allows safe internal poem or HTTPS URLs and rejects unsafe schemes; local lint, typecheck, 85 unit tests, build, audit, and diff checks pass. A follow-up adds a positive HTTPS rendering assertion and is local/pending push. Production remains untouched; deployment is owner-operated.
+Latest pushed revision at start of this checkpoint: `ed24201` (`main`); CI `53198394301` passed all stages. The link-writing run `53198811458` exposed a real toolbar interaction issue: opening a second native details menu left the previous special-character menu open and intercepting clicks. The toolbar now closes other open menus whenever one is opened. The overview also gains measured likes, approved comments, and consented link-share totals with their different collection bases called out. Local lint, typecheck, 85 unit tests, and production build pass for this follow-up; its cross-browser CI is pending. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

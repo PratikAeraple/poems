@@ -83,6 +83,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [recovery, setRecovery] = useState<WritingRecovery | null>(null);
   const restoring = useRef(false);
   const toolbarSelection = useRef<{ from: number; to: number } | null>(null);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
   const [findText, setFindText] = useState("");
   const [replacementText, setReplacementText] = useState("");
   const [findMessage, setFindMessage] = useState("");
@@ -102,6 +103,20 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       setStats(writingStats(plain));
     },
   });
+
+  useEffect(() => {
+    const toolbar = toolbarRef.current;
+    if (!toolbar) return;
+    const closeOtherMenus = (event: Event) => {
+      const opened = event.target;
+      if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
+      toolbar.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((menu) => {
+        if (menu !== opened) menu.open = false;
+      });
+    };
+    toolbar.addEventListener("toggle", closeOtherMenus, true);
+    return () => toolbar.removeEventListener("toggle", closeOtherMenus, true);
+  }, []);
 
   const storageKey = `poems:writing:${recoveryKey}`;
   useEffect(() => {
@@ -260,7 +275,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   return <div className="field writing-studio"><label id="writing-label">Writing</label>
     {recovery ? <section className="writing-recovery" role="group" aria-label="Local writing recovery"><div><strong>Unsubmitted writing is available in this tab.</strong><span>Saved locally in this browser tab {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(recovery.savedAt))}. It has not been sent to the server.</span></div><button className="button secondary" type="button" onClick={restoreLocalWriting}>Restore writing</button><button className="text-link" type="button" onClick={() => { try { sessionStorage.removeItem(storageKey); } catch { /* No-op. */ } setRecovery(null); }}>Discard recovery</button></section> : <p className="writing-recovery-hint">Unsubmitted writing is recovered from this browser tab for up to seven days.</p>}
     <button className="writing-mobile-toolbar-toggle" type="button" aria-controls="writing-toolbar" aria-expanded={mobileToolsOpen} onClick={() => setMobileToolsOpen((open) => !open)}>{mobileToolsOpen ? "Close formatting tools" : "Formatting tools"}<span aria-hidden="true">{mobileToolsOpen ? "−" : "+"}</span></button>
-    <div id="writing-toolbar" className={`writing-toolbar${mobileToolsOpen ? " is-open" : ""}`} role="toolbar" aria-label="Writing format">
+    <div ref={toolbarRef} id="writing-toolbar" className={`writing-toolbar${mobileToolsOpen ? " is-open" : ""}`} role="toolbar" aria-label="Writing format">
       <div className="writing-tools-group" aria-label="Text style">
         <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (chain) chain.setFontFamily(event.target.value).run(); }}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
         <select aria-label="Paragraph style" value={[1, 2, 3, 4, 5, 6].find((level) => editor.isActive("heading", { level }))?.toString() ?? "p"} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (chain) (event.target.value === "p" ? chain.setParagraph() : chain.toggleHeading({ level: Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 })).run(); }}><option value="p">Paragraph</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={String(level)}>{level === 1 ? "Title · H1" : `Heading ${level}`}</option>)}</select>

@@ -212,6 +212,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Scroll completion estimate", { exact: true })).toBeVisible();
   await expect(page.getByText("Most popular collection", { exact: true })).toBeVisible();
   await expect(page.getByText("Top traffic source", { exact: true })).toBeVisible();
+  await expect(page.getByText("Poem appreciations", { exact: true })).toBeVisible();
+  await expect(page.getByText("Approved comments", { exact: true })).toBeVisible();
+  await expect(page.getByText("Link shares initiated", { exact: true })).toBeVisible();
   await page.goto("/admin/analytics/geography");
   await expect(page.getByText(/Location collection is disabled until an authenticated trusted-proxy boundary is available/i)).toBeVisible();
   await page.goto("/admin/analytics");

@@ -102,7 +102,7 @@ export async function analyticsOverview(from: Date | null, to: Date) {
   const range = { gte: from ?? new Date(0), lt: to };
   const aggregateDays = analyticsAggregateDayRange(from, to);
   const liveSince = new Date(Date.now() - 60_000);
-  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections, archived, archivedSources, archivedCollections, archivedDays, sessionDays, archivedSessionDays] = await Promise.all([
+  const [visitors, visitorsToday, sessions, pageViews, poemViews, live, activeSeconds, averageSessionActive, newVisitors, returningVisitors, completedPoemViews, sources, pages, countries, poems, days, collections, archived, archivedSources, archivedCollections, archivedDays, sessionDays, archivedSessionDays, likes, approvedComments, consentedShares] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: range } }),
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: { gte: torontoDayStart(new Date()), lt: to } } }),
     db.analyticsSession.count({ where: { startedAt: range } }),
@@ -126,6 +126,9 @@ export async function analyticsOverview(from: Date | null, to: Date) {
     db.analyticsDailyAggregate.groupBy({ by: ["day"], where: { kind: "page", day: aggregateDays }, _sum: { count: true }, orderBy: { day: "asc" } }),
     db.$queryRaw<Array<{ label: string; count: bigint }>>`SELECT TO_CHAR(DATE_TRUNC('day', "startedAt" AT TIME ZONE 'America/Toronto'), 'YYYY-MM-DD') AS label, COUNT(*) AS count FROM "AnalyticsSession" WHERE "startedAt" >= ${from ?? new Date(0)} AND "startedAt" < ${to} GROUP BY 1 ORDER BY MIN("startedAt") ASC`,
     db.analyticsDailyAggregate.groupBy({ by: ["day"], where: { kind: "source", day: aggregateDays }, _sum: { count: true }, orderBy: { day: "asc" } }),
+    db.poemLike.count({ where: { createdAt: range } }),
+    db.poemComment.count({ where: { status: "APPROVED", createdAt: range } }),
+    db.analyticsEvent.count({ where: { type: "share_link", occurredAt: range } }),
   ]);
   const archivedByKind = new Map(archived.map((item) => [item.kind, { count: Number(item._sum.count ?? BigInt(0)), activeSeconds: Number(item._sum.activeSeconds ?? BigInt(0)) }]));
   const archivedPageViews = archivedByKind.get("page")?.count ?? 0;
@@ -171,6 +174,9 @@ export async function analyticsOverview(from: Date | null, to: Date) {
       newVisitors,
       returningVisitors,
       scrollCompletionRate: totalPoemViews ? Math.min(100, Math.round(((completedPoemViews + archivedCompletions) / totalPoemViews) * 100)) : null,
+      likes,
+      approvedComments,
+      consentedShares,
     },
     sources: combinedSources,
     pages: pages.map((row) => ({ path: row.path, title: row.title, category: row.category, views: row._count._all, activeSeconds: row._sum.activeSeconds ?? 0 })),
