@@ -2,6 +2,12 @@
 
 Updated: 2027-01-01 (America/Toronto)
 
+## Active source-only goal checkpoint — 2027-01-01
+
+- Current pushed source is `618d369` (`main`). Actions `53205896650` passed migration/build and Chromium/Firefox, while WebKit timed out in the existing long editor flow at a draft edit/export wait. Investigate/fix this browser regression before considering the batch settled.
+- Current uncommitted source adds optional reader accounts with isolated sessions, Argon2id, email verification/reset tokens, private favourites, self-service deletion and scheduler cleanup. Signup/reset are intentionally disabled unless SMTP is configured. Local typecheck/build passed with 89/89 unit tests; browser CI and migration validation remain pending.
+- Source development only: do not run production deployment. Owner will use the tested release script after this source goal is complete.
+
 ## Current source checkpoint — 2027-01-01
 
 Latest pushed revision: `5ab83cf` (`main`). Public tag directory/detail routes and sitemap/navigation are pushed. CI `53205398691` is checking corrected taxonomy CRUD/browser selectors and the production-image runtime smoke. A follow-up reuses responsive poem-list styles and adds a 390px no-overflow/screenshot assertion; local lint, typecheck, 89 unit tests, and production build pass. Production remains untouched and owner-operated.

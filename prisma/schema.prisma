@@ -46,6 +46,11 @@ enum AdminRole {
   DEVELOPER
 }
 
+enum ReaderTokenKind {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
 model Admin {
   id                 String              @id @default(cuid())
   email              String              @unique
@@ -81,6 +86,68 @@ model AdminNotification {
   @@index([adminId, readAt, createdAt])
 }
 
+model Reader {
+  id           String            @id @default(cuid())
+  email        String            @unique @db.VarChar(254)
+  displayName  String            @db.VarChar(80)
+  passwordHash String
+  verifiedAt   DateTime?         @db.Timestamptz(3)
+  disabledAt   DateTime?         @db.Timestamptz(3)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+  sessions     ReaderSession[]
+  tokens       ReaderToken[]
+  favourites   ReaderFavourite[]
+
+  @@index([verifiedAt, disabledAt, createdAt])
+}
+
+model ReaderSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique @db.Char(64)
+  readerId  String
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  reader    Reader    @relation(fields: [readerId], references: [id], onDelete: Cascade)
+
+  @@index([readerId, expiresAt])
+}
+
+model ReaderToken {
+  id        String          @id @default(cuid())
+  tokenHash String          @unique @db.Char(64)
+  readerId  String
+  kind      ReaderTokenKind
+  expiresAt DateTime        @db.Timestamptz(3)
+  usedAt    DateTime?       @db.Timestamptz(3)
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  reader    Reader          @relation(fields: [readerId], references: [id], onDelete: Cascade)
+
+  @@index([readerId, kind, expiresAt])
+}
+
+model ReaderAuthAttempt {
+  keyHash         String   @id @db.Char(64)
+  action          String   @db.VarChar(32)
+  windowStartedAt DateTime @db.Timestamptz(3)
+  attempts        Int
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([updatedAt])
+}
+
+model ReaderFavourite {
+  readerId  String
+  poemId    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  reader    Reader   @relation(fields: [readerId], references: [id], onDelete: Cascade)
+  poem      Poem     @relation(fields: [poemId], references: [id], onDelete: Cascade)
+
+  @@id([readerId, poemId])
+  @@index([poemId, createdAt])
+}
+
 model MediaAsset {
   id           String   @id @default(cuid())
   storedName   String   @unique
@@ -112,32 +179,33 @@ model AdminSession {
 }
 
 model Poem {
-  id                 String           @id @default(cuid())
+  id                 String            @id @default(cuid())
   title              String
-  slug               String           @unique
-  content            String           @db.Text
+  slug               String            @unique
+  content            String            @db.Text
   contentJson        Json?
-  language           String           @default("en")
-  writingType        String           @default("poem")
-  status             PoemStatus       @default(DRAFT)
-  visibility         PoemVisibility   @default(PUBLIC)
+  language           String            @default("en")
+  writingType        String            @default("poem")
+  status             PoemStatus        @default(DRAFT)
+  visibility         PoemVisibility    @default(PUBLIC)
   passwordHash       String?
   excerpt            String?
   seoTitle           String?
   seoDescription     String?
-  indexable          Boolean          @default(true)
-  featured           Boolean          @default(false)
+  indexable          Boolean           @default(true)
+  featured           Boolean           @default(false)
   protectionOverride Json?
-  originalDate       DateTime?        @db.Date
-  publishedAt        DateTime?        @db.Timestamptz(3)
-  scheduledAt        DateTime?        @db.Timestamptz(3)
-  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
+  originalDate       DateTime?         @db.Date
+  publishedAt        DateTime?         @db.Timestamptz(3)
+  scheduledAt        DateTime?         @db.Timestamptz(3)
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
   revisions          PoemRevision[]
   collectionLinks    PoemCollection[]
   categoryLinks      PoemCategory[]
   tagLinks           PoemTag[]
   likes              PoemLike[]
+  readerFavourites   ReaderFavourite[]
   comments           PoemComment[]
   bookEntries        BookEntry[]
 

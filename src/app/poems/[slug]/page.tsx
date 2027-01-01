@@ -11,6 +11,8 @@ import { PoemLikeButton } from "@/components/poem-like-button";
 import { ReadingExperience } from "@/components/reading-experience";
 import { PoemComments } from "@/components/poem-comments";
 import { SavePoemButton } from "@/components/save-poem-button";
+import { ReaderFavouriteButton } from "@/app/account/favourite-button";
+import { currentReader } from "@/lib/reader-auth";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -29,11 +31,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PoemPage({ params }: Props) {
   const { slug } = await params;
-  const [poem, branding, protection] = await Promise.all([findPoem(slug), getSiteBranding(), getContentProtection()]);
+  const [poem, branding, protection, reader] = await Promise.all([findPoem(slug), getSiteBranding(), getContentProtection(), currentReader()]);
   if (!poem) notFound();
-  const comments = await db.poemComment.findMany({ where: { poemId: poem.id, status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, displayName: true, body: true, createdAt: true } });
+  const [comments, favourite] = await Promise.all([
+    db.poemComment.findMany({ where: { poemId: poem.id, status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, displayName: true, body: true, createdAt: true } }),
+    reader ? db.readerFavourite.findUnique({ where: { readerId_poemId: { readerId: reader.id, poemId: poem.id } }, select: { readerId: true } }) : Promise.resolve(null),
+  ]);
   const rich = parseRichDocument(poem.contentJson);
   const effectiveProtection = effectivePoemProtection(protection, poem.protectionOverride);
   const publicComments = comments.map((comment) => ({ ...comment, createdAt: comment.createdAt.toISOString(), createdAtLabel: new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(comment.createdAt) }));
-  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p>{poem.categoryLinks.length || poem.tagLinks.length ? <nav className="poem-taxonomy-links" aria-label="Browse related writing">{poem.categoryLinks.map(({ category }) => <Link key={`category:${category.slug}`} href={`/categories/${category.slug}`}>{category.title}</Link>)}{poem.tagLinks.map(({ tag }) => <Link key={`tag:${tag.slug}`} href={`/poems?tag=${encodeURIComponent(tag.slug)}`}>#{tag.title}</Link>)}</nav> : null}<ReadingExperience><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} year={new Date().getFullYear()} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`} settings={effectiveProtection}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem></ReadingExperience><div className="poem-actions"><PoemLikeButton slug={poem.slug} /><SavePoemButton slug={poem.slug} title={poem.title} /></div><PoemComments slug={poem.slug} comments={publicComments} /><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
+  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p>{poem.categoryLinks.length || poem.tagLinks.length ? <nav className="poem-taxonomy-links" aria-label="Browse related writing">{poem.categoryLinks.map(({ category }) => <Link key={`category:${category.slug}`} href={`/categories/${category.slug}`}>{category.title}</Link>)}{poem.tagLinks.map(({ tag }) => <Link key={`tag:${tag.slug}`} href={`/poems?tag=${encodeURIComponent(tag.slug)}`}>#{tag.title}</Link>)}</nav> : null}<ReadingExperience><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} year={new Date().getFullYear()} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`} settings={effectiveProtection}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem></ReadingExperience><div className="poem-actions"><PoemLikeButton slug={poem.slug} /><SavePoemButton slug={poem.slug} title={poem.title} /><ReaderFavouriteButton slug={poem.slug} initiallySaved={Boolean(favourite)} signedIn={Boolean(reader)} /></div><PoemComments slug={poem.slug} comments={publicComments} /><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
 }

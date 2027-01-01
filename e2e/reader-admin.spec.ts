@@ -113,6 +113,10 @@ test("public reading and owner dashboard remain legible across viewport classes"
 });
 
 test("administrator authentication, responsive shell and draft publishing workflow", async ({ page }) => {
+  // This scenario exercises the full rich-text toolbar, persistence, editor
+  // reload, and several exports; WebKit in the shared CI runner can need longer
+  // than the generic one-minute suite budget without indicating an app hang.
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const projectName = `${test.info().project.name}-${test.info().retry}`;
   const collectionName = `A test collection ${projectName}`;

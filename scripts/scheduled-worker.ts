@@ -22,6 +22,21 @@ async function publishDue() {
 }
 
 let lastAnalyticsRetentionPolicy = "";
+let lastReaderCleanupDay = "";
+async function maintainReaderAccountArtifacts() {
+  const now = new Date();
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  if (day === lastReaderCleanupDay) return;
+  const oldToken = new Date(now.getTime() - 24 * 60 * 60_000);
+  const oldSession = new Date(now.getTime() - 7 * 24 * 60 * 60_000);
+  await db.$transaction(async (tx) => {
+    await tx.readerSession.deleteMany({ where: { OR: [{ expiresAt: { lt: now } }, { revokedAt: { lt: oldSession } }] } });
+    await tx.readerToken.deleteMany({ where: { OR: [{ expiresAt: { lt: oldToken } }, { usedAt: { lt: oldToken } }] } });
+    await tx.readerAuthAttempt.deleteMany({ where: { updatedAt: { lt: oldToken } } });
+    await tx.reader.deleteMany({ where: { verifiedAt: null, createdAt: { lt: oldToken } } });
+  });
+  lastReaderCleanupDay = day;
+}
 async function maintainAnalyticsRetention() {
   const now = new Date();
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
@@ -53,6 +68,7 @@ async function main() {
     do {
       await publishDue();
       await maintainAnalyticsRetention();
+      await maintainReaderAccountArtifacts();
       if (once) break;
       await new Promise<void>((resolve) => setTimeout(resolve, intervalMs));
     } while (running);

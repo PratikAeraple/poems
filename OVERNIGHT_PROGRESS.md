@@ -1,6 +1,6 @@
 # Overnight development progress — Words by Simran
 
-Current pushed source tip: `5b6230f` (`main`); GitHub Actions `53204295596` has passed migration, lint, typecheck, unit, audit, and build steps; cross-browser browser tests and image build are running. The pushed batch adds normalized categories/tags with an additive migration, admin creation, visibility/deletion controls, authoring assignment, public filters/category pages, sitemap inclusion, and browser coverage. A follow-up locally adds category/tag edits with audited updates and browser assertions; lint, typecheck, 89 unit tests, and production build pass. Production remains owner-operated and unchanged.
+Current pushed source tip at checkpoint start: `618d369` (`main`). Its CI `53205896650` passed migration, lint, typecheck, unit, audit, build, and Chromium/Firefox browser checks; WebKit timed out in an existing long authoring workflow around the saved draft edit/export sequence. The new source-only reader-account batch is not committed or pushed yet. Production remains owner-operated and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -318,3 +318,11 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ### Tag directory visual check — 2027-01-01
 
 - Reused the established responsive poem-list layout for the new tag directory and added a 390px browser screenshot plus a no-overflow assertion. Local lint, typecheck, 89 unit tests, and production build pass. Cross-browser result is pending CI.
+
+### Optional reader accounts — 2027-01-01
+
+- [IMPLEMENTED] Added reader-only password accounts (separate from administrator auth), Argon2id password hashes, hashed single-use email verification and password-reset tokens, same-origin protected login/logout/reset/favourite/account-delete endpoints, opaque database-backed 30-day sessions, session revocation on reset, and self-service account deletion. Email flows fail closed and return generic responses when SMTP is not configured.
+- [IMPLEMENTED] Added reader account/register/login/verify/reset pages, a public-poem-only private reading list with account isolation, and clear account deletion behavior. Added scheduler cleanup for expired sessions/tokens, old auth-throttle rows, and abandoned unverified accounts.
+- [IMPLEMENTED] Added isolated synthetic reader fixtures and cross-browser coverage for same-origin enforcement, SMTP-off signup/reset behavior, login, favourite persistence, logout, and cross-account isolation. No real email is sent in tests.
+- [IN PROGRESS] Local lint/typecheck/unit/build/audit passed (89 unit tests); remove the remaining hook lint warning, validate the additive migration in CI, and run the browser matrix before commit. Production deployment is out of scope and was not attempted.
+- [BLOCKED] Email verification and reset delivery remain unverified until SMTP is configured in protected runtime settings. Optional OAuth and verified-email-change workflow are not implemented.
