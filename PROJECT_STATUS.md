@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `82df937` (`main`); CI `53191071366` is in progress. It includes a Firefox editor-selection fix and accurate Toronto calendar report periods. Current local source adds editor format copy/apply and browser assertions plus analytics calendar and engagement chart checks. Earlier local lint/typecheck, 75 unit tests, audit and production build passed before the format painter; its current checks are running. Production remains untouched for owner-operated deployment.
+Latest pushed revision: `332e5b6` (`main`). CI `53191071366` completed and reported two browser failures on the pre-range-selection source: Firefox Lora formatting did not apply, and the 320px layout measured 354px document width despite a visually contained screenshot. Current source uses an explicit selected stanza range, adds a safe copy/apply format painter, and records overflowing DOM elements in E2E failures. Local lint/typecheck, 75 unit tests, audit, and production build pass. The new CI run is queued; production remains untouched.
 
 ## Latest continuation note — 2027-01-01
 
