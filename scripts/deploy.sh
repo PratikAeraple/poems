@@ -16,6 +16,8 @@ REVISION=$("${owner_git[@]}" rev-parse HEAD)
 docker network inspect brutehost-platform_tunnel_ingress >/dev/null || { echo 'Existing private Tunnel ingress network is unavailable.' >&2; exit 1; }
 
 IMAGE="poems:$REVISION"
+export POEMS_RELEASE_REVISION="$REVISION"
+install -d -o root -g 1000 -m 0770 "$ROOT/run"
 RELEASE="$ROOT/releases/$REVISION"
 COMPOSE_ENV="$ROOT/config/compose.env"
 OLD_RELEASE=$(readlink -f "$ROOT/current")
@@ -89,6 +91,12 @@ if [[ "$(docker inspect --format '{{.State.Health.Status}}' poems-scheduler 2>/d
 latest_backup=$(find "$ROOT/backups/daily" -maxdepth 1 -type f -name 'poems-*.dump.enc' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
 [[ -n "$latest_backup" ]]
 "$ROOT/current/scripts/restore-db.sh" "$latest_backup"
+service_unit=/etc/systemd/system/poems-backup.service
+if [[ ! -f "$service_unit" ]] || ! cmp -s "$ROOT/current/systemd/poems-backup.service" "$service_unit"; then
+  if [[ -f "$service_unit" ]]; then cp -a "$service_unit" "$ROOT/config/poems-backup.service.previous"; chmod 0600 "$ROOT/config/poems-backup.service.previous"; fi
+  install -m 0644 "$ROOT/current/systemd/poems-backup.service" "$service_unit"
+  systemctl daemon-reload
+fi
 systemctl enable --now poems-backup.timer
 systemctl list-timers --all poems-backup.timer
 docker compose --env-file "$COMPOSE_ENV" -f "$COMPOSE_FILE" ps

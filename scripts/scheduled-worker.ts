@@ -4,7 +4,7 @@ import { db } from "../src/lib/db";
 import { analyticsDetailRetentionDays, analyticsInactivityCutoff, analyticsRetentionCutoff } from "../src/lib/analytics-retention";
 import { archiveExpiredAnalytics } from "../src/lib/analytics-aggregates";
 
-const heartbeatPath = "/tmp/poems-scheduler-heartbeat";
+const heartbeatPath = process.env.POEMS_SCHEDULER_HEARTBEAT ?? "/tmp/poems-scheduler-heartbeat";
 const intervalMs = 30_000;
 let running = true;
 

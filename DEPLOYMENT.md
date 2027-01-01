@@ -77,3 +77,7 @@ cd /home/pratikaeraple/projects/poems
 ```
 
 The script refuses a root shell, dirty/non-main/stale checkout, missing local dependencies/config files, low `/opt` free space, and a missing or non-success Actions run for the exact commit. It runs lint, TypeScript, unit tests, a production build, and dependency audit before handing off to the existing `sudo scripts/deploy.sh` backup/migration/health/isolated-restore workflow. It does not alter production during its preflight and never discards Git changes. If it stops, it reports the failed preflight without proceeding to deployment. Production deployment remains an owner-run action.
+
+## Runtime status handoff
+
+The release script prepares `/opt/poems/run` for small operational status files. The scheduler writes a heartbeat there; the app receives this directory read-only. The host backup service atomically writes only `backup-status.json` after encrypted snapshot authentication and archive listing succeed. It contains a UTC verification timestamp, a validated encrypted archive basename, and byte count. It never includes a key or database content. The deployed app reports the release revision through `POEMS_RELEASE_REVISION`. The admin health screens show these facts, not a shell/host control surface.

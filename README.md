@@ -42,3 +42,10 @@ Author exports are available under **Admin → Author exports**. Individual text
  Readers can also appreciate and undo an appreciation on public poems without creating an account; the feature is separate from optional analytics.
 
 The responsive writing toolbar, desktop/phone reading preview, and tab-local draft recovery are documented in [WRITING_STUDIO.md](WRITING_STUDIO.md).
+
+
+The administrator System Health and Backup Status pages are read-only. They show database and scheduler health plus sanitized backup verification metadata when the owner-run deployment has published it. The dashboard cannot invoke host commands or read encryption keys/archives. The current encrypted backup contains PostgreSQL only; media backup is not implemented.
+
+## System status screens
+
+Administrators can open **System health** and **Backup status** from the dashboard navigation. These are read-only views: the app reads its live database query, the scheduler's timestamp heartbeat, a release revision, and a small host-written record confirming the last encrypted database archive passed decryption authentication and `pg_restore --list`. The app cannot read the archive or backup key, and it cannot start host services. Before this source is owner-deployed, these values can show unavailable. Media backup is not yet included.

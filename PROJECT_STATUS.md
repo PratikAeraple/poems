@@ -30,6 +30,10 @@ Session filtering is the active source batch: bounded reference/source/browser/d
 
 No newly deployed production revision is claimed. Deployment is intentionally left to the owner.
 
+## Current source checkpoint — owner-operated deployment boundary
+
+Source work is continuing; the owner will handle production deployment separately. A local source batch adds `/admin/system/health` and `/admin/system/backups`, read-only runtime status records for scheduler heartbeat and verified encrypted DB snapshot metadata, and a `POEMS_RELEASE_REVISION` value. It does not expose host commands, keys, archives, or production data to the app. Local lint/typecheck, 65 unit tests, shell checks, audit, and build pass. Build tracing warnings for the two fixed host status paths have been removed. GitHub Actions still needs to verify this batch and the corrected book/mobile assertions. Production remains unchanged.
+
 ## Current phase
 
 Source work continues across Phases 3–10 and is not deployed. Current batch adds a private contact inbox and corrects two CI-reported responsive/manuscript test failures. Existing Phase 2 source remains present. No production database or container was changed in this work.
@@ -148,3 +152,8 @@ Source work continues across Phases 3–10 and is not deployed. Current batch ad
 ## Current source checkpoint (2027-01-01)
 
 Private messages are stored in an additive database model. Public submissions are same-origin, byte-bounded and throttled using a purpose-specific browser token digest. Admins can search/page and set read, unread, archived or spam state. Message deletion/retention, SMTP, reader accounts and media management are still missing. CI `53170358897` and `53171260651` found a book field locator mismatch/ambiguity and narrow-screen appearance grid overflow. An exact locator and parent-width constraints are in the current source follow-up and require CI confirmation. `53171513107` is checking the inbox and confirmed-delete browser path. The dashboard now includes measured counts for pending comments, pending guestbook entries, and unread private messages. No production operation is part of this source goal.
+
+
+## Operations source additions
+
+The in-progress source adds `/admin/system/health` and `/admin/system/backups`. They report only application-visible DB and worker facts plus a sanitized backup verification record. Compose shares `/opt/poems/run` with the app mounted read-only; the scheduler writes its heartbeat, and the host backup unit publishes metadata without exposing keys or archives. `deploy.sh` preserves the prior project unit before refreshing it. Actual host status remains unverified until the owner runs the release. Media backup is not implemented.

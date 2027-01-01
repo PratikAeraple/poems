@@ -100,6 +100,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Needs your attention" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Unread private messages/ })).toBeVisible();
+  await page.goto("/admin/system/health");
+  await expect(page.locator(".admin-content h2")).toHaveText("System health");
+  await expect(page.getByText("Database", { exact: true })).toBeVisible();
   const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "poems-test-session");
   expect(sessionCookie?.httpOnly).toBe(true);
   expect(sessionCookie?.sameSite).toBe("Strict");
