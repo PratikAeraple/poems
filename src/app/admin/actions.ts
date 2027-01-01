@@ -548,6 +548,7 @@ export async function updateContentProtectionAction(formData: FormData) {
     watermarkEnabled: bool("watermarkEnabled"),
     repeatedWatermark: bool("repeatedWatermark"),
     concealWhenHidden: bool("concealWhenHidden"),
+    sessionWatermarkEnabled: bool("sessionWatermarkEnabled"),
     logProtectionEvents: bool("logProtectionEvents"),
     watermarkText: formData.get("watermarkText"),
     watermarkOpacity: Number(formData.get("watermarkOpacity")),
@@ -588,6 +589,7 @@ export async function updatePoemProtectionOverrideAction(formData: FormData) {
     watermarkRotation: Number(formData.get("watermarkRotation")),
     warningMessage: String(formData.get("warningMessage") ?? "").trim(),
     concealWhenHidden: formData.get("concealWhenHidden") === "true",
+    sessionWatermarkEnabled: formData.get("sessionWatermarkEnabled") === "true",
   };
   const parsed = next === null ? null : parsePoemProtectionOverride(next);
   if (parsed && !parsed.success) redirect(`/admin/poems/${id}/edit?error=protection`);

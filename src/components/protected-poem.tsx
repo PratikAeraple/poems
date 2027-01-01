@@ -8,6 +8,7 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
   const [notice, setNotice] = useState(false);
   const [copied, setCopied] = useState(false);
   const [concealed, setConcealed] = useState(false);
+  const [sessionReference, setSessionReference] = useState<string | null>(null);
   const showNotice = useCallback(() => { setNotice(true); window.setTimeout(() => setNotice(false), 3600); }, []);
   const recordProtectionEvent = useCallback((protectionType: "copy" | "cut" | "context_menu" | "drag" | "print" | "save") => {
     void fetch("/api/analytics/events", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "protection", path: window.location.pathname, protectionType }), keepalive: true }).catch(() => undefined);
@@ -31,6 +32,33 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);
   }, [settings.enabled, settings.concealWhenHidden]);
+  useEffect(() => {
+    if (!settings.sessionWatermarkEnabled) return;
+    let active = true;
+    let consentEpoch = 0;
+    const loadReference = async () => {
+      const requestEpoch = consentEpoch;
+      for (let attempt = 0; attempt < 5 && active; attempt++) {
+        try {
+          const response = await fetch(`/api/analytics/session-reference?path=${encodeURIComponent(window.location.pathname)}`, { credentials: "same-origin", cache: "no-store" });
+          const payload = response.ok ? await response.json() as { reference?: unknown } : null;
+          const reference = typeof payload?.reference === "string" && /^[A-F0-9]{12}$/.test(payload.reference) ? payload.reference : null;
+          if (active && requestEpoch === consentEpoch) setSessionReference(reference);
+          if (requestEpoch !== consentEpoch) return;
+          if (reference || response.status !== 202) return;
+          await new Promise((resolve) => window.setTimeout(resolve, 350));
+        } catch { if (active && requestEpoch === consentEpoch) setSessionReference(null); return; }
+      }
+    };
+    const onConsentChange = (event: Event) => {
+      consentEpoch++;
+      if ((event as CustomEvent).detail === "accepted") void loadReference();
+      else setSessionReference(null);
+    };
+    void loadReference();
+    window.addEventListener("poems:analytics-consent-changed", onConsentChange);
+    return () => { active = false; window.removeEventListener("poems:analytics-consent-changed", onConsentChange); };
+  }, [settings.sessionWatermarkEnabled]);
   async function share() {
     const url = window.location.href;
     try {
@@ -40,7 +68,8 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
     } catch { /* Dismissal or unavailable share target is not an application error. */ }
   }
   const block = (protectionType: "copy" | "cut" | "context_menu" | "drag") => (event: React.SyntheticEvent) => { event.preventDefault(); showNotice(); recordProtectionEvent(protectionType); };
-  const watermark = settings.watermarkText.replaceAll("{author}", authorName);
+  const visibleSessionReference = settings.sessionWatermarkEnabled ? sessionReference : null;
+  const watermark = `${settings.watermarkText.replaceAll("{author}", authorName)}${visibleSessionReference ? ` · ${visibleSessionReference}` : ""}`;
   const active = settings.enabled;
   return <>
     <article className={`poem-protection-frame${concealed ? " poem-concealed" : ""}${active && settings.restrictPrinting ? " is-print-restricted" : ""}`}>

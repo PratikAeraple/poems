@@ -271,3 +271,8 @@ The local follow-up adds a small measured top-10 bar visualization to aggregate 
 CI `53188829900` confirmed paragraph-spacing rendering but exposed a browser assertion mismatch due the CSS engine serializing it as `margin-block: 12px 24px`. The assertion now checks computed CSS. It also found a media test alert selector matching Next’s route-announcer; that check now scopes to `.form-error`. Both are assertion-only fixes, pending rerun.
 
 The editor typeface list now includes local Inter, Roboto, Lora, Merriweather, Playfair Display, Cormorant Garamond, EB Garamond, Libre Baskerville, Montserrat, Poppins, Dancing Script, Caveat, and Great Vibes font assets in addition to bundled Noto script fonts and native system families. Browser persistence checks are pending.
+
+
+## Session watermark source checkpoint — 2027-01-01
+
+Added optional session-reference watermarks for consented readers. The feature is off by default, can be overridden per poem, is backed by a no-store endpoint that validates signed consent and active session ownership, and clears from the current view when the reader withdraws consent. No analytics DB migration was needed. Local lint, typecheck, 98 unit tests, shell checks, dependency audit, and optimized build pass. Browser flow coverage is added and awaits GitHub Actions. Production remains unchanged; owner will deploy separately.

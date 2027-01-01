@@ -13,6 +13,7 @@ const schema = z.object({
   watermarkEnabled: z.boolean(),
   repeatedWatermark: z.boolean(),
   concealWhenHidden: z.boolean(),
+  sessionWatermarkEnabled: z.boolean().default(false),
   logProtectionEvents: z.boolean().default(true),
   watermarkText: z.string().trim().min(1).max(160),
   watermarkOpacity: z.number().min(0.03).max(0.25),
@@ -35,6 +36,7 @@ const poemOverrideSchema = z.object({
   watermarkRotation: z.number().min(-60).max(60).optional(),
   warningMessage: z.string().trim().min(1).max(180).optional(),
   concealWhenHidden: z.boolean(),
+  sessionWatermarkEnabled: z.boolean().optional(),
 });
 
 export type ContentProtectionSettings = z.infer<typeof schema>;
@@ -52,6 +54,7 @@ export const defaultContentProtection: ContentProtectionSettings = {
   watermarkEnabled: true,
   repeatedWatermark: true,
   concealWhenHidden: false,
+  sessionWatermarkEnabled: false,
   logProtectionEvents: true,
   watermarkText: "© {author} · poems.brutehack.com",
   watermarkOpacity: 0.07,

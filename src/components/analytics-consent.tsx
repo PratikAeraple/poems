@@ -27,6 +27,7 @@ export function AnalyticsConsent({ initialChoice }: { initialChoice: Choice }) {
       const response = await fetch("/api/analytics/consent", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ choice: next }) });
       if (!response.ok) throw new Error("preference save failed");
       setChoice(next);
+      window.dispatchEvent(new CustomEvent("poems:analytics-consent-changed", { detail: next }));
       setOpen(false);
     } catch {
       setError(true);

@@ -9,6 +9,7 @@ test("maximum protection defaults to bounded public-content deterrence", () => {
   assert.equal(defaultContentProtection.restrictPrinting, true);
   assert.equal(defaultContentProtection.watermarkOpacity, 0.07);
   assert.equal(defaultContentProtection.concealWhenHidden, false);
+  assert.equal(defaultContentProtection.sessionWatermarkEnabled, false);
   assert.equal(defaultContentProtection.logProtectionEvents, true);
 });
 
@@ -56,8 +57,21 @@ test("older stored protection settings retain custom values and receive the even
   assert.equal(parsed.success, true);
   if (parsed.success) {
     assert.equal(parsed.data.logProtectionEvents, true);
+    assert.equal(parsed.data.sessionWatermarkEnabled, false);
     assert.equal(parsed.data.watermarkText, "© {author} · personal site");
   }
+});
+
+test("session watermarking can be enabled without exposing identifying data in the setting", () => {
+  const parsed = parseContentProtection({ ...defaultContentProtection, preset: "custom", sessionWatermarkEnabled: true });
+  assert.equal(parsed.success, true);
+  if (parsed.success) assert.equal(parsed.data.sessionWatermarkEnabled, true);
+  const oldOverride = {
+    enabled: true, disableSelection: true, blockContextMenu: true, blockCopy: true,
+    blockDrag: true, restrictPrinting: true, restrictBrowserSave: true,
+    watermarkEnabled: true, repeatedWatermark: true, concealWhenHidden: false,
+  };
+  assert.equal(effectivePoemProtection(defaultContentProtection, oldOverride).sessionWatermarkEnabled, false);
 });
 
 test("poem-level protection inherits site policy until a valid per-poem override is saved", () => {

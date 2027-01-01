@@ -12,6 +12,7 @@ const controls: Array<[keyof PoemProtectionOverride, string]> = [
   ["watermarkEnabled", "Show the site watermark"],
   ["repeatedWatermark", "Repeat the watermark across the poem"],
   ["concealWhenHidden", "Conceal poem when its tab is hidden"],
+  ["sessionWatermarkEnabled", "Show consented pseudonymous session reference"],
 ];
 
 export function PoemProtectionOverrideForm({ id, current, global }: { id: string; current: PoemProtectionOverride | null; global: ContentProtectionSettings }) {

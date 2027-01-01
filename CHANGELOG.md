@@ -191,3 +191,7 @@
 - Added server-side minimum page-view and active-reading-minute filters for analytics sessions, with pagination state retention and bounded query parsing.
 - Added rich writing links restricted to internal poem routes or HTTPS destinations; sanitization prevents unsafe schemes and public rendering preserves safe links.
 - Updated author archive documentation to include retained revisions and clarified current analytics engagement/export status.
+
+
+### Added
+- Optional consent-gated pseudonymous session reference in public poem watermarks, with per-poem settings, cache prevention, withdrawal clearing, and browser regression coverage.
