@@ -25,10 +25,10 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 - IP address, city, ISP, precise location, and personal identity are intentionally not collected. The application shares the Tunnel ingress Docker network; HTTP forwarded headers cannot be independently authenticated at the Next.js boundary with current setup. Do not infer a trusted original client from `CF-Ray`, `CF-IPCountry`, or arbitrary forwarded headers.
 - Country-code fields exist in the additive schema for future trusted-proxy work but are not populated by current event ingestion. Geography view therefore reports no inferred location.
-- There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, Excel/PDF export, or retention settings UI. Country filtering is present but has no results because location is intentionally not populated.
+- There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, or Excel/PDF export. Retention is configurable from 7 to 365 days. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
-- Detailed histories are removed after 90 days, so reports over older dates are empty. Aggregates are not retained long term.
-- GitHub Actions run `53062203359` passed on `5b74c49`, including isolated PostgreSQL migration, lint, typecheck, unit tests, build, Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. New retention-control changes are local and awaiting CI. The prior CI run found that Prisma cannot decode PostgreSQL's `void` advisory-lock result; it now casts the result to text. Production migration, backup, and deployment remain unverified.
+- Detailed histories default to 90 days and are removed according to the configured policy. Reports over older dates are empty. Aggregates are not retained long term.
+- GitHub Actions run `53062203359` passed on `5b74c49`, including isolated PostgreSQL migration, lint, typecheck, 21 unit tests, build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. Run `53062893698` failed only because the three browser projects shared a mutable retention setting in one test database; this was a test isolation race, and a fix that limits the write to Chromium is pending a fresh CI run. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 
@@ -43,7 +43,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 ## Git and production
 
-- Branch `main`, latest pushed revision: `5b74c49023db17b825e336212e0dbcdacfd35143`; retention-control changes are currently local and uncommitted. Historical `Dockerfile`, CLI, and admin action work is preserved.
+- Branch `main`, latest pushed revision: `fbccc1411ab926e60c5196c16303312267be5c44`; the shared-database browser-test fix and its status note are local and uncommitted. Historical `Dockerfile`, CLI, and admin action work is preserved.
 - Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
 ## Next actions

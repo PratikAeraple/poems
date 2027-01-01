@@ -99,12 +99,16 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.reload();
   await expect(page.getByText(campaignName, { exact: true })).toBeVisible();
   await page.goto("/admin/analytics/settings");
-  await expect(page.getByText(/current detailed-record policy is 90 days/i)).toBeVisible();
-  await page.getByLabel("Detailed activity retention (days)").fill("120");
-  await page.getByRole("button", { name: "Save retention" }).click();
-  await expect(page.getByRole("status")).toContainText("Saved");
-  await page.reload();
-  await expect(page.getByText(/current detailed-record policy is 120 days/i)).toBeVisible();
+  await expect(page.getByLabel("Detailed activity retention (days)")).toBeVisible();
+  // Only one browser project mutates the shared isolated CI database. The other
+  // engines still verify that the setting control renders without racing its value.
+  if (test.info().project.name === "chromium") {
+    await page.getByLabel("Detailed activity retention (days)").fill("120");
+    await page.getByRole("button", { name: "Save retention" }).click();
+    await expect(page.getByRole("status")).toContainText("Saved");
+    await page.reload();
+    await expect(page.getByText(/current detailed-record policy is 120 days/i)).toBeVisible();
+  }
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);
   await mkdir("artifacts/visual", { recursive: true });
