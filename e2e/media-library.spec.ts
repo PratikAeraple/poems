@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import * as OTPAuth from "otpauth";
+import sharp from "sharp";
 
 test("admin image uploads are validated and private media stays private", async ({ page, playwright }) => {
   const anonymous = await playwright.request.newContext({ baseURL: "http://localhost:3000" });
@@ -17,7 +18,7 @@ test("admin image uploads are validated and private media stays private", async 
   expect(crossOrigin.status()).toBe(403);
   await page.goto("/admin/media");
   const name = "e2e-" + test.info().project.name + "-" + Date.now() + ".png";
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/zfkAAAAASUVORK5CYII=", "base64");
+  const png = await sharp({ create: { width: 2, height: 2, channels: 4, background: { r: 20, g: 30, b: 40, alpha: 1 } } }).png().toBuffer();
   await page.getByLabel("Image file").setInputFiles({ name, mimeType: "image/png", buffer: png });
   await page.getByRole("button", { name: "Upload image" }).click();
   const card = page.locator(".media-card").filter({ hasText: name });
@@ -42,8 +43,10 @@ test("admin image uploads are validated and private media stays private", async 
   await page.getByLabel("Image from media library").selectOption({ label: name + " · public" });
   await page.getByRole("button", { name: "Insert image" }).click();
   await expect(page.locator(".writing-studio-content figure[data-poem-image]")).toBeVisible();
+  await expect(page.locator('input[name="contentJson"]')).toHaveValue(/"type":"poemImage"/);
+  await expect(page.locator('textarea[name="content"]')).toHaveValue("[Image]");
   await page.getByRole("button", { name: "Save draft" }).click();
-  await expect(page).toHaveURL(/\/admin\/poems\/[a-z0-9]+$/);
+  await page.waitForURL((url) => /^\/admin\/poems\/[a-z0-9]+$/.test(url.pathname) && !url.pathname.endsWith("/new"));
   const draftUrl = page.url();
   await page.goto("/admin/media");
   const updatedCard = page.locator(".media-card").filter({ hasText: name });

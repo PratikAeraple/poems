@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-type PublicComment = { id: string; displayName: string; body: string; createdAt: string };
+type PublicComment = { id: string; displayName: string; body: string; createdAt: string; createdAtLabel: string };
 
 export function PoemComments({ slug, comments }: { slug: string; comments: PublicComment[] }) {
   const [name, setName] = useState("");
@@ -30,6 +30,6 @@ export function PoemComments({ slug, comments }: { slug: string; comments: Publi
   }
   return <section className="poem-comments" aria-labelledby="poem-comments-title"><h2 id="poem-comments-title">Leave a response</h2><p>Comments are reviewed before they appear. This form does not ask for an email address.</p>
     <form className="poem-comment-form" onSubmit={submit}><label htmlFor="comment-name">Display name<input id="comment-name" value={name} onChange={(event) => setName(event.target.value)} required maxLength={80} autoComplete="nickname" /></label><label htmlFor="comment-body">Comment<textarea id="comment-body" value={body} onChange={(event) => setBody(event.target.value)} required minLength={5} maxLength={2000} rows={5} /></label><label className="comment-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label><button className="button" type="submit" disabled={pending}>{pending ? "Sending…" : "Submit for review"}</button>{message ? <p className={error ? "form-error" : "comment-success"} role="status">{message}</p> : null}</form>
-    <div className="poem-comment-list">{comments.length ? comments.map((comment) => <article className="poem-comment" key={comment.id}><header><strong>{comment.displayName}</strong><time dateTime={comment.createdAt}>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(new Date(comment.createdAt))}</time></header><p>{comment.body}</p></article>) : <p className="field-hint">No approved comments yet.</p>}</div>
+    <div className="poem-comment-list">{comments.length ? comments.map((comment) => <article className="poem-comment" key={comment.id}><header><strong>{comment.displayName}</strong><time dateTime={comment.createdAt}>{comment.createdAtLabel}</time></header><p>{comment.body}</p></article>) : <p className="field-hint">No approved comments yet.</p>}</div>
   </section>;
 }

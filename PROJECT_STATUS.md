@@ -48,7 +48,7 @@ CI run `53175419885` reported mobile admin overflow immediately after `setViewpo
 
 ## Current phase
 
-Source work continues across Phases 3–10 and is not deployed. Current batch adds a private contact inbox and corrects two CI-reported responsive/manuscript test failures. Existing Phase 2 source remains present. No production database or container was changed in this work.
+Source work continues across Phases 3–10 and is not deployed. Latest source at the start of this image-processing batch was `fed9a92`. Added bounded PNG/JPEG/WebP re-encoding, metadata removal and EXIF orientation; testing is being strengthened to require actual image-only draft persistence. Approved comment date labels are formatted server-side to avoid locale hydration differences. The image-processing batch is local and awaits full checks/CI; no production database or container was changed.
 
 ## Phase 3 source implemented
 

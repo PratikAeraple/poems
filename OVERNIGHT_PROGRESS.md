@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip before this work: `1e0362c` (`main`). Action `53180586179` passed the new media library browser flow and every non-browser check, then failed at the writer test because Find/Replace had already closed the mobile toolbar; the test now centers the last verse directly and opens formatting only afterward. The mobile test correction and media writing integration are committed in `2ea4a54`; the media workflow CI is running. New analytics pagination and retention-aware comparison changes are local and await verification. Local lint, typecheck, 68 unit tests, shell syntax, audit and optimized build pass; dynamic filesystem tracing warnings are gone.
+Current pushed source tip: `fed9a92` (`main`). CI `53184765906` passed lint, typecheck, unit tests, migration, audit and build, then showed the image-only draft test could accept the reserved `/admin/poems/new` route as if it were a saved poem. Current local changes require a real poem-detail path, check the structured and plain-text image fields, generate a valid PNG fixture, and test optimization across image formats. They also pass comment display dates from server to client to remove another potential ICU hydration mismatch. Checks and follow-up CI are pending; production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -210,3 +210,11 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - CI `53183396593` showed the new media image could be inserted, but an image-only draft stayed on the new-writing form because the legacy plain-text `content` field was still schema-required before rich JSON normalization. Validation now permits an empty companion text field only when structured JSON is present; the sanitized rich document must still produce nonempty normalized content. The media browser flow exercises this path.
 - Campaign date hydration and visible visitor-link selectors are in commit `0de77a0`, whose cross-browser run is pending. Local source checks are being rerun for this follow-up.
+
+
+### Image transformation and cross-browser regression follow-up — 2027-01-01
+
+- Added `sharp` decoding/re-encoding for uploads: metadata is stripped, EXIF orientation is applied, longest edge is bounded at 2400px, and recognized PNG/JPEG/WebP retain their format. Input pixel, upload-size, and storage quota limits remain enforced.
+- Unit coverage verifies orientation and metadata removal, signature/decoder mismatch rejection, dimension bounds, and JPEG/WebP output. The browser flow now generates a valid image, verifies both submitted rich JSON and plain-text image companion fields, and rules out `/admin/poems/new` when asserting a saved draft. This fixes a loose regex that allowed the test to continue without proving persistence.
+- Approved comment timestamps are now formatted on the server before crossing into the client component, preventing ICU-dependent server/browser text differences. A new cross-browser CI run will verify this.
+- Local checks and follow-up CI remain pending. Production is unchanged and will be deployed by the owner.
