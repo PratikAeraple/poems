@@ -25,7 +25,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, Excel/PDF export, or retention settings UI. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories are removed after 90 days, so reports over older dates are empty. Aggregates are not retained long term.
-- GitHub Actions run `53059884517` passed on `5ded3a3`, including isolated PostgreSQL migration, lint, typecheck, 21 unit tests, build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. The prior CI run found that Prisma cannot decode PostgreSQL's `void` advisory-lock result; it now casts the result to text. Production migration, backup, and deployment remain unverified.
+- GitHub Actions run `53060614656` passed on `47e9445`, including isolated PostgreSQL migration, lint, typecheck, 21 unit tests, build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. The prior CI run found that Prisma cannot decode PostgreSQL's `void` advisory-lock result; it now casts the result to text. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 
@@ -36,11 +36,11 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - `npm run typecheck`: passed.
 - `npm run test:unit`: 21 passed, 0 failed.
 - `npm run build`: passed and listed all analytics page/API routes.
-- GitHub Actions passed the 9 Playwright tests across Chromium/Firefox/WebKit, the isolated PostgreSQL migration, Compose configuration, and Docker image build. `npm audit --audit-level=high` reported 0 vulnerabilities. Local Docker API access is permission-denied, so production runtime checks require the attended host deployment.
+- GitHub Actions passed the 9 Playwright tests across Chromium/Firefox/WebKit, the isolated PostgreSQL migration, Compose configuration, and Docker image build. `npm audit --audit-level=high` reported 0 vulnerabilities. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
 
 ## Git and production
 
-- Branch `main`, latest pushed revision `5ded3a3f5d62f6a3828dec6395a6aac9dcb5158a`.
+- Branch `main`, latest pushed revision `47e944557ab5afbeb0ce3b3bff2109336493bbe0`.
 - Repository is clean after the analytics commits. Historical `Dockerfile`, CLI, and admin action work is preserved.
 - Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
