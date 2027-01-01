@@ -136,7 +136,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
         {button("Clear formatting", false, () => editor.chain().focus().unsetAllMarks().clearNodes().run())}
         {button("Uppercase", false, () => transformSelection("upper"))}
         {button("Lowercase", false, () => transformSelection("lower"))}
-        {button("Title case", false, () => transformSelection("title"))}
+        {button("Title case selection", false, () => transformSelection("title"))}
         <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => setFindOpen((open) => !open)}>Find and replace</button>
       </div>
     </div>

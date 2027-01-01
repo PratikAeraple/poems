@@ -35,7 +35,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
-- [TESTED] Exact Unicode find/replace over structured editor text nodes (single/all, 5,000-match cap), selection-scoped case conversion, and official superscript/subscript controls are implemented. Cross-browser E2E covers replacement, semantic marks, case conversion, and public print notice; local checks pass. Source tip `dec8409`; full CI `53154773018` is running.
+- [IN PROGRESS] Exact Unicode find/replace, selection-scoped case conversion, and superscript/subscript controls are implemented. CI `53154773018` found the title-case button label collided with an exact Title field locator; its accessible name is corrected in the current source. CI for that follow-up and the public reading controls is running as `53155160935`.
 - [TODO] Remaining editor tool groups, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization
