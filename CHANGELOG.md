@@ -146,3 +146,4 @@
 - Expanded individual poem analytics with date filters, previous-period view comparisons, daily charts, archived-view merging, retained-browser estimates, reading milestones, actual likes/comments, consented shares, and a direct link from the writing list.
 - Added locally inserted special characters and poetry-oriented emoji to the editor’s accessible responsive insert menus.
 - Added audited chapter renaming and confirmed removal of a manuscript snapshot without changing its source poem.
+- Added server-paginated, title-searchable, status-filtered author exports for larger poetry libraries.

@@ -61,4 +61,11 @@ test("administrator can snapshot, chapter, order and export a private book proje
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+  await page.goto("/admin/publishing/exports");
+  await page.getByLabel("Search title").fill("A Synthetic Test Poem");
+  await page.getByLabel("Status").selectOption("PUBLISHED");
+  await page.getByRole("button", { name: "Filter exports" }).click();
+  await expect(page.getByText("1 matching piece", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "PDF" })).toBeVisible();
 });
