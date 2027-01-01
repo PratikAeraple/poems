@@ -354,10 +354,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor.locator("h6")).toHaveAttribute("style", /margin-inline-start:\s*1em/);
   await editor.press("Shift+Home");
   await page.getByRole("button", { name: "Superscript" }).click();
-  await expect(editor.locator("h6 sup")).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
+  await expect(editor.locator("h6 sup")).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
   await page.getByRole("button", { name: "Superscript" }).click();
   await page.getByRole("button", { name: "Subscript" }).click();
-  await expect(editor.locator("h6 sub")).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
+  await expect(editor.locator("h6 sub")).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
   await page.getByRole("button", { name: "Subscript" }).click();
   await editor.press("Control+End");
   await editor.press("Enter");
