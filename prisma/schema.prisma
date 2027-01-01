@@ -34,6 +34,13 @@ enum GuestbookVisibility {
   PRIVATE
 }
 
+enum PrivateMessageStatus {
+  UNREAD
+  READ
+  ARCHIVED
+  SPAM
+}
+
 enum AdminRole {
   OWNER
   DEVELOPER
@@ -193,6 +200,23 @@ model GuestbookEntry {
   moderatedBy   Admin?              @relation("GuestbookModerator", fields: [moderatedById], references: [id], onDelete: SetNull)
 
   @@index([status, visibility, createdAt])
+  @@index([submitterHash, createdAt])
+}
+
+model PrivateMessage {
+  id            String               @id @default(cuid())
+  displayName   String               @db.VarChar(80)
+  email         String               @db.VarChar(254)
+  subject       String               @db.VarChar(180)
+  body          String               @db.Text
+  status        PrivateMessageStatus @default(UNREAD)
+  submitterHash String               @db.Char(64)
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime             @updatedAt @db.Timestamptz(3)
+  readAt        DateTime?            @db.Timestamptz(3)
+  archivedAt    DateTime?            @db.Timestamptz(3)
+
+  @@index([status, createdAt])
   @@index([submitterHash, createdAt])
 }
 

@@ -23,7 +23,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await expect(page).toHaveURL(/\/admin\/publishing\/books\/[a-z0-9]+\?created=1$/);
   await expect(page.locator(".admin-page-title h2")).toHaveText(title);
 
-  await page.getByLabel("Book title").fill(`${title} revised`);
+  await page.getByLabel("Title").fill(`${title} revised`);
   await page.getByRole("button", { name: "Save book details" }).click();
   await expect(page.locator(".admin-page-title h2")).toHaveText(`${title} revised`);
   await page.getByLabel("Chapter title").fill("Letters never sent");

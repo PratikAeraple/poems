@@ -1,9 +1,9 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `6b987b4` (`main`). CI `53167734664` passed code, migration, audit, and build checks but failed on two E2E expectations: the appearance test checked the section's ink color instead of its accent sample, and the guestbook moderation test had retry-sensitive data and did not wait for the approval redirect. The test now inspects the accent label, generates a fresh retry value, and waits for successful moderation redirects. The earlier sitemap/card label fixes are in `6b987b4`.
+Current pushed source tip: `61df888` (`main`). CI `53170358897` failed in Chromium because the book project E2E used the stale accessible label “Book title” (UI now says “Title”) and the appearance palette overflowed at 375px; fixes are in the current source batch. The other browser projects were still passing. Production remains untouched.
 
-Current local batch creates additive `BookProject`, `BookSection`, and snapshot-based `BookEntry` models, an authenticated admin studio for project details, chapters, chapter/poem ordering and page breaks, and private EPUB, DOCX, PDF, Markdown, and TXT export routes. Unicode/stanza tests cover EPUB package structure and XML escaping, DOCX trim/page breaks, and print PDF trim. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell syntax, audit, and production build have passed. Isolated CI migration and browser workflow are pending. No production data or deployment has been touched.
+Current local batch creates additive `BookProject`, `BookSection`, and snapshot-based `BookEntry` models, an authenticated admin studio for project details, chapters, chapter/poem ordering and page breaks, and private EPUB, DOCX, PDF, Markdown, and TXT export routes. Unicode/stanza tests cover EPUB package structure and XML escaping, DOCX trim/page breaks, and print PDF trim. Local Prisma validation/generation, lint/typecheck, 63 unit tests, shell syntax, and dependency audit pass for the manuscript source. The local optimized build is running. A new private contact/inbox batch adds same-origin bounded submissions, no SMTP, purpose-specific throttling, authenticated triage, and E2E coverage; source checks and CI are pending. No production data or deployment has been touched.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -61,17 +61,17 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TODO] Reader auth/verification/reset and privacy preferences; keep separate from admin auth.
 - [TESTED] Anonymous poem appreciation/unlike with a purpose-specific HttpOnly cookie, one-way stored browser digest, duplicate prevention, and public published-poem scoping. Additive schema migration and browser interaction/CSRF assertions passed CI `53073412669`. Not connected to optional analytics.
-- [IN PROGRESS] Anonymous poem comments now have an additive pending/approved/rejected/spam schema, same-origin and bounded request validation, per-browser short-window throttling without collecting email/IP, public approved-only rendering, and authenticated audited moderation. A Chromium/Firefox/WebKit E2E flow checks cross-origin denial, hidden pending submission, and approval. Local schema validation/generation, lint, typecheck, 51 unit tests, production build, audit, and diff checks pass; database/browser CI pending. The guestbook is now implemented with public/private visibility, pending moderation, a public approved-only page, private entries restricted to the admin queue, audited moderation, and a one-minute browser-token submission throttle; E2E covers both visibility modes. Local Prisma validation/generation, lint, typecheck, 52 unit tests, build and audit pass; migration/browser CI pending. Browser-local saved poem links are now implemented with an allowlisted slug/title/time payload, deduplication, add/remove controls and a saved-list route. No poem text, account, analytics identifier, or server record is created. Unit and browser coverage added; local checks/CI pending. Full reader accounts, private messages, inbox and notifications remain TODO.
+- [IN PROGRESS] Anonymous poem comments now have an additive pending/approved/rejected/spam schema, same-origin and bounded request validation, per-browser short-window throttling without collecting email/IP, public approved-only rendering, and authenticated audited moderation. A Chromium/Firefox/WebKit E2E flow checks cross-origin denial, hidden pending submission, and approval. Local schema validation/generation, lint, typecheck, 51 unit tests, production build, audit, and diff checks pass; database/browser CI pending. The guestbook is now implemented with public/private visibility, pending moderation, a public approved-only page, private entries restricted to the admin queue, audited moderation, and a one-minute browser-token submission throttle; E2E covers both visibility modes. Local Prisma validation/generation, lint, typecheck, 52 unit tests, build and audit pass; migration/browser CI pending. Browser-local saved poem links are now implemented with an allowlisted slug/title/time payload, deduplication, add/remove controls and a saved-list route. No poem text, account, analytics identifier, or server record is created. Unit and browser coverage added; local checks/CI pending. Reader accounts and media remain TODO. Private messages/inbox are now implemented in the current source batch; SMTP and notifications are outstanding.
 - [TODO] Media library with persistent protected uploads, content validation and safe lifecycle.
 
 ## Phase 8 — author publishing tools
 
-- [TODO] Poetry card templates/editor and verified PNG/JPEG export.
+- [TESTED] Authenticated poetry-card studio with ten starter templates, multilingual font selections, bounded controls, and local PNG/JPEG exports; CI `53164832829` and `53166221145` validated the browser flow.
 - [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, and CI run `53072848861` passed browser authorization and download assertions in all three browser projects.
 - [TESTED] Admin-only Word DOCX export packages Unicode, blank lines, validated rich marks and bounded block styles, RTL metadata, and a content checksum. Local checks pass; CI `53158120995` passed the complete cross-browser and production-image workflow.
 - [IN PROGRESS] Admin-only PDF export uses existing PDFKit, licensed static TTF fonts, script-specific text runs, stanza layout, authorization and private/no-store delivery. The first CI matrix found WOFF2 subset exceptions; the local TTF fix passes 51 unit tests, build, lint, typecheck and audit. CI with the font assets is pending.
 - [IN PROGRESS] Full author ZIP archive now exports current poem JSON and Markdown with metadata and checksums, including private/draft records. It has 500-record and 25 MiB source bounds, and a ZIP round-trip unit test plus authenticated/unauthenticated route E2E checks. It does not yet contain revision history or media. CI pending.
-- [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
+- [IN PROGRESS] Snapshot-based book projects, chapter/poem ordering, page-break settings, and EPUB/DOCX/PDF/Markdown/TXT exports are implemented with unit coverage. CI `53170358897` found a stale title-field E2E locator; corrected, and the next run must validate migration and exports.
 - [IMPLEMENTED] Local source now includes an additive persisted manuscript workspace with poem snapshots, chapters, section/entry ordering, page-break selection and private EPUB, Word, print-PDF, Markdown and text export. Unit coverage passed locally; CI migration, route authorization and end-to-end workflows are pending.
 
 ## Phase 9 — security, operations, and quality
@@ -127,3 +127,16 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Added the single owner-run release entry point with clean/current-main, exact commit CI, disk space, local source checks, and existing safe deploy handoff; documented that production is owner-operated. Shell syntax/CI verification pending.
 
 - 2027-01-01: Added private browser-local saved poem links, saved-list management, slugs-only validation and tests; they do not create an analytics identifier. Local and cross-browser verification pending.
+
+
+## Phase 7 — engagement and private contact (current batch)
+
+- [IMPLEMENTED] Public contact form with same-origin validation, a strict request-byte limit, field validation, honeypot, and 60-second browser-token throttle. The token is random and only its one-way digest is stored. No SMTP is used.
+- [IMPLEMENTED] Administrator-only private inbox with search, status filter, pagination, Toronto timestamps, and audited read/unread/archive/spam actions. Message content and contact values are excluded from audit rows.
+- [IMPLEMENTED] Additive `PrivateMessage` model and migration; public route has no read endpoint. Retention/deletion policy is still outstanding.
+- [IN PROGRESS] Chromium/Firefox/WebKit CI coverage for cross-origin denial, public submission, and administrator triage; local lint/typecheck/unit/build checks are being run.
+- [TODO] Owner-managed deletion/retention controls, SMTP configuration/replies, reader accounts, and media library.
+
+## Latest checkpoint
+
+- 2027-01-01: Source checkout is `61df888` plus uncommitted private inbox, responsive overflow, and E2E corrections. Next: verify local build and checks; push this batch; inspect CI and fix failures.

@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+import * as OTPAuth from "otpauth";
+
+test("public contact submits privately and an administrator can triage the inbox", async ({ page }) => {
+  const suffix = `${test.info().project.name}-${test.info().retry}-${Date.now()}`;
+  const subject = `Private note ${suffix}`;
+  const body = `A synthetic private message used by browser testing. ${suffix}`;
+  await page.goto("/contact");
+  const crossOrigin = await page.request.post("/api/contact", { headers: { origin: "https://attacker.invalid" }, data: { name: "Synthetic", email: "reader@example.invalid", subject, message: body } });
+  expect(crossOrigin.status()).toBe(403);
+  await page.getByLabel("Your name").fill("Synthetic reader");
+  await page.getByLabel("Email address").fill("reader@example.invalid");
+  await page.getByLabel("Subject").fill(subject);
+  await page.getByLabel("Your message").fill(body);
+  await page.getByRole("button", { name: "Send private message" }).click();
+  await expect(page.getByRole("status")).toContainText("sent to the private inbox");
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("test-owner@example.invalid");
+  await page.getByLabel("Password").fill("not-a-production-password-123");
+  const totp = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP"), digits: 6, period: 30, algorithm: "SHA1" });
+  await page.getByLabel("Authenticator code").fill(totp.generate());
+  await page.getByRole("button", { name: "Sign in securely" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/messages?status=UNREAD");
+  const item = page.locator(".private-message-card").filter({ hasText: subject });
+  await expect(item).toBeVisible();
+  await expect(item).toContainText("reader@example.invalid");
+  await expect(item).toContainText(body);
+  await item.getByRole("button", { name: "Mark read" }).click();
+  await expect(page).toHaveURL(/status=READ&updated=1/);
+  await expect(page.locator(".private-message-card").filter({ hasText: subject })).toBeVisible();
+});

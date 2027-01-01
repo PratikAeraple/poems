@@ -32,7 +32,7 @@ No newly deployed production revision is claimed. Deployment is intentionally le
 
 ## Current phase
 
-Phase 3 consent-first first-party analytics is implemented as an initial slice and validated in isolated CI, but remains incomplete and is not deployed. Existing Phase 2 source remains present. No production database or container was changed in this work.
+Source work continues across Phases 3–10 and is not deployed. Current batch adds a private contact inbox and corrects two CI-reported responsive/manuscript test failures. Existing Phase 2 source remains present. No production database or container was changed in this work.
 
 ## Phase 3 source implemented
 
@@ -143,3 +143,8 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Phase 9: added a single `scripts/release.sh` entry point. It checks clean/current `main`, verifies a completed successful GitHub Actions run for the exact commit, checks disk headroom and local source tests, then delegates to the established encrypted-backup/migration/health/isolated-restore deploy script via sudo. This assignment has not run it.
 
 - Phase 7: added browser-local saved poem links with no server-side identity or reading-history collection. The list stores only public slugs, titles, and saved timestamps; a reader can remove entries from `/saved`. Unit and Playwright coverage added.
+
+
+## Current source checkpoint (2027-01-01)
+
+Private messages are stored in an additive database model. Public submissions are same-origin, byte-bounded and throttled using a purpose-specific browser token digest. Admins can search/page and set read, unread, archived or spam state. Message deletion/retention, SMTP, reader accounts and media management are still missing. The last pushed CI `53170358897` failed on a stale book E2E label and narrow-screen appearance overflow; both fixes are in source and require CI confirmation. No production operation is part of this source goal.

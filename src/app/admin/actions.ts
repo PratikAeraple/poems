@@ -639,3 +639,20 @@ export async function setBookArchivedAction(formData: FormData) {
   revalidatePath(`/admin/publishing/books/${id.data}`);
   redirect("/admin/publishing/books");
 }
+
+export async function setPrivateMessageStatusAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const status = z.enum(["UNREAD", "READ", "ARCHIVED", "SPAM"]).safeParse(formData.get("status"));
+  if (!id.success || !status.success) redirect("/admin/messages?error=invalid");
+  const message = await db.privateMessage.findUnique({ where: { id: id.data }, select: { id: true } });
+  if (!message) redirect("/admin/messages?error=missing");
+  const now = new Date();
+  await db.$transaction([
+    db.privateMessage.update({ where: { id: message.id }, data: { status: status.data, readAt: status.data === "READ" ? now : null, archivedAt: status.data === "ARCHIVED" ? now : null } }),
+    db.auditEvent.create({ data: { adminId: admin.id, action: `private_message.${status.data.toLowerCase()}`, resource: "private_message", resourceId: message.id } }),
+  ]);
+  revalidatePath("/admin/messages");
+  redirect(`/admin/messages?status=${status.data}&updated=1`);
+}
