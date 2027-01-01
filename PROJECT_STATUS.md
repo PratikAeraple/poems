@@ -237,3 +237,5 @@ CI `53188004321` passed the analytics source-page/browser flow after removing th
 The writing editor now has safe block-level paragraph spacing controls with author DOCX/PDF and public-renderer preservation (commit `5a79908`, local 73/73 unit tests; CI pending). A subsequent local source batch adds constrained `auto/ltr/rtl` block direction, same safety boundaries, and multilingual export handling; browser and CI verification are pending.
 
 The local follow-up adds a small measured top-10 bar visualization to aggregate PDF reports, plus explicit block RTL/LTR direction in the editor and multilingual exports. Unit tests pass; the report/browser CI validation is pending.
+
+CI `53188829900` confirmed paragraph-spacing rendering but exposed a browser assertion mismatch due the CSS engine serializing it as `margin-block: 12px 24px`. The assertion now checks computed CSS. It also found a media test alert selector matching Next’s route-announcer; that check now scopes to `.form-error`. Both are assertion-only fixes, pending rerun.

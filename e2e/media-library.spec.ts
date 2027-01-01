@@ -65,7 +65,7 @@ test("admin image uploads are validated and private media stays private", async 
   await publishButton.scrollIntoViewIfNeeded();
   await publishButton.click();
   await expect(page).toHaveURL(/error=media/);
-  await expect(page.getByRole("alert")).toContainText("Make each inserted image public");
+  await expect(page.locator(".form-error")).toContainText("Make each inserted image public");
   await page.goto("/admin/media");
   const unusedName = "unused-" + Date.now() + ".png";
   await page.getByLabel("Image file").setInputFiles({ name: unusedName, mimeType: "image/png", buffer: png });

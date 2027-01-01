@@ -235,7 +235,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] The prior CI media test now targets the detail page H1 explicitly after media draft save, avoiding a false strict locator match with the editor preview heading.
 - [TODO] Run full source validation and push this batch; confirm Chromium, Firefox, WebKit and runtime image CI. Continue with next incomplete source backlog after results.
 
-- [IN PROGRESS] Writing studio paragraph spacing before/after (0–48px bounded preset values) is now stored as structured JSON, validated, rendered publicly, and mapped into Word/PDF exports. Unit and browser assertions are added; source validation and CI remain pending.
+- [IN PROGRESS] CI `53188829900` confirmed the spacing attributes render as browser-normalized `margin-block: 12px 24px`; browser tests now assert computed CSS instead of source style serialization. The same run exposed a duplicate `role=alert` because Next route-announcer also matched; media flow now targets `.form-error`. The editor spacing remains validated through renderer and exports, with rerun pending.
 
 - [IN PROGRESS] Added explicit block writing direction (`auto`, `ltr`, `rtl`) for paragraphs and headings. The value is allowlisted in stored rich JSON and carried into public semantic `dir` attributes and Word/PDF exports. Unit and browser regression assertions are present; build/CI pending.
 

@@ -57,6 +57,14 @@ export async function analyticsXlsx(rows: AnalyticsReportRows, reportName: strin
   return zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } });
 }
 
+export function analyticsPdfBreakdown(rows: AnalyticsReportRows) {
+  const headings = rows[0] ?? [];
+  const metricColumn = headings.findIndex((value) => /^(?:views|sessions|visitor records)$/i.test(String(value)));
+  if (metricColumn < 1) return null;
+  const items = rows.slice(1).map((row) => ({ label: String(row[0] ?? "Unknown").replace(/[\r\n\t]+/g, " ").slice(0, 72), value: Number(row[metricColumn]) })).filter((row) => Number.isFinite(row.value) && row.value >= 0).sort((a, b) => b.value - a.value).slice(0, 10);
+  return { metric: String(headings[metricColumn]).toLowerCase(), items };
+}
+
 function pdfFontFor(text: string) {
   const root = path.join(process.cwd(), "node_modules", "@fontsource");
   const choices: Array<{ pattern: RegExp; file: string }> = [
@@ -85,10 +93,10 @@ export async function analyticsPdf(rows: AnalyticsReportRows, reportName: string
   };
   drawBranding();
   const headings = rows[0] ?? [];
-  const metricColumn = headings.findIndex((value) => /^(?:views|sessions|visitor records)$/i.test(String(value)));
-  if (metricColumn > 0 && rows.length > 1) {
-    const chartRows = rows.slice(1).map((row) => ({ label: String(row[0] ?? "Unknown").replace(/[\r\n\t]+/g, " ").slice(0, 72), value: Number(row[metricColumn]) })).filter((row) => Number.isFinite(row.value) && row.value >= 0).sort((a, b) => b.value - a.value).slice(0, 10);
-    document.fillColor("#1f2937").font("Helvetica-Bold").fontSize(10).text(`Top measured ${String(headings[metricColumn]).toLowerCase()} · top 10`, margin, document.y + 2);
+  const breakdown = analyticsPdfBreakdown(rows);
+  if (breakdown) {
+    const chartRows = breakdown.items;
+    document.fillColor("#1f2937").font("Helvetica-Bold").fontSize(10).text(`Top measured ${breakdown.metric} · top 10`, margin, document.y + 2);
     document.y += 19;
     const labelWidth = Math.min(205, pageWidth * 0.32);
     const countWidth = 46;
