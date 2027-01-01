@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `d966932` (`main`). GitHub Actions `53193467981` passed for its parent `a2c9956`, including Chromium, Firefox, and WebKit. The local table and per-poem analytics batch is in progress: prior table code passes lint/typecheck/80 unit tests/build/audit; this report update adds Toronto date comparison and archive-aware charts. Production remains untouched; the owner will deploy source separately.
+Latest pushed revision: `1ce0235` (`main`); its GitHub Actions run `53194741285` is pending. CI `53194357814` failed only in the writer E2E because the test attempted a table button after closing the mobile formatting disclosure; the source toolbar is intentionally collapsed on phones. The test now reopens the disclosure and covers special-character/emoji insertion. Local lint, typecheck, all 80 unit tests, production build, and dependency audit pass for the unpushed editor insertion batch. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

@@ -427,6 +427,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Document outline", { exact: false }).click();
   await expect(page.locator(".writing-outline button").first()).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.locator(".writing-outline button").first().click();
+  // The writing tools are intentionally collapsed on mobile. Reopen the
+  // disclosure before testing the table, special-character, and emoji tools.
+  await page.getByRole("button", { name: "Formatting tools" }).click();
   await page.getByRole("button", { name: "Insert table" }).click();
   await expect(editor.locator("table")).toHaveCount(1);
   await expect(editor.locator("table tr")).toHaveCount(2);
@@ -435,6 +438,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor.locator("table tr")).toHaveCount(3);
   await page.getByRole("button", { name: "Delete table" }).click();
   await expect(editor.locator("table")).toHaveCount(0);
+  await page.getByText("Special characters", { exact: true }).click();
+  await page.getByRole("button", { name: "Insert Em dash" }).click();
+  await expect(editor).toContainText("—");
+  await page.getByText("Emoji", { exact: true }).click();
+  await page.getByRole("button", { name: "Insert Moon emoji" }).click();
+  await expect(editor).toContainText("🌙");
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
