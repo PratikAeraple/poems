@@ -8,6 +8,7 @@ import { getSiteBranding } from "@/lib/branding";
 import { parseRichDocument, RichPoem } from "@/lib/rich-content";
 import { effectivePoemProtection, getContentProtection } from "@/lib/content-protection";
 import { PoemLikeButton } from "@/components/poem-like-button";
+import { ReadingExperience } from "@/components/reading-experience";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -29,5 +30,5 @@ export default async function PoemPage({ params }: Props) {
   if (!poem) notFound();
   const rich = parseRichDocument(poem.contentJson);
   const effectiveProtection = effectivePoemProtection(protection, poem.protectionOverride);
-  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`} settings={effectiveProtection}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem><PoemLikeButton slug={poem.slug} /><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
+  return <div className="shell"><SiteHeader /><main className="poem-reading"><p className="eyebrow">{poem.writingType}</p><h1>{poem.title}</h1><p className="poem-meta">By {branding.authorName}{poem.publishedAt ? ` · ${new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "America/Toronto" }).format(poem.publishedAt)}` : ""}</p><ReadingExperience><ProtectedPoem title={poem.title} language={poem.language} authorName={branding.authorName} canonicalUrl={`https://poems.brutehack.com/poems/${poem.slug}`} settings={effectiveProtection}>{rich ? <RichPoem document={rich} /> : poem.content}</ProtectedPoem></ReadingExperience><PoemLikeButton slug={poem.slug} /><p className="legal-note">© {branding.authorName}. {branding.copyrightText}</p></main><SiteFooter /></div>;
 }

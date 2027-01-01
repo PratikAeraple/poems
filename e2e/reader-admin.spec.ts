@@ -24,6 +24,14 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Page reading progress" })).toBeVisible();
+  await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
+  await page.getByRole("button", { name: "Increase text size" }).click();
+  await expect(page.locator(".poem-text")).toHaveCSS("font-size", "24px");
+  await page.getByLabel("Line spacing").selectOption("2.1");
+  await expect(page.locator(".poem-text")).toHaveCSS("line-height", "50.4px");
+  await page.getByRole("button", { name: "Decrease text size" }).click();
+  await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
   await expect(page.getByRole("button", { name: /appreciate this poem/i })).toBeVisible();
   if (test.info().project.name === "chromium") {
     await page.getByRole("button", { name: /appreciate this poem/i }).click();

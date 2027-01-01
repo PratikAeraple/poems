@@ -53,6 +53,7 @@
 - Added selection-scoped uppercase, lowercase, and title-case actions that transform text nodes while retaining their inline mark structure.
 - Added official Tiptap superscript and subscript controls, reusing the existing safe semantic renderer allowlist.
 - Added cross-browser print-media regression coverage confirming public poem text is replaced by its copyright notice.
+- Added public poem reading controls for adjustable type size and line spacing, plus an accessible page-progress indicator; preferences stay in memory and do not create analytics identifiers.
 - Extended engagement analytics disclosure and Playwright coverage for consented protection events and post-withdrawal silence; preserved older JSON settings through a defaulted event-logging field.
 - Corrected editor browser assertions to verify the heading and outline for the actual cursor-active paragraph.
 - Added a per-poem protection override control that can inherit global policy or save validated custom browser deterrence switches; changes are administrator-authenticated and audit logged.

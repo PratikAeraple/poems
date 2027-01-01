@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `ea459f7` (`main`; CI `53153997391` is running; previous full runs `53152444923`, `53152774981`, and `53153483729` passed)
+Current source tip at last pushed checkpoint: `dec8409` (`main`; CI `53154773018` is running; previous full runs `53152444923`, `53152774981`, `53153483729`, and `53153997391` passed)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -35,13 +35,14 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
-- [IN PROGRESS] Exact Unicode find/replace over structured editor text nodes (single/all, 5,000-match cap), selection-scoped case conversion, and official superscript/subscript controls are implemented. Cross-browser E2E now covers replacement, semantic marks, case conversion, and public print notice; local checks pass, CI pending.
+- [TESTED] Exact Unicode find/replace over structured editor text nodes (single/all, 5,000-match cap), selection-scoped case conversion, and official superscript/subscript controls are implemented. Cross-browser E2E covers replacement, semantic marks, case conversion, and public print notice; local checks pass. Source tip `dec8409`; full CI `53154773018` is running.
 - [TODO] Remaining editor tool groups, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization
 
 - [TESTED] Existing public literary site, dynamic Simran branding settings, responsive admin shell and public poem/collection/search routes.
 - [TODO] Broader reading controls, reading progress, richer public page polish, complete appearance controls/live preview, customizable dashboard widgets.
+- [IN PROGRESS] Public reading controls now provide bounded, in-page font-size and line-spacing preferences plus an accessible page-progress bar. Local test/build checks pass; cross-browser verification is pending.
 - [TODO] Visual QA coverage for new screens; physical-device testing remains unavailable.
 
 ## Phase 7 — reader accounts and engagement

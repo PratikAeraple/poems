@@ -75,6 +75,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Source commits `c701a72` (CI `53152444923`) and `579c9be` (CI `53152774981`) passed full three-browser CI. They include consented protection-event capture, an owner-controlled logging toggle, event reporting, a live watermark preview, per-poem overrides, and corrected editor assertions.
 - Source commit `9087009` passed full CI `53153483729`, verifying the dual-metric trend, archived session counts, and recent protection-event report.
 - Source tip `ea459f7` passed full CI `53153997391`, including find/replace across the browser matrix. The next uncommitted batch adds case conversion, superscript/subscript controls, and print-media protection assertions; local lint, typecheck, 45 unit tests, build, and audit pass, and a full CI run is pending.
+- Source tip `dec8409` adds selection-scoped case conversion, official Tiptap superscript/subscript marks, and public print-notice assertions. Local lint, typecheck, 45 unit tests, production build, and audit pass; CI `53154773018` is running. A separate uncommitted public-reading batch adds transient font-size/line-spacing controls and an accessible page-progress indicator; its local checks pass, with cross-browser CI pending.
 
 - Added mature 7-day and 30-day consented return cohorts (commit `2b9681236d5dcdc88b485637b67612d7269f629a`; CI run `53069532290` passed).
 - Added aggregated CSV, XLSX and PDF analytics report routes and report links. XLSX formula-like strings are emitted as safe inline text. CI run `53070528845` passed.
