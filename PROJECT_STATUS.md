@@ -28,7 +28,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, or Excel/PDF export. Retention is configurable from 7 to 365 days. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories default to 90 days and are removed according to the configured policy. Reports over older dates are empty. Aggregates are not retained long term.
-- GitHub Actions run `53063496307` passed on `d1d97ea`, including isolated PostgreSQL migration, lint, typecheck, 23 unit tests, production build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. Run `53062893698` exposed a shared-database browser test race; the test now limits the write to Chromium and passed. Production migration, backup, and deployment remain unverified.
+- GitHub Actions run `53063963410` passed on the current documentation revision; the functional source revision `d1d97ea` passed the same full pipeline in run `53063496307`, including isolated PostgreSQL migration, lint, typecheck, 23 unit tests, production build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. Run `53062893698` exposed a shared-database browser test race; the test now limits the write to Chromium and passed. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 
@@ -43,7 +43,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 ## Git and production
 
-- Branch `main`, latest pushed revision: `d1d97ea226e7c7220310958fefc06fc1d2d0998a`. Historical `Dockerfile`, CLI, and admin action work is preserved.
+- Branch `main`, latest pushed revision: `f2442fde96fb863f496dc90e83ac88a93a11d987`. The functional analytics changes at `d1d97ea226e7c7220310958fefc06fc1d2d0998a` passed full CI. Historical `Dockerfile`, CLI, and admin action work is preserved.
 - Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
 ## Next actions
