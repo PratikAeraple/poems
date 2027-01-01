@@ -2,6 +2,7 @@
 
 ## Unreleased — source-only continuation
 - Added optional, isolated reader account authentication, private saved-poem lists, email verification and password-reset flows that fail closed until SMTP is configured, account deletion, session revocation, and scheduler cleanup. Added reader-account browser regression coverage and an additive Prisma migration. Validation/CI pending.
+- Added one-level moderated public comment replies with an additive self-relation migration. Replies remain pending until approval, and approval verifies that the parent is still approved.
 
 ## Unreleased — source-only continuation
 - Added public tag directory and paginated tag detail pages, linked from site navigation and sitemap only when public published work is assigned. The tag list uses the responsive poem layout and is included in a 390px screenshot/overflow browser check.

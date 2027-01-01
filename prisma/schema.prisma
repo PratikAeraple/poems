@@ -280,15 +280,19 @@ model PoemComment {
   body          String        @db.Text
   status        CommentStatus @default(PENDING)
   submitterHash String        @db.Char(64)
+  parentId      String?
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
   moderatedAt   DateTime?     @db.Timestamptz(3)
   moderatedById String?
   poem          Poem          @relation(fields: [poemId], references: [id], onDelete: Cascade)
   moderatedBy   Admin?        @relation("CommentModerator", fields: [moderatedById], references: [id], onDelete: SetNull)
+  parent        PoemComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       PoemComment[] @relation("CommentReplies")
 
   @@index([poemId, status, createdAt])
   @@index([status, createdAt])
   @@index([submitterHash, createdAt])
+  @@index([parentId, status, createdAt])
 }
 
 model GuestbookEntry {

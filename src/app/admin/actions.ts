@@ -423,12 +423,18 @@ export async function moderatePoemCommentAction(formData: FormData) {
   const id = z.string().min(1).max(32).safeParse(formData.get("id"));
   const status = z.enum(["APPROVED", "REJECTED", "SPAM"]).safeParse(formData.get("status"));
   if (!id.success || !status.success) redirect("/admin/comments?error=invalid");
-  const comment = await db.poemComment.findUnique({ where: { id: id.data }, select: { poem: { select: { slug: true } } } });
+  const comment = await db.poemComment.findUnique({ where: { id: id.data }, select: { poem: { select: { slug: true } }, parentId: true } });
   if (!comment) redirect("/admin/comments?error=missing");
-  await db.$transaction(async (tx) => {
+  const parentUnavailable = await db.$transaction(async (tx) => {
+    if (status.data === "APPROVED" && comment.parentId) {
+      const locked = await tx.$queryRaw<Array<{ status: string }>>`SELECT "status"::text AS status FROM "PoemComment" WHERE "id" = ${comment.parentId} FOR UPDATE`;
+      if (locked[0]?.status !== "APPROVED") return true;
+    }
     await tx.poemComment.update({ where: { id: id.data }, data: { status: status.data, moderatedAt: new Date(), moderatedById: admin.id } });
     await tx.auditEvent.create({ data: { adminId: admin.id, action: `comment.${status.data.toLowerCase()}`, resource: "poem_comment", resourceId: id.data } });
+    return false;
   });
+  if (parentUnavailable) redirect("/admin/comments?error=reply-parent");
   revalidatePath("/admin/comments");
   revalidatePath(`/poems/${comment.poem.slug}`);
   redirect("/admin/comments?updated=1");
