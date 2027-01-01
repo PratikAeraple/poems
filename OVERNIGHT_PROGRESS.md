@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `0ad991b` (`main`; CI `53158495258`, `53158835813`, and `53159218685` exposed PDFKit WOFF2 subset failures and mobile-navigation overlap in editor workflows. Local fixes now use licensed TTF script runs and safe-area padding; source remains uncommitted.)
+Current pushed source tip: `d4d3a23` (`main`). CI `53160660628` cleared lint, typecheck, Prisma migration, unit tests, production build, audit, seed, and scheduler checks; browser tests exposed one stale test assumption (the mobile formatting disclosure correctly resets closed after reload). That test has been corrected locally. A moderated comments source batch is now under implementation and CI verification.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -36,7 +36,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
 - [IN PROGRESS] Exact Unicode find/replace, selection-scoped case conversion, and superscript/subscript controls are implemented. Run `53155806416` showed the title field test still used substring matching; exact-label locators are now used. Earlier WebKit fractional line-height and cancelled RSC checks were corrected; the newest local batch includes block layout tests and concurrent editing conflict handling.
-- [IN PROGRESS] Mobile writing tools use an accessible compact disclosure and touch-sized controls; structured previews use live Tiptap state with desktop/phone and light/dark modes. Seven-day validated per-tab recovery captures writing/title/slug/language and has restore/discard controls; E2E checks reload and restoration. Local lint/typecheck/build and 51 unit tests pass; full CI pending.
+- [IN PROGRESS] Mobile writing tools use an accessible compact disclosure and touch-sized controls; structured previews use live Tiptap state with desktop/phone and light/dark modes. Seven-day validated per-tab recovery captures writing/title/slug/language and has restore/discard controls. Local lint/typecheck/build and 51 unit tests pass. CI `53160660628` passed the PDF and migration build stages but its editor workflow test forgot to reopen the intentionally collapsed toolbar after reload; corrected E2E test is in the next batch.
 - [TODO] Crash recovery is partially handled for same-tab reload and browser restoration; cross-device/offline sync is intentionally absent.
 - [IN PROGRESS] Authenticated revision preflight plus atomic server guard rejects stale saves while preserving the current form for reconciliation. The E2E check now targets the specific conflict alert because Next’s route announcer also uses role `alert`; new CI is pending.
 - [IN PROGRESS] Admin revision history now compares a saved version side-by-side with current writing and can restore it as a new revision with confirmation and stale-version protection. Cross-browser test covers create, compare, restore, and retained history; CI is pending.
@@ -53,7 +53,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TODO] Reader auth/verification/reset and privacy preferences; keep separate from admin auth.
 - [TESTED] Anonymous poem appreciation/unlike with a purpose-specific HttpOnly cookie, one-way stored browser digest, duplicate prevention, and public published-poem scoping. Additive schema migration and browser interaction/CSRF assertions passed CI `53073412669`. Not connected to optional analytics.
-- [TODO] Reader accounts, moderation, comments, guestbook, private messages, inbox, notifications, SMTP-disabled safe behavior, and engagement analytics integration.
+- [IN PROGRESS] Anonymous poem comments now have an additive pending/approved/rejected/spam schema, same-origin and bounded request validation, per-browser short-window throttling without collecting email/IP, public approved-only rendering, and authenticated audited moderation. A Chromium/Firefox/WebKit E2E flow checks cross-origin denial, hidden pending submission, and approval. Local schema validation/generation, lint, typecheck, 51 unit tests, production build, audit, and diff checks pass; database/browser CI pending. Reader accounts, guestbook, private messages, inbox, notifications, and analytics integration remain TODO.
 - [TODO] Media library with persistent protected uploads, content validation and safe lifecycle.
 
 ## Phase 8 — author publishing tools
@@ -96,3 +96,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).
+
+- 2027-01-01: Added audited public reader comment moderation as a new additive Prisma model/migration, pending-only submission API, approved-only display, no-email form, same-origin and size checks, one-minute browser-token throttling, and responsive owner moderation screen. Added E2E submission/approval coverage and corrected the compact-toolbar post-reload test. Local source validation passed; CI pending.

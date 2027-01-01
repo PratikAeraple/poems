@@ -106,3 +106,10 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - `31da24b` added a responsive mobile toolbar disclosure; CI is pending. The current local batch also adds structured desktop/phone, light/dark live preview and seven-day per-tab recovery with an E2E restore path. Local lint/typecheck/build and 51 unit tests pass; full CI is pending.
 - Production deployment remains a separate owner operation; these source changes have not been applied to production.
 - CI `53158495258` and browser reruns `53158835813`/`53159218685` found a real PDFKit font-subset `RangeError` and fixed mobile navigation covering editor controls. The source fix bundles licensed TTF files, switches font by Unicode script run, copies fonts into the runtime image, and reserves bottom safe-area space. Local lint/typecheck/51 unit tests/build/audit pass; repeat CI is pending.
+
+
+## 2027-01-01 continued source-only work
+
+- Source tip before this batch was `d4d3a23`; CI `53160660628` passed lint/typecheck, Prisma migration, unit tests, build and audit, then exposed an editor E2E assumption: mobile formatting tools intentionally collapse after mount/reload. The E2E flow now explicitly opens them again.
+- Added pending-by-default public comments, same-origin/size/field validation, browser-token rate limiting without stored IP or email, approved-only public rendering, and audited admin moderation. The migration is additive. Prisma format/validate/generate, lint, typecheck, all 51 unit tests, production build and audit pass locally. Full cross-browser/database CI is pending.
+- Production remains untouched by this source assignment. Deployment and migration are for the owner’s later release operation.

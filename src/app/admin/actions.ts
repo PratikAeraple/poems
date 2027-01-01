@@ -239,6 +239,23 @@ export async function deleteCollectionAction(formData: FormData) {
   redirect("/admin/collections");
 }
 
+export async function moderatePoemCommentAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const status = z.enum(["APPROVED", "REJECTED", "SPAM"]).safeParse(formData.get("status"));
+  if (!id.success || !status.success) redirect("/admin/comments?error=invalid");
+  const comment = await db.poemComment.findUnique({ where: { id: id.data }, select: { poem: { select: { slug: true } } } });
+  if (!comment) redirect("/admin/comments?error=missing");
+  await db.$transaction(async (tx) => {
+    await tx.poemComment.update({ where: { id: id.data }, data: { status: status.data, moderatedAt: new Date(), moderatedById: admin.id } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: `comment.${status.data.toLowerCase()}`, resource: "poem_comment", resourceId: id.data } });
+  });
+  revalidatePath("/admin/comments");
+  revalidatePath(`/poems/${comment.poem.slug}`);
+  redirect("/admin/comments?updated=1");
+}
+
 export async function setAdminRoleAction(formData: FormData) {
   await requireSameOrigin();
   const actor = await requireAdmin();

@@ -22,6 +22,13 @@ enum PoemVisibility {
   PRIVATE
 }
 
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SPAM
+}
+
 enum AdminRole {
   OWNER
   DEVELOPER
@@ -41,6 +48,7 @@ model Admin {
   revisions          PoemRevision[]
   auditEvents        AuditEvent[]
   analyticsCampaigns AnalyticsCampaign[]
+  moderatedComments  PoemComment[]       @relation("CommentModerator")
 }
 
 model AdminSession {
@@ -80,6 +88,7 @@ model Poem {
   revisions          PoemRevision[]
   collectionLinks    PoemCollection[]
   likes              PoemLike[]
+  comments           PoemComment[]
 
   @@index([status, visibility, publishedAt])
   @@index([status, scheduledAt])
@@ -95,6 +104,24 @@ model PoemLike {
 
   @@unique([poemId, voterHash])
   @@index([poemId, createdAt])
+}
+
+model PoemComment {
+  id            String        @id @default(cuid())
+  poemId        String
+  displayName   String        @db.VarChar(80)
+  body          String        @db.Text
+  status        CommentStatus @default(PENDING)
+  submitterHash String        @db.Char(64)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  moderatedAt   DateTime?     @db.Timestamptz(3)
+  moderatedById String?
+  poem          Poem          @relation(fields: [poemId], references: [id], onDelete: Cascade)
+  moderatedBy   Admin?        @relation("CommentModerator", fields: [moderatedById], references: [id], onDelete: SetNull)
+
+  @@index([poemId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([submitterHash, createdAt])
 }
 
 model PoemRevision {

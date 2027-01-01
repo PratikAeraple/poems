@@ -78,3 +78,6 @@
 - Added an additive `PoemLike` table migration; production migration remains pending the normal verified release backup/deployment workflow.
 - Export centre browser tests passed in CI run `53072848861`; like/unlike and same-origin browser checks passed in run `53073412669` before image validation completed.
 - Full CI for anonymous poem appreciation and its additive database migration passed (run `53073412669`), including the production Docker image build.
+
+- Added a moderated public poem-comment workflow: consent-independent submission without email/IP collection, same-origin and byte limits, pending-only visibility, one-minute browser-token throttling, audited administrator moderation, and responsive status queues.
+- Corrected the writing recovery E2E workflow to reopen the compact formatting disclosure after its intentional collapsed reset.

@@ -254,6 +254,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Restore writing" }).click();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
   await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
+  // The compact formatting disclosure is intentionally collapsed on every mount.
+  await page.getByRole("button", { name: "Formatting tools" }).click();
   await page.getByRole("button", { name: "Phone", exact: true }).click();
   await expect(page.locator(".writing-preview-frame.is-phone")).toBeVisible();
   await expect(page.locator(".writing-preview-page")).toContainText(draftTitle);
