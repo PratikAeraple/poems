@@ -35,5 +35,6 @@ test("maximum preset cannot be weakened by submitted checkbox values", () => {
   if (parsed.success) {
     assert.equal(parsed.data.blockCopy, true);
     assert.equal(parsed.data.restrictPrinting, true);
+    assert.equal(parsed.data.concealWhenHidden, false);
   }
 });

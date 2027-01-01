@@ -42,7 +42,7 @@ export const defaultContentProtection: ContentProtectionSettings = {
 const presets: Record<Exclude<ContentProtectionSettings["preset"], "custom">, Partial<ContentProtectionSettings>> = {
   standard: { enabled: true, disableSelection: false, blockContextMenu: false, blockCopy: false, blockDrag: false, restrictPrinting: false, restrictBrowserSave: false, watermarkEnabled: true, repeatedWatermark: false, concealWhenHidden: false },
   strict: { enabled: true, disableSelection: true, blockContextMenu: true, blockCopy: true, blockDrag: true, restrictPrinting: true, restrictBrowserSave: true, watermarkEnabled: true, repeatedWatermark: true, concealWhenHidden: false },
-  maximum: { enabled: true, disableSelection: true, blockContextMenu: true, blockCopy: true, blockDrag: true, restrictPrinting: true, restrictBrowserSave: true, watermarkEnabled: true, repeatedWatermark: true, concealWhenHidden: true },
+  maximum: { enabled: true, disableSelection: true, blockContextMenu: true, blockCopy: true, blockDrag: true, restrictPrinting: true, restrictBrowserSave: true, watermarkEnabled: true, repeatedWatermark: true, concealWhenHidden: false },
 };
 
 export function contentProtectionPreset(value: unknown, preset: ContentProtectionSettings["preset"]) {
