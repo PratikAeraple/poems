@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `b254f3e` (`main`; CI `53157007338` is running for block layout, public reading controls, concurrent edit guards, and revision compare/restore. One stale-edit E2E selector was too broad and is corrected locally.)
+Current source tip at last pushed checkpoint: `50966e6` (`main`; full CI `53157238728` passed, including Chromium/Firefox/WebKit tests for editor formatting, public reading controls, stale-edit protection, and revision restore.)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -59,7 +59,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TODO] Poetry card templates/editor and verified PNG/JPEG export.
 - [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, and CI run `53072848861` passed browser authorization and download assertions in all three browser projects.
-- [TODO] PDF/DOCX/ZIP bulk archive and complete manuscript generator.
+- [TESTED] Admin-only Word DOCX export packages Unicode, blank lines, validated rich marks and bounded block styles, RTL metadata, and a content checksum. Unit and route E2E coverage is added; local lint/typecheck, 48 unit tests, build and audit pass. Full cross-browser CI is pending for this batch.
+- [TODO] PDF/ZIP bulk archive and complete manuscript generator.
 - [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
 
 ## Phase 9 — security, operations, and quality

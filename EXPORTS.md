@@ -3,6 +3,7 @@
 `/admin/publishing/exports` provides administrator-only downloads for the latest 250 writing records. The export endpoint checks the active administrator session on every request and sends `Cache-Control: private, no-store` plus `X-Content-Type-Options: nosniff`.
 
 - **Text** and **Markdown** preserve the stored plain-text Unicode and intentional line/stanza breaks, with title/author/date metadata and a SHA-256 checksum of that text revision.
+- **Word (.docx)** creates a valid Office Open XML package. It preserves Unicode, blank lines, validated rich marks, safe colours/fonts, heading/alignment, bounded line spacing and indentation where stored, plus a SHA-256 checksum. Urdu paragraphs include right-to-left metadata; display still depends on fonts installed in the receiving word processor.
 - **JSON** includes the plain-text representation and validated structured editor JSON, along with status, visibility, author and timestamps. It omits database IDs and password hashes.
 
-The checksum identifies the exported plain-text content; it is not represented as guaranteed legal proof of authorship. These files can contain private or unpublished writing. Save them in a private location. Bulk archives, DOCX, full manuscript generation and media export are not part of this feature yet.
+The checksum identifies the exported plain-text content; it is not represented as guaranteed legal proof of authorship. These files can contain private or unpublished writing. Save them in a private location. Bulk archives, PDF, full manuscript generation and media export are not part of this feature yet.

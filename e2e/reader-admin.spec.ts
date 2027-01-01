@@ -299,6 +299,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(exportRecord.content).toContain("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   expect(exportRecord.contentJson?.type).toBe("doc");
   expect(exportRecord.status).toBe("DRAFT");
+  const wordExport = await page.request.get(`/api/admin/exports/poem?id=${poemId}&format=docx`);
+  expect(wordExport.status()).toBe(200);
+  expect(wordExport.headers()["content-type"]).toContain("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  expect((await wordExport.body()).subarray(0, 2).toString()).toBe("PK");
   const staleEditor = await page.context().newPage();
   await staleEditor.goto(`/admin/poems/${poemId}/edit`);
   await page.goto(`/admin/poems/${poemId}/edit`);

@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import JSZip from "jszip";
+import { poemDocx } from "../src/lib/poem-docx";
+
+test("Word export is a valid OOXML package preserving multilingual lines, blank stanzas and safe XML", async () => {
+  const bytes = await poemDocx({ title: "ਇੱਕ <ਰਾਹ>", author: "Simran & Co", content: "ਪਹਿਲੀ ਲਾਈਨ\n\nਦੂਜੀ   ਲਾਈਨ\n", language: "pa" });
+  const zip = await JSZip.loadAsync(bytes);
+  const document = await zip.file("word/document.xml")?.async("string");
+  const core = await zip.file("docProps/core.xml")?.async("string");
+  assert.ok(document);
+  assert.ok(core);
+  assert.match(document, /ਇੱਕ &lt;ਰਾਹ&gt;/);
+  assert.match(document, /ਪਹਿਲੀ ਲਾਈਨ/);
+  assert.match(document, /ਦੂਜੀ   ਲਾਈਨ/);
+  assert.match(document, /Noto Serif Gurmukhi/);
+  assert.match(core, /Simran &amp; Co/);
+  assert.equal((document.match(/<w:p>/g) ?? []).length >= 5, true);
+  assert.equal((document.match(/<w:t xml:space="preserve"><\/w:t>/g) ?? []).length, 2);
+});
+
+test("Word export preserves safe rich marks and block spacing", async () => {
+  const bytes = await poemDocx({ title: "A formatted poem", author: "Simran", content: "marked text", language: "en", document: { type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 2, textAlign: "center" }, content: [{ type: "text", text: "marked", marks: [{ type: "bold" }, { type: "underline" }, { type: "textStyle", attrs: { color: "#733d46", fontSize: "24px", fontFamily: "Georgia" } }] }, { type: "hardBreak" }, { type: "text", text: "next line", marks: [{ type: "superscript" }] }] }] } });
+  const zip = await JSZip.loadAsync(bytes);
+  const document = await zip.file("word/document.xml")?.async("string");
+  assert.ok(document);
+  assert.match(document, /<w:b\/><w:bCs\/>/);
+  assert.match(document, /<w:u w:val="single"\/>/);
+  assert.match(document, /<w:color w:val="733d46"\/>/);
+  assert.match(document, /<w:spacing w:line="360"/);
+  assert.match(document, /<w:ind w:left="720"\/>/);
+  assert.match(document, /<w:jc w:val="center"\/>/);
+  assert.match(document, /<w:vertAlign w:val="superscript"\/>/);
+  assert.match(document, /SHA-256 content checksum/);
+});
