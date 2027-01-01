@@ -40,6 +40,7 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
   const initialStats = writingStats(plainTextFromRich(initial));
   const [stats, setStats] = useState(initialStats);
   const [findOpen, setFindOpen] = useState(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [findText, setFindText] = useState("");
   const [replacementText, setReplacementText] = useState("");
   const [findMessage, setFindMessage] = useState("");
@@ -114,7 +115,8 @@ export function WritingEditor({ initialText = "", initialDocument }: { initialTe
 
   const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}>{label}</button>;
   return <div className="field writing-studio"><label id="writing-label">Writing</label>
-    <div className="writing-toolbar" role="toolbar" aria-label="Writing format">
+    <button className="writing-mobile-toolbar-toggle" type="button" aria-controls="writing-toolbar" aria-expanded={mobileToolsOpen} onClick={() => setMobileToolsOpen((open) => !open)}>{mobileToolsOpen ? "Close formatting tools" : "Formatting tools"}<span aria-hidden="true">{mobileToolsOpen ? "−" : "+"}</span></button>
+    <div id="writing-toolbar" className={`writing-toolbar${mobileToolsOpen ? " is-open" : ""}`} role="toolbar" aria-label="Writing format">
       <div className="writing-tools-group" aria-label="Text style">
         <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
         <select aria-label="Paragraph style" value={[1, 2, 3, 4, 5, 6].find((level) => editor.isActive("heading", { level }))?.toString() ?? "p"} onChange={(event) => event.target.value === "p" ? editor.chain().focus().setParagraph().run() : editor.chain().focus().toggleHeading({ level: Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 }).run()}><option value="p">Paragraph</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={String(level)}>{level === 1 ? "Title · H1" : `Heading ${level}`}</option>)}</select>

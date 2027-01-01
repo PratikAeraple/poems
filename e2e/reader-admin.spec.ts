@@ -239,6 +239,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1440.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-390.png`, fullPage: true });
+  await expect(page.getByRole("button", { name: "Formatting tools" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "Writing format" })).toBeHidden();
+  await page.getByRole("button", { name: "Formatting tools" }).click();
+  await expect(page.getByRole("toolbar", { name: "Writing format" })).toBeVisible();
   await page.getByLabel("Title", { exact: true }).fill(draftTitle);
   await page.getByLabel("Web address").fill(draftSlug);
   await page.getByLabel("Language").selectOption("pa");

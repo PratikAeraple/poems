@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `283135d` (`main`; CI `53158120995` is running its cross-browser export check. The next local batch adds an individual author-only PDF export and is not yet committed.)
+Current source tip at last pushed checkpoint: `100b098` (`main`; Word export CI `53158120995` passed. PDF CI `53158495258` is in progress; local mobile-toolbar batch is not committed yet.)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -36,7 +36,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TESTED] Writing toolbar exposes Tiptap H1–H6, highlight colour controls, and a navigable document outline; rich rendering allowlists/renders all heading levels. Punjabi editor/draft/public assertions passed the three-browser full CI run `53152444923` after correcting the test to reflect the cursor-active second paragraph.
 - [IN PROGRESS] Exact Unicode find/replace, selection-scoped case conversion, and superscript/subscript controls are implemented. Run `53155806416` showed the title field test still used substring matching; exact-label locators are now used. Earlier WebKit fractional line-height and cancelled RSC checks were corrected; the newest local batch includes block layout tests and concurrent editing conflict handling.
-- [TODO] Remaining editor tool groups, mobile panels, preview modes, and crash recovery.
+- [IN PROGRESS] The mobile writing toolbar now has an accessible compact disclosure, bounded scroll panel, and touch-sized controls; a browser assertion verifies open/closed behavior at 390px. Local lint/type/build and full CI are pending.
+- [TODO] Preview modes and crash recovery remain.
 - [IN PROGRESS] Authenticated revision preflight plus atomic server guard rejects stale saves while preserving the current form for reconciliation. The E2E check now targets the specific conflict alert because Next’s route announcer also uses role `alert`; new CI is pending.
 - [IN PROGRESS] Admin revision history now compares a saved version side-by-side with current writing and can restore it as a new revision with confirmation and stale-version protection. Cross-browser test covers create, compare, restore, and retained history; CI is pending.
 
@@ -59,7 +60,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TODO] Poetry card templates/editor and verified PNG/JPEG export.
 - [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, and CI run `53072848861` passed browser authorization and download assertions in all three browser projects.
-- [IN PROGRESS] Admin-only Word DOCX export packages Unicode, blank lines, validated rich marks and bounded block styles, RTL metadata, and a content checksum. Local lint/typecheck, 48 unit tests, build and audit pass; CI `53158120995` is at browser tests.
+- [TESTED] Admin-only Word DOCX export packages Unicode, blank lines, validated rich marks and bounded block styles, RTL metadata, and a content checksum. Local checks pass; CI `53158120995` passed the complete cross-browser and production-image workflow.
 - [IN PROGRESS] Individual author-only paginated PDF export uses existing PDFKit with Unicode font selection, stanza layout, authorization and private/no-store delivery. Local lint/typecheck and 49 unit tests pass; production build and browser CI are pending.
 - [TODO] ZIP bulk archive and complete manuscript generator.
 - [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
