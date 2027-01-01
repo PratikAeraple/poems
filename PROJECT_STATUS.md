@@ -193,3 +193,9 @@ The in-progress source adds `/admin/system/health` and `/admin/system/backups`. 
 - CI `53181778273` isolated two E2E issues: the media test left the required slug blank, so HTML validation kept it on `/admin/poems/new` (the broad URL assertion accepted the reserved route); the writer outline click was intercepted by the expanded sticky mobile formatting group. The test now supplies a unique valid slug, follows the saved draft’s actual Edit link, asserts the edit page and publish control, and collapses formatting tools before opening the outline.
 - Owner-run release source now verifies both fresh encrypted database and media snapshots using isolated restore targets before reporting success. The media restore check uses a temporary directory below the restricted backup tree and removes it after validation; no production deployment was run. `BACKUP.md` and `DEPLOYMENT.md` describe this behavior.
 - Local `npm run test:shell` and `git diff --check` pass. Full cross-browser CI is pending after push.
+
+
+### CI follow-up — test isolation and editor navigation (2027-01-01)
+
+- CI `53182229718` confirmed the prior writer assertion was a duplicate-row strict-mode issue; the media test still ran the pre-slug-fix commit. The new run for `dae4285` contains the slug correction and route assertions.
+- The analytics-profile browser test was redirected back to the administrator sign-in page before its visitor link assertion. It now explicitly asserts successful login before continuing, so future CI reports the actual auth failure boundary rather than a misleading missing-profile assertion. A protection-event test now selects the first of multiple legitimate matching recorded rows.

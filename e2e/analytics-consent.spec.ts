@@ -65,6 +65,7 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   const totp = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP"), digits: 6, period: 30, algorithm: "SHA1" });
   await page.getByLabel("Authenticator code").fill(totp.generate());
   await page.getByRole("button", { name: "Sign in securely" }).click();
+  await expect(page).toHaveURL(/\/admin(?:\?.*)?$/);
   await page.goto("/admin/analytics/visitors");
   const visitorProfile = page.locator('a[href^="/admin/analytics/visitors/"]').first();
   await expect(visitorProfile).toBeVisible();

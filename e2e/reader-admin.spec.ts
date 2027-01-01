@@ -211,7 +211,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(trendData.getByRole("table", { name: "Daily recorded page views and sessions" })).toBeVisible();
   await page.goto("/admin/analytics/engagement");
   await expect(page.getByRole("heading", { name: "Recent protection interactions" })).toBeVisible();
-  await expect(page.getByRole("row", { name: /context menu.*A Synthetic Test Poem/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /context menu.*A Synthetic Test Poem/ }).first()).toBeVisible();
   await page.goto("/admin/analytics/sessions?range=all");
   await page.getByLabel("Session or visitor reference").fill("E2ECHARTS01");
   await page.getByLabel("Source", { exact: true }).fill("direct");
