@@ -22,7 +22,7 @@ function validMark(value: unknown): value is Mark {
   if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) return false;
   if (mark.type === "textStyle") return Object.entries(attrs).every(([key, entry]) => key === "color" ? entry === null || typeof entry === "string" && safeColor.test(entry) : key === "fontFamily" ? entry === null || typeof entry === "string" && safeFont.test(entry) : key === "fontSize" ? entry === null || typeof entry === "string" && safeFontSize.test(entry) : false);
   if (mark.type === "highlight") return attrs.color === undefined || attrs.color === null || typeof attrs.color === "string" && safeColor.test(attrs.color);
-  if (mark.type === "link") return Object.keys(attrs).every((key) => ["href", "target", "rel", "class"].includes(key)) && normalizeLiteraryLink(attrs.href) !== null && (attrs.target === undefined || attrs.target === null || attrs.target === "_blank") && (attrs.rel === undefined || attrs.rel === null || attrs.rel === "noopener noreferrer nofollow") && (attrs.class === undefined || attrs.class === null);
+  if (mark.type === "link") return Object.keys(attrs).every((key) => ["href", "target", "rel", "class", "title"].includes(key)) && normalizeLiteraryLink(attrs.href) !== null && (attrs.target === undefined || attrs.target === null || attrs.target === "_blank") && (attrs.rel === undefined || attrs.rel === null || attrs.rel === "noopener noreferrer nofollow") && (attrs.class === undefined || attrs.class === null) && (attrs.title === undefined || attrs.title === null || typeof attrs.title === "string" && attrs.title.length <= 200);
   return Object.keys(attrs).length === 0;
 }
 
@@ -117,7 +117,7 @@ function renderNode(node: RichNode, key: string): ReactNode {
       else if (mark.type === "strike") output = <s key={`${key}-s${index}`}>{output}</s>;
       else if (mark.type === "superscript") output = <sup key={`${key}-sup${index}`}>{output}</sup>;
       else if (mark.type === "subscript") output = <sub key={`${key}-sub${index}`}>{output}</sub>;
-      else if (mark.type === "link") { const href = normalizeLiteraryLink(attrs.href); if (href) output = <a key={`${key}-link${index}`} href={href} target="_blank" rel="noopener noreferrer nofollow">{output}</a>; }
+      else if (mark.type === "link") { const href = normalizeLiteraryLink(attrs.href); if (href) output = <a key={`${key}-link${index}`} href={href} target="_blank" rel="noopener noreferrer nofollow" title={typeof attrs.title === "string" ? attrs.title : undefined}>{output}</a>; }
       else if (mark.type === "textStyle" || mark.type === "highlight") output = <span key={`${key}-style${index}`} style={{ color: typeof attrs.color === "string" && safeColor.test(attrs.color) ? attrs.color : undefined, fontFamily: typeof attrs.fontFamily === "string" && safeFont.test(attrs.fontFamily) ? attrs.fontFamily : undefined, fontSize: typeof attrs.fontSize === "string" && safeFontSize.test(attrs.fontSize) ? attrs.fontSize : undefined, backgroundColor: mark.type === "highlight" && typeof attrs.color === "string" && safeColor.test(attrs.color) ? attrs.color : undefined }}>{output}</span>;
     }
     return output;

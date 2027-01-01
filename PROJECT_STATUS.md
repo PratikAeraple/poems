@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `32a7a1e` (`main`); CI `53201078950` passed lint, typecheck, 86 unit tests, migration, audit, and build, then failed the draft-save browser check. The old URL regex mistakenly treated the form error route `/admin/poems/new?error=invalid` as a saved poem ID. Local E2E changes now validate the submitted Tiptap JSON with the server parser and require a real detail ID; this should turn the hidden error into a precise browser failure on the next run. Local lint/typecheck, 86 unit tests, and production build pass. Public-library filters are implemented locally and await browser CI. Production remains untouched and owner-operated.
+Latest pushed revision: `884a0b6` (`main`). CI `53202195208` isolated the editor save rejection: Tiptap serializes `link.attrs.title: null`, which the server allowlist rejected. Bounded/null-safe validation, escaped title rendering and unit regression coverage are local for the next CI run. Public poetry-library filtering is pushed. Dashboard widget hide/reorder/reset with per-admin local persistence is implemented locally and has unit/E2E coverage; full CI pending. Production remains untouched and owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

@@ -4,6 +4,7 @@
 
 - The public poetry library now has server-side search, collection/language/writing-type/Toronto-year filters, stable sorting, and bounded pagination using only published public records. Browser assertions cover filtering and private fixture exclusion.
 - Tightened the Tiptap publishing E2E check after CI revealed that a broad URL regex accepted the editor's `?error=invalid` route as a successful save; the test now validates the document against the server parser and requires a real poem detail identifier.
+- CI identified Tiptap's default nullable link `title` attribute as the exact rejected field. The safe rich-content parser now permits null or bounded plain-text titles and renders them through React escaping; regression coverage is added. Dashboard widgets support per-admin local hide/reorder/reset preferences.
 - Added an administrator media library with private-by-default uploads, signature validation, audited access metadata, encrypted media backup retention, and isolated restore validation.
 - Added database media metadata totals to system health and tightened the mobile editor browser test around fixed navigation.
 

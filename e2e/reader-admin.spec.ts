@@ -119,6 +119,15 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Needs your attention" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Unread private messages/ })).toBeVisible();
+  await page.getByRole("button", { name: "Customize dashboard" }).click();
+  await page.getByRole("checkbox", { name: "Needs your attention" }).uncheck();
+  await expect(page.locator('[data-dashboard-widget="review-queue"]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-dashboard-widget="review-queue"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Customize dashboard" }).click();
+  await page.getByRole("checkbox", { name: "Needs your attention" }).check();
+  await page.getByRole("button", { name: "Reset layout" }).click();
+  await expect(page.locator('[data-dashboard-widget="review-queue"]')).toBeVisible();
   await page.goto("/admin/system/health");
   await expect(page.locator(".admin-content h2")).toHaveText("System health");
   await expect(page.getByText("Database", { exact: true })).toBeVisible();
@@ -499,7 +508,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
   await expect(page.getByLabel("Web address")).toHaveValue(draftSlug);
   const submittedDocument = JSON.parse(await page.locator('input[name="contentJson"]').inputValue()) as unknown;
-  expect(parseRichDocument(submittedDocument), "The editor produced a document rejected by the server allowlist").not.toBeNull();
+  const safeShape = (value: unknown): unknown => {
+    if (!value || typeof value !== "object") return typeof value;
+    const node = value as { type?: unknown; attrs?: unknown; marks?: unknown; content?: unknown };
+    return { type: node.type, attrs: node.attrs, marks: Array.isArray(node.marks) ? node.marks.map((mark) => (mark as { type?: unknown; attrs?: unknown }).type) : undefined, content: Array.isArray(node.content) ? node.content.map(safeShape) : undefined };
+  };
+  expect(parseRichDocument(submittedDocument), `The editor produced a document rejected by the server allowlist: ${JSON.stringify(safeShape(submittedDocument))}`).not.toBeNull();
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/poems\/[a-z0-9]{20,30}$/);
   await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);

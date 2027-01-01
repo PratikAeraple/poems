@@ -83,6 +83,16 @@ test("literary links render only internal poem paths or safe HTTPS destinations"
   }
 });
 
+test("editor link title defaults and bounded accessible link titles round-trip safely", () => {
+  const document = parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Read the poem", marks: [{ type: "link", attrs: { href: "/poems/a-quiet-night", target: "_blank", rel: "noopener noreferrer nofollow", class: null, title: null } }] }] }] });
+  assert.ok(document);
+  assert.match(renderToStaticMarkup(createElement(RichPoem, { document })), /href="\/poems\/a-quiet-night"/);
+  const titled = parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Read the poem", marks: [{ type: "link", attrs: { href: "/poems/a-quiet-night", title: "A quiet night" } }] }] }] });
+  assert.ok(titled);
+  assert.match(renderToStaticMarkup(createElement(RichPoem, { document: titled })), /title="A quiet night"/);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Read", marks: [{ type: "link", attrs: { href: "/poems/a-quiet-night", title: "x".repeat(201) } }] }] }] }), null);
+});
+
 test("structured poem images accept only internal media references and render safe captions", () => {
   const content = parseRichDocument({ type: "doc", content: [{ type: "poemImage", attrs: { src: "/api/media/clx0123456789abcdefghijkl", alt: "A quiet sky", caption: "After the rain" } }] });
   assert.ok(content);
