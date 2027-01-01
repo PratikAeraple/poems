@@ -38,6 +38,10 @@ Source work is continuing; the owner will handle production deployment separatel
 
 The administrator header now has an authenticated global search palette for poems and collections, including keyboard invocation and bounded server-side results. Collection search accepts the palette target. Opening Find/Replace closes the compact mobile formatting toolbar; CI had shown the sticky toolbar intercepted the panel. Anonymous-route rejection and browser workflow checks were added. Local checks are in progress; production is unchanged.
 
+## Current source follow-up — full revision export
+
+The bounded private author archive now includes retained historical poem revisions as JSON and Markdown, with the saved administrator label, timestamp, and persisted SHA-256 revision checksum. It stops before reading over 501 revisions and enforces a combined 25 MiB source-text limit. Unit and E2E assertions cover revision preservation and authorization. Lint, typecheck, 65 unit tests, optimized build, shell syntax, dependency audit, and `git diff --check` pass locally. CI is pending; no production files or data were changed.
+
 ## Current phase
 
 Source work continues across Phases 3–10 and is not deployed. Current batch adds a private contact inbox and corrects two CI-reported responsive/manuscript test failures. Existing Phase 2 source remains present. No production database or container was changed in this work.

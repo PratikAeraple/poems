@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import * as OTPAuth from "otpauth";
+import JSZip from "jszip";
 
 test("reader comments require review and an administrator can approve one", async ({ page }) => {
   // Each retry gets a new writing record. The first attempt may have already
@@ -48,6 +49,9 @@ test("reader comments require review and an administrator can approve one", asyn
   expect(archive.status()).toBe(200);
   expect(archive.headers()["content-type"]).toContain("application/zip");
   expect(archive.headers()["cache-control"]).toContain("no-store");
+  const archiveZip = await JSZip.loadAsync(await archive.body());
+  const sourceRevision = await archiveZip.file("revisions/test-poem-synthetic/v1.json")?.async("string");
+  expect(sourceRevision).toContain("A Synthetic Test Poem");
   await page.goto("/admin/comments?status=PENDING");
   const item = page.locator(".comment-moderation-item").filter({ hasText: body });
   await expect(item).toBeVisible();
