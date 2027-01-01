@@ -86,3 +86,4 @@
 - Added an administrator-only ZIP archive for current poem sources, with a manifest, checksums, Unicode Markdown and structured JSON, bounded by 500 records and 25 MiB of source text.
 - Added a moderated guestbook with public and author-private entries, a public approved-only reader page, an administrator review queue, and audit events that omit submitted content.
 - Added public and author-private guestbook submission, separate browser-token throttling, review moderation, and a public page that only reads approved public entries.
+- Added `scripts/release.sh`, a source preflight that validates the exact pushed commit and CI before invoking the existing owner-run production release workflow.

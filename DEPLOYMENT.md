@@ -66,3 +66,14 @@ sudo systemctl status poems-backup.timer poems-backup.service
 No GitHub Actions job has server credentials or production deployment access. CI builds/tests only. Rollback procedure is documented in [Backups](BACKUP.md); schema migrations may require a coordinated reverse migration and are not automatically rolled back.
 
 Cloudflare Access protects the administrative hostname/path with the existing One-time PIN configuration. Preserve that existing boundary and Tunnel route during app-only updates. Verify current Access policy and the route in Cloudflare before infrastructure changes; never create a replacement Tunnel.
+
+## Single owner-run release command
+
+From the clean, pushed `main` checkout on BruteHost, run this as `pratikaeraple`:
+
+```sh
+cd /home/pratikaeraple/projects/poems
+./scripts/release.sh
+```
+
+The script refuses a root shell, dirty/non-main/stale checkout, missing local dependencies/config files, low `/opt` free space, and a missing or non-success Actions run for the exact commit. It runs lint, TypeScript, unit tests, a production build, and dependency audit before handing off to the existing `sudo scripts/deploy.sh` backup/migration/health/isolated-restore workflow. It does not alter production during its preflight and never discards Git changes. If it stops, it reports the failed preflight without proceeding to deployment. Production deployment remains an owner-run action.

@@ -127,3 +127,5 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 - CI `53162685122` passed all non-browser checks and failed only browser checks: 320px overflow test left the mobile nav open; phone-preview click did not scroll the actual button into view. Both test flows have been corrected.
 - Guestbook source now has public/private visibility, moderation UI, a public page that only queries approved public entries, one-minute separate guestbook throttling, and cross-browser E2E coverage for private/public approval. Local lint/typecheck/build/audit/52 unit tests pass.
+
+- Phase 9: added a single `scripts/release.sh` entry point. It checks clean/current `main`, verifies a completed successful GitHub Actions run for the exact commit, checks disk headroom and local source tests, then delegates to the established encrypted-backup/migration/health/isolated-restore deploy script via sudo. This assignment has not run it.

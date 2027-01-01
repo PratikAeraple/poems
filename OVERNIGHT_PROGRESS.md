@@ -69,7 +69,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TESTED] Existing admin password/TOTP/session controls, role checks, protected private content, encrypted database backup/isolated restore scripts, health endpoint, isolated Docker networks and dependency audit baseline.
 - [TODO] Defensive security review of all new routes and uploads, query/index/performance review, restricted backup/media dashboards and operational signals.
-- [TODO] A reviewed `release.sh` entry point only if it preserves the existing owner-run backup/deploy guarantees; no untrusted CI deployment.
+- [IN PROGRESS] Added `scripts/release.sh` as one normal-user owner-run entry point. It requires clean/current main, exact-commit successful Actions, disk headroom, local lint/typecheck/unit/build/audit, then calls the existing backup/migration/health/isolated-restore `deploy.sh` via sudo. Source tests/docs pending CI.
 - [BLOCKED] Production container/DB inspection, backup execution, migrations and deployment require attended host privileges. Keep production unchanged meanwhile.
 
 ## Phase 10 — final QA and release
@@ -110,3 +110,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - 2027-01-01: Added moderated public/private guestbook submissions without email or IP collection, public approved-only output, administrator queue and status actions, second additive migration, public/mobile navigation and cross-browser visibility test. Local build/lint/typecheck/52 unit tests/audit pass; CI pending.
 
 - CI `53162685122` root-cause review: the failure screenshot showed an open mobile navigation menu carried into the 320px check; preview controls were below the editor and the test scrolled the parent section rather than the button. Current E2E closes the menu and scrolls the exact phone-preview button.
+
+- 2027-01-01: Added the single owner-run release entry point with clean/current-main, exact commit CI, disk space, local source checks, and existing safe deploy handoff; documented that production is owner-operated. Shell syntax/CI verification pending.
