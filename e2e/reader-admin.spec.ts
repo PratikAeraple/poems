@@ -451,6 +451,16 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Emoji", { exact: true }).click();
   await page.getByRole("button", { name: "Insert Moon emoji" }).click();
   await expect(editor).toContainText("🌙");
+  const linkVerse = editor.locator("p").last();
+  await linkVerse.evaluate((element) => { const range = document.createRange(); range.selectNodeContents(element); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); });
+  await page.getByText("Link", { exact: true }).click();
+  await page.getByLabel("Link URL").fill("/poems/test-poem-synthetic");
+  await page.getByRole("button", { name: "Apply link" }).click();
+  await expect(linkVerse.locator("a")).toHaveAttribute("href", "/poems/test-poem-synthetic");
+  await page.getByLabel("Link URL").fill("javascript:alert(1)");
+  await page.getByRole("button", { name: "Apply link" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Use an HTTPS address" })).toBeVisible();
+  await expect(linkVerse.locator("a")).toHaveAttribute("href", "/poems/test-poem-synthetic");
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);

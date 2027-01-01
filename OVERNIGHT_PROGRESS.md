@@ -281,3 +281,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ### Cross-browser regression follow-up — 2027-01-01
 
 - CI `53197608284` passed the new appearance controls and chapter rename form interaction, then failed only at the pre-existing export E2E status selector due to the global “Backup status” nav label. The test now targets the exact export field name; awaiting the next CI browser run.
+
+
+### Rich writing links — 2027-01-01
+
+- Added a maintained Tiptap Link extension with automatic linking/paste linking disabled. The editor supports selected-text links to internal `/poems/slug` routes and HTTPS URLs only. The shared parser rejects unsafe protocols, credentials, malformed destinations, and unsupported attributes; public rendering adds `noopener noreferrer nofollow`.
+- Added unit cases for safe internal link rendering and rejection of `javascript:`, HTTP, protocol-relative, mailto, and credential-bearing HTTPS values. Writer browser flow covers link application and rejected URL retention. Local lint, typecheck, 85 unit tests, build, dependency audit, and diff checks pass; GitHub Actions/browser tests are pending.

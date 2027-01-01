@@ -61,11 +61,23 @@ test("paragraph spacing and indentation use a bounded safe formatting allowlist"
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "calc\(100vh\)", indentLevel: 99, spacingBefore: 999, textDirection: "<bidi>" }, content: [] }] }), null);
 });
 
-test("unsupported nodes, unsafe styles, links, and excessive text are rejected", () => {
+test("unsupported nodes, unsafe styles, unsafe links, and excessive text are rejected", () => {
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "image", attrs: { src: "javascript:alert(1)" } }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", attrs: { style: "color:red" }, content: [] }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "safe", marks: [{ type: "textStyle", attrs: { fontFamily: "url(javascript:alert(1))" } }] }] }] }), null);
+  assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "unsafe", marks: [{ type: "link", attrs: { href: "javascript:alert(1)", target: "_blank", rel: "noopener noreferrer nofollow", class: null } }] }] }] }), null);
   assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "x".repeat(60_001) }] }] }), null);
+});
+
+test("literary links render only internal poem paths or safe HTTPS destinations", () => {
+  const content = parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Read another poem", marks: [{ type: "link", attrs: { href: "/poems/a-quiet-night", target: "_blank", rel: "noopener noreferrer nofollow", class: null } }] }] }] });
+  assert.ok(content);
+  const html = renderToStaticMarkup(createElement(RichPoem, { document: content }));
+  assert.match(html, /href="\/poems\/a-quiet-night"/);
+  assert.match(html, /rel="noopener noreferrer nofollow"/);
+  for (const href of ["javascript:alert(1)", "http://example.invalid", "//example.invalid", "mailto:reader@example.invalid", "https://user:pass@example.invalid/"]) {
+    assert.equal(parseRichDocument({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "unsafe", marks: [{ type: "link", attrs: { href } }] }] }] }), null, href);
+  }
 });
 
 test("structured poem images accept only internal media references and render safe captions", () => {

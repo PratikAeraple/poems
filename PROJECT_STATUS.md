@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `4c2df87` (`main`); Actions `53197989695` is validating bounded analytics session filters. CI `53197608284` confirmed the appearance preference and scoped chapter rename checks, then failed on an ambiguous “Status” label in the book export E2E; an exact label selector is now local. Local lint, typecheck, 84 unit tests, build, audit, and diff checks pass. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `20c5b56` (`main`); Actions `53198394301` is validating the exact export status filter locator. Earlier run `53197989695` executed session filter tests but failed on its inherited book export label selector; exact matching is pushed. Local unpushed link-writing batch adds safe internal poem/HTTPS marks, server rendering, unsafe scheme tests and E2E; lint, typecheck, 85 unit tests, build, audit, and diff checks pass. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 
@@ -72,8 +72,8 @@ Source work continues across Phases 3–10 and is not deployed. Pushed source ti
 
 - IP address, city, ISP, precise location, and personal identity are intentionally not collected. The application shares the Tunnel ingress Docker network; HTTP forwarded headers cannot be independently authenticated at the Next.js boundary with current setup. Do not infer a trusted original client from `CF-Ray`, `CF-IPCountry`, or arbitrary forwarded headers.
 - Country-code fields exist in the additive schema for future trusted-proxy work but are not populated by current event ingestion. Geography view therefore reports no inferred location.
-- Selectable table columns, automated reporting schedules, and Excel/PDF export are not implemented. Weekly 7/30-day cohorts use only retained consented visitor/session history and do not restore deleted records. Retention is configurable from 7 to 365 days. Country filtering is present but has no results because location is intentionally not populated.
-- Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
+- Selectable table columns and automated report delivery are not implemented. CSV/XLSX/PDF aggregate exports are implemented, as are minimum activity session filters and session pagination. Weekly 7/30-day cohorts use only retained consented visitor/session history and do not restore deleted records. Retention is configurable from 7 to 365 days. Country filtering is present but has no results because location is intentionally not populated.
+- Consented engagement signals include reading progress, observable protection events, and share actions. Poem likes and moderated-comment counts are reported separately because they do not require optional analytics consent; this is not a person-level identity join. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories default to 90 days and are removed according to the configured policy. Overview totals and top source/collection summaries include aggregates. CSV exports include archived page/source/poem totals, but aggregate rows do not preserve historical source medium/campaign or scroll-depth distributions; individual detail pages remain limited to retained detail.
 - Commit `cf956c283652a76e4fd524d30501b2ff0a1b1ba6` passed GitHub Actions run `53066508163`: isolated migration, two scheduler passes, archive count/idempotency/deletion assertions, 9 Playwright scenarios across Chromium/Firefox/WebKit, Compose validation, and Docker image build. Production migration, backup, and deployment remain unverified.
 

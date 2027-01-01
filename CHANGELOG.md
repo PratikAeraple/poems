@@ -149,3 +149,7 @@
 - Added server-paginated, title-searchable, status-filtered author exports for larger poetry libraries.
 - Added private per-administrator in-app notices for incoming contact messages, comments, and guestbook entries.
 - Added the additive `AdminNotification` migration and privacy-safe notification delivery tests.
+- Added administrator-configurable public heading typeface and default poem line spacing with bounded, backward-compatible settings and live light/dark previews.
+- Added server-side minimum page-view and active-reading-minute filters for analytics sessions, with pagination state retention and bounded query parsing.
+- Added rich writing links restricted to internal poem routes or HTTPS destinations; sanitization prevents unsafe schemes and public rendering preserves safe links.
+- Updated author archive documentation to include retained revisions and clarified current analytics engagement/export status.

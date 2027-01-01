@@ -13,7 +13,9 @@ import Subscript from "@tiptap/extension-subscript";
 import TextAlign from "@tiptap/extension-text-align";
 import FontFamily from "@tiptap/extension-font-family";
 import { TableKit } from "@tiptap/extension-table";
+import LinkExtension from "@tiptap/extension-link";
 import { legacyTextToRich, parseRichDocument, plainTextFromRich, RichPoem, type RichDocument } from "@/lib/rich-content";
+import { normalizeLiteraryLink } from "@/lib/literary-link";
 import { writingStats } from "@/lib/writing-stats";
 import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
 import { parseWritingRecovery, serializeWritingRecovery, type WritingRecovery } from "@/lib/writing-recovery";
@@ -71,6 +73,8 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [findOpen, setFindOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [selectedMediaId, setSelectedMediaId] = useState("");
+  const [linkHref, setLinkHref] = useState("");
+  const [linkMessage, setLinkMessage] = useState("");
   const [previewMode, setPreviewMode] = useState<"off" | "desktop" | "phone">("off");
   const [previewDark, setPreviewDark] = useState(false);
   const [previewTitle, setPreviewTitle] = useState("");
@@ -84,7 +88,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [findMessage, setFindMessage] = useState("");
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), PoemImage, Underline, TextStyle, WritingTypography, WritingBlockLayout, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TableKit.configure({ table: { resizable: false, renderWrapper: true, cellMinWidth: 72 } }), TextAlign.configure({ types: ["heading", "paragraph"] })],
+    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), LinkExtension.configure({ openOnClick: false, autolink: false, linkOnPaste: false, defaultProtocol: "https", validate: (url) => normalizeLiteraryLink(url) !== null, isAllowedUri: (url) => normalizeLiteraryLink(url) !== null, HTMLAttributes: { target: "_blank", rel: "noopener noreferrer nofollow" } }), PoemImage, Underline, TextStyle, WritingTypography, WritingBlockLayout, Color, Highlight.configure({ multicolor: true }), Superscript, Subscript, FontFamily, TableKit.configure({ table: { resizable: false, renderWrapper: true, cellMinWidth: 72 } }), TextAlign.configure({ types: ["heading", "paragraph"] })],
     content: initial,
     editorProps: { attributes: { class: "writing-studio-content", spellcheck: "true", "aria-label": "Poem writing area" } },
     onUpdate: ({ editor: current }) => {
@@ -150,6 +154,16 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
     const chain = editor.chain().focus();
     return selection && selection.to <= editor.state.doc.content.size ? chain.setTextSelection(selection) : chain;
   };
+  const applyLiteraryLink = () => {
+    const href = normalizeLiteraryLink(linkHref);
+    if (!href) { setLinkMessage("Use an HTTPS address or an internal /poems/slug link."); return; }
+    const chain = selectedEditorChain();
+    if (!chain) return;
+    chain.setLink({ href }).run();
+    setLinkHref(href);
+    setLinkMessage("Link applied to the selected writing.");
+  };
+  const removeLiteraryLink = () => { const chain = selectedEditorChain(); if (chain) { chain.unsetLink().run(); setLinkMessage("Link removed from the selection."); } };
   const copyFormatting = () => {
     if (!editor) return;
     const textStyle = editor.getAttributes("textStyle") as { fontFamily?: string | null; fontSize?: string | null; color?: string | null };
@@ -297,6 +311,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         <select aria-label="Table cell alignment" disabled={!activeTableRows} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} defaultValue="left" onChange={(event) => selectedEditorChain()?.setCellAttribute("align", event.target.value).run()}><option value="left">Cell align · left</option><option value="center">Cell align · centre</option><option value="right">Cell align · right</option></select>
         <button className="writing-tool" type="button" disabled={!editor.isActive("table")} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().deleteTable().run()}>Delete table</button>
       </div>
+      <details className="writing-tools-group writing-insert-menu writing-link-menu"><summary>Link</summary><div role="group" aria-label="Apply literary link"><label>HTTPS or /poems/slug<input aria-label="Link URL" type="url" inputMode="url" maxLength={2048} value={linkHref} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => setLinkHref(event.target.value)} placeholder="https://… or /poems/slug" /></label><button className="writing-tool" type="button" onMouseDown={(event) => event.preventDefault()} onClick={applyLiteraryLink}>Apply link</button><button className="writing-tool" type="button" onMouseDown={(event) => event.preventDefault()} onClick={removeLiteraryLink}>Remove link</button><p role="status" aria-live="polite">{linkMessage || "Select text, then apply an HTTPS or internal poem link."}</p></div></details>
       <details className="writing-tools-group writing-insert-menu"><summary>Special characters</summary><div role="group" aria-label="Insert special character">{specialCharacters.map((item) => <button className="writing-tool writing-symbol" type="button" key={item.name} aria-label={`Insert ${item.name}`} title={item.name} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertContent(item.value).run()}>{item.value}</button>)}</div></details>
       <details className="writing-tools-group writing-insert-menu"><summary>Emoji</summary><div role="group" aria-label="Insert writing emoji">{writingEmoji.map((item) => <button className="writing-tool writing-symbol" type="button" key={item.name} aria-label={`Insert ${item.name} emoji`} title={`Insert ${item.name}`} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertContent(item.value).run()}>{item.value}</button>)}</div></details>
       {mediaAssets.length ? <div className="writing-tools-group writing-media-group" aria-label="Insert image"><label className="sr-only" htmlFor="writing-media-choice">Image from media library</label><select id="writing-media-choice" aria-label="Image from media library" value={selectedMediaId} onChange={(event) => setSelectedMediaId(event.target.value)}><option value="">Choose a media image</option>{mediaAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}{asset.isPublic ? " · public" : " · private"}</option>)}</select><button className="writing-tool" type="button" disabled={!selectedMediaId} onClick={() => { const asset = mediaAssets.find((item) => item.id === selectedMediaId); if (!asset) return; editor.chain().focus().insertContent({ type: "poemImage", attrs: { src: `/api/media/${asset.id}`, alt: asset.altText, caption: asset.caption } }).run(); }}>Insert image</button></div> : null}

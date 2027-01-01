@@ -11,4 +11,4 @@ The checksum identifies the exported plain-text content; it is not represented a
 
 ## Full author archive
 
-The administrator-only **Download full archive** action packages up to 500 current poem records as UTF-8 Markdown and structured JSON, including drafts/private/unpublished status metadata and SHA-256 content checksums. The API has a 25 MiB combined source limit, denies unauthenticated requests, and uses private no-store headers. Rich editor JSON is preserved in JSON files. The archive does not yet include revision history or media files; those remain separate backlog items. Keep the downloaded ZIP private.
+The administrator-only **Download full archive** action packages up to 500 current poem records and up to 500 retained revisions as UTF-8 Markdown and structured JSON, including private/draft status metadata, editor JSON, administrator labels, timestamps, and stored SHA-256 checksums. The combined source limit is 25 MiB; the API denies unauthenticated requests and uses private no-store headers. Media binaries are not bundled and remain available through the separate encrypted host media backup. Keep the downloaded ZIP private.
