@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `33d53bb` (`main`); GitHub Actions `53195132618` is pending. CI `53194741285` found a selector ambiguity on the poem report date filter, now narrowed to `#poem-range`; CI `53194357814` found the writer E2E had not reopened the intentionally collapsed mobile toolbar, now corrected. This source adds accessible Unicode special-character and emoji insertion menus plus browser coverage. Local lint, typecheck, all 80 unit tests, production build, and dependency audit pass. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `b73249b` (`main`); GitHub Actions `53195201392` is pending. CI `53194741285` found a selector ambiguity on the poem report date filter, now narrowed to `#poem-range`; CI `53194357814` found the writer E2E had not reopened the intentionally collapsed mobile toolbar, now corrected. The local book-project batch adds audited chapter renaming and confirmed removal of an individual saved snapshot while preserving source poems. Lint, typecheck, 80 unit tests, production build, and dependency audit pass; new isolated browser coverage is pending. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

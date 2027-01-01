@@ -597,6 +597,27 @@ export async function createBookSectionAction(formData: FormData) {
   redirect(`/admin/publishing/books/${project.id}?section=created`);
 }
 
+export async function renameBookSectionAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const sectionId = z.string().min(1).max(32).safeParse(formData.get("sectionId"));
+  const title = z.string().trim().min(1).max(180).safeParse(formData.get("title"));
+  if (!sectionId.success || !title.success) redirect("/admin/publishing/books");
+  const projectId = await db.$transaction(async (tx) => {
+    const section = await tx.bookSection.findUnique({ where: { id: sectionId.data }, select: { id: true, projectId: true } });
+    if (!section) return null;
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${section.projectId} FOR UPDATE`;
+    const saved = await tx.bookSection.updateMany({ where: { id: section.id, projectId: section.projectId }, data: { title: title.data } });
+    if (saved.count !== 1) return null;
+    await tx.bookProject.update({ where: { id: section.projectId }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.section_rename", resource: "book_project", resourceId: section.projectId } });
+    return section.projectId;
+  });
+  if (!projectId) redirect("/admin/publishing/books");
+  revalidatePath(`/admin/publishing/books/${projectId}`);
+  redirect(`/admin/publishing/books/${projectId}?section=renamed`);
+}
+
 export async function moveBookSectionAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
@@ -707,6 +728,29 @@ export async function addBookEntryAction(formData: FormData) {
   if (result.status === "limit") redirect(`/admin/publishing/books/${result.projectId}?error=entry-limit`);
   revalidatePath(`/admin/publishing/books/${result.projectId}`);
   redirect(`/admin/publishing/books/${result.projectId}?entry=added`);
+}
+
+export async function removeBookEntryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const entryId = z.string().min(1).max(32).safeParse(formData.get("entryId"));
+  if (!entryId.success) redirect("/admin/publishing/books");
+  const projectId = await db.$transaction(async (tx) => {
+    const entry = await tx.bookEntry.findUnique({ where: { id: entryId.data }, select: { id: true, sectionId: true, section: { select: { projectId: true } } } });
+    if (!entry) return null;
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${entry.section.projectId} FOR UPDATE`;
+    const current = await tx.bookEntry.findUnique({ where: { id: entry.id }, select: { id: true, sectionId: true } });
+    if (!current) return null;
+    await tx.bookEntry.delete({ where: { id: current.id } });
+    const remaining = await tx.bookEntry.findMany({ where: { sectionId: current.sectionId }, orderBy: { sortOrder: "asc" }, select: { id: true } });
+    for (const [sortOrder, item] of remaining.entries()) await tx.bookEntry.update({ where: { id: item.id }, data: { sortOrder } });
+    await tx.bookProject.update({ where: { id: entry.section.projectId }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.entry_remove", resource: "book_project", resourceId: entry.section.projectId } });
+    return entry.section.projectId;
+  });
+  if (!projectId) redirect("/admin/publishing/books");
+  revalidatePath(`/admin/publishing/books/${projectId}`);
+  redirect(`/admin/publishing/books/${projectId}?entry=removed`);
 }
 
 export async function setBookEntryPageBreakAction(formData: FormData) {

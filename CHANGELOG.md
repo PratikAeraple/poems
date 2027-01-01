@@ -145,3 +145,4 @@
 - Added safe, structured writing tables with a compact insert/edit toolbar and bounded semantic rendering plus text and Word exports.
 - Expanded individual poem analytics with date filters, previous-period view comparisons, daily charts, archived-view merging, retained-browser estimates, reading milestones, actual likes/comments, consented shares, and a direct link from the writing list.
 - Added locally inserted special characters and poetry-oriented emoji to the editor’s accessible responsive insert menus.
+- Added audited chapter renaming and confirmed removal of a manuscript snapshot without changing its source poem.

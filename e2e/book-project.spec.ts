@@ -32,13 +32,21 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.getByLabel("Move A Synthetic Test Poem to chapter").selectOption({ label: "Letters never sent" });
   await page.getByRole("button", { name: "Move chapter", exact: true }).click();
   await expect(page.getByText("This chapter is empty.")).toHaveCount(1);
-  await page.getByRole("button", { name: "Move chapter Letters never sent up" }).click();
-  await expect(page.locator(".book-section h4").first()).toHaveText("Letters never sent");
+  await page.getByLabel("Chapter title Letters never sent").fill("Letters to remember");
+  await page.getByRole("button", { name: "Rename chapter" }).click();
+  await expect(page.getByRole("heading", { name: "Letters to remember" })).toBeVisible();
+  await page.getByRole("button", { name: "Move chapter Letters to remember up" }).click();
+  await expect(page.locator(".book-section h4").first()).toHaveText("Letters to remember");
   const chapterOne = page.locator(".book-section").filter({ has: page.getByRole("heading", { name: "Chapter 1" }) });
   await chapterOne.getByLabel("Add a poem snapshot").selectOption(poemId!);
   await chapterOne.getByRole("button", { name: "Add snapshot" }).click();
   await expect(page).toHaveURL(/entry=added/);
   await expect(chapterOne.locator(".book-entry-list strong").filter({ hasText: "A Synthetic Test Poem" })).toHaveCount(1);
+  page.once("dialog", (dialog) => dialog.accept());
+  await chapterOne.getByRole("button", { name: "Remove A Synthetic Test Poem from this book" }).click();
+  await expect(page).toHaveURL(/entry=removed/);
+  await expect(chapterOne.locator(".book-entry-list strong")).toHaveCount(0);
+  await expect(page.locator(".book-section").filter({ has: page.getByRole("heading", { name: "Letters to remember" }) }).locator(".book-entry-list strong")).toContainText("A Synthetic Test Poem");
 
   const bookId = new URL(page.url()).pathname.split("/").at(-1);
   const epub = await page.request.get(`/api/admin/publishing/books/${bookId}?format=epub`);
