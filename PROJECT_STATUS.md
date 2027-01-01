@@ -4,6 +4,10 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
+## Latest continuation note — 2027-01-01
+
+The source-only branch continues beyond the historical notes below. `a01101c` is the latest pushed commit at the beginning of this checkpoint; CI run `53163761893` passed all source/database/build/audit stages but its browser stage found a sticky mobile toolbar hit-target issue and shared-fixture concurrency. The current unpushed batch closes the toolbar before the phone-preview interaction and serializes browser projects in CI. It also adds browser-local saved poem links and a safe excerpt-only RSS feed. Local lint, typecheck, 53 unit tests, shell checks, audit, and production build have been run for the save-list batch; RSS and final combined checks are currently being verified. No production deployment or migration has been run.
+
 The repository is at `e870e81a4e5502476464ae1f033e1e3fdbe4b841` before the current uncommitted chart batch. Latest feature CI `53073412669` passed after anonymous poem appreciation and its additive migration; docs-only CI `53073970307` also passed. Source-only work here does not inspect or change production.
 
 Pushed source commits `19031f2` and `d762ea5` add the responsive, keyboard-focusable daily page-view trend chart/table alternative and searchable/paginated session filters. CI runs `53149619632` and `53150056205` passed with isolated PostgreSQL and Chromium/Firefox/WebKit tests.
@@ -129,3 +133,5 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Guestbook source now has public/private visibility, moderation UI, a public page that only queries approved public entries, one-minute separate guestbook throttling, and cross-browser E2E coverage for private/public approval. Local lint/typecheck/build/audit/52 unit tests pass.
 
 - Phase 9: added a single `scripts/release.sh` entry point. It checks clean/current `main`, verifies a completed successful GitHub Actions run for the exact commit, checks disk headroom and local source tests, then delegates to the established encrypted-backup/migration/health/isolated-restore deploy script via sudo. This assignment has not run it.
+
+- Phase 7: added browser-local saved poem links with no server-side identity or reading-history collection. The list stores only public slugs, titles, and saved timestamps; a reader can remove entries from `/saved`. Unit and Playwright coverage added.

@@ -21,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   robots: { index: true, follow: true },
   icons: { icon: "/poems-mark.svg", apple: "/poems-mark.svg" },
   manifest: "/manifest.webmanifest",
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
   };
 }
 

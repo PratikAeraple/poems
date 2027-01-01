@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `4f17898` (`main`). CI `53162685122` passed Prisma migration, lint, typecheck, unit, audit, and production build stages but still found E2E issues: the page-preview button needed to be scrolled into view directly, and a test left the mobile menu open during 320px overflow checks. Those assertions are corrected locally. The current batch adds public/private guestbook review. Local lint/typecheck/build/audit and 52 unit tests pass; full CI rerun pending.
+Current pushed source tip before this local batch: `a01101c` (`main`). CI `53163761893` passed lint, typecheck, shell/unit, isolated Prisma migration, build, and audit, then failed E2E because an expanded sticky mobile writing toolbar covered the phone preview control and browser projects raced shared guestbook fixtures. The E2E now closes the toolbar before preview checks and CI browser projects are serialized against the shared isolated database. Current local additions are browser-local saved poem links and an excerpt-only RSS feed; source checks are rerunning and CI for these changes is pending.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -29,6 +29,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [TESTED] Consented, same-origin, deduplicated protection interaction capture (`copy`, `cut`, context menu, drag, print/save shortcuts) stores only event type and poem/page association; the owner can disable logging separately. E2E checked accepted-consent ingestion and that withdrawal prevents later events; CI `53152444923` passed. No clipboard or selected text is sent.
 - [TESTED] Live watermark configuration preview reflects text, opacity, angle, and enabled state; browser coverage checks it and the event-logging toggle round trip. CI `53152774981` passed. Print notice verification and anti-scraping thresholds remain.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
+- [TESTED] Existing protection-event reports distinguish measured interactions and avoid recording copied text; location-linked protection analytics remain disabled with the untrusted shared ingress boundary.
 
 ## Phase 5 — writing studio
 
@@ -48,12 +49,14 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] Public reading controls now provide bounded, in-page font-size and line-spacing preferences plus an accessible page-progress bar. Local test/build checks pass; cross-browser verification is pending.
 - [IN PROGRESS] Writing blocks support allowlisted line spacing and up to six logical indent levels, with matching safe public rendering and validation tests. Browser tests assert the stored editor styles; CI is pending.
 - [TODO] Visual QA coverage for new screens; physical-device testing remains unavailable.
+- [IMPLEMENTED] Public saved-poem list is browser-local and stores only validated public slugs, titles, and save timestamps; no account or server tracking is introduced. Unit and E2E paths are added.
+- [IMPLEMENTED] `/feed.xml` is a dynamic RSS feed limited to published, public, indexable poems and explicit excerpts (maximum 320 characters); it omits full poem bodies and is advertised through RSS metadata. Unit coverage verifies escaping and excerpt-only output.
 
 ## Phase 7 — reader accounts and engagement
 
 - [TODO] Reader auth/verification/reset and privacy preferences; keep separate from admin auth.
 - [TESTED] Anonymous poem appreciation/unlike with a purpose-specific HttpOnly cookie, one-way stored browser digest, duplicate prevention, and public published-poem scoping. Additive schema migration and browser interaction/CSRF assertions passed CI `53073412669`. Not connected to optional analytics.
-- [IN PROGRESS] Anonymous poem comments now have an additive pending/approved/rejected/spam schema, same-origin and bounded request validation, per-browser short-window throttling without collecting email/IP, public approved-only rendering, and authenticated audited moderation. A Chromium/Firefox/WebKit E2E flow checks cross-origin denial, hidden pending submission, and approval. Local schema validation/generation, lint, typecheck, 51 unit tests, production build, audit, and diff checks pass; database/browser CI pending. The guestbook is now implemented with public/private visibility, pending moderation, a public approved-only page, private entries restricted to the admin queue, audited moderation, and a one-minute browser-token submission throttle; E2E covers both visibility modes. Local Prisma validation/generation, lint, typecheck, 52 unit tests, build and audit pass; migration/browser CI pending. Reader accounts, private messages, inbox and notifications remain TODO.
+- [IN PROGRESS] Anonymous poem comments now have an additive pending/approved/rejected/spam schema, same-origin and bounded request validation, per-browser short-window throttling without collecting email/IP, public approved-only rendering, and authenticated audited moderation. A Chromium/Firefox/WebKit E2E flow checks cross-origin denial, hidden pending submission, and approval. Local schema validation/generation, lint, typecheck, 51 unit tests, production build, audit, and diff checks pass; database/browser CI pending. The guestbook is now implemented with public/private visibility, pending moderation, a public approved-only page, private entries restricted to the admin queue, audited moderation, and a one-minute browser-token submission throttle; E2E covers both visibility modes. Local Prisma validation/generation, lint, typecheck, 52 unit tests, build and audit pass; migration/browser CI pending. Browser-local saved poem links are now implemented with an allowlisted slug/title/time payload, deduplication, add/remove controls and a saved-list route. No poem text, account, analytics identifier, or server record is created. Unit and browser coverage added; local checks/CI pending. Full reader accounts, private messages, inbox and notifications remain TODO.
 - [TODO] Media library with persistent protected uploads, content validation and safe lifecycle.
 
 ## Phase 8 — author publishing tools
@@ -97,6 +100,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [x] Configurable public content-protection settings with authenticated save, audit record, scoped rendering, presets and validation tests (CI `53071675262`; production not deployed).
 - [ ] Trusted Cloudflare ingress identity boundary and real IP/geolocation (BLOCKED pending safe isolated ingress boundary; forwarded headers must remain untrusted).
 
+- 2027-01-01: CI `53163761893` confirmed the remaining mobile preview E2E blocker was hit testing through the expanded sticky toolbar; guestbook assertion was also affected by browser-project concurrency over shared CI fixtures. The browser flow now collapses the toolbar before scrolling, and CI serializes projects using that shared database. Added an excerpt-only, escaped `/feed.xml` feed and RSS discovery metadata; these changes await CI.
+
 - 2027-01-01: Added audited public reader comment moderation as a new additive Prisma model/migration, pending-only submission API, approved-only display, no-email form, same-origin and size checks, one-minute browser-token throttling, and responsive owner moderation screen. Added E2E submission/approval coverage and corrected the compact-toolbar post-reload test. Local source validation passed; CI pending.
 
 - 2027-01-01: Connected successful public poem link sharing to consent-gated `share_link` events and added separately counted likes/approved/pending comments to the admin engagement view. Local lint/typecheck/51 unit tests/build pass; CI pending.
@@ -112,3 +117,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - CI `53162685122` root-cause review: the failure screenshot showed an open mobile navigation menu carried into the 320px check; preview controls were below the editor and the test scrolled the parent section rather than the button. Current E2E closes the menu and scrolls the exact phone-preview button.
 
 - 2027-01-01: Added the single owner-run release entry point with clean/current-main, exact commit CI, disk space, local source checks, and existing safe deploy handoff; documented that production is owner-operated. Shell syntax/CI verification pending.
+
+- 2027-01-01: Added private browser-local saved poem links, saved-list management, slugs-only validation and tests; they do not create an analytics identifier. Local and cross-browser verification pending.

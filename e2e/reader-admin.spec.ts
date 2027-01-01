@@ -34,6 +34,13 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.locator(".reading-experience")).toHaveAttribute("style", /--reading-line-height:\s*2\.1/);
   await page.getByRole("button", { name: "Decrease text size" }).click();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
+  await page.getByRole("button", { name: "Save this poem" }).click();
+  await expect(page.getByRole("button", { name: "Remove from saved poems" })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/saved");
+  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove A Synthetic Test Poem from saved poems" }).click();
+  await expect(page.getByRole("heading", { name: "Your list is quiet for now." })).toBeVisible();
+  await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("button", { name: /appreciate this poem/i })).toBeVisible();
   if (test.info().project.name === "chromium") {
     await page.getByRole("button", { name: /appreciate this poem/i }).click();
@@ -258,7 +265,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Restore writing" }).click();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
   await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
-  // The compact formatting disclosure is intentionally collapsed on every mount.
+  // Verify the compact disclosure, then close it so the sticky toolbar cannot
+  // cover controls farther down the mobile writing studio.
+  await page.getByRole("button", { name: "Formatting tools" }).click();
   await page.getByRole("button", { name: "Formatting tools" }).click();
   const phonePreview = page.getByRole("button", { name: "Phone", exact: true });
   await phonePreview.scrollIntoViewIfNeeded();

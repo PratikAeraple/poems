@@ -87,3 +87,6 @@
 - Added a moderated guestbook with public and author-private entries, a public approved-only reader page, an administrator review queue, and audit events that omit submitted content.
 - Added public and author-private guestbook submission, separate browser-token throttling, review moderation, and a public page that only reads approved public entries.
 - Added `scripts/release.sh`, a source preflight that validates the exact pushed commit and CI before invoking the existing owner-run production release workflow.
+- Added a private browser-local saved-poems list; it stores only public poem link metadata and creates no account or analytics profile.
+- Added an escaped, dynamic RSS feed for published/indexable public poems; feed items include explicit excerpts only, never full poem bodies.
+- Fixed the writing preview E2E interaction by closing the expanded sticky mobile toolbar before testing controls below it; serialized browser projects over the shared CI database to avoid guestbook moderation fixture races.
