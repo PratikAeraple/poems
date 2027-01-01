@@ -303,6 +303,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect(wordExport.status()).toBe(200);
   expect(wordExport.headers()["content-type"]).toContain("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   expect((await wordExport.body()).subarray(0, 2).toString()).toBe("PK");
+  const pdfExport = await page.request.get(`/api/admin/exports/poem?id=${poemId}&format=pdf`);
+  expect(pdfExport.status()).toBe(200);
+  expect(pdfExport.headers()["content-type"]).toBe("application/pdf");
+  expect((await pdfExport.body()).subarray(0, 5).toString()).toBe("%PDF-");
   const staleEditor = await page.context().newPage();
   await staleEditor.goto(`/admin/poems/${poemId}/edit`);
   await page.goto(`/admin/poems/${poemId}/edit`);

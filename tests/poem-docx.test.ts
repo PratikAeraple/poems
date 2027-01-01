@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import JSZip from "jszip";
 import { poemDocx } from "../src/lib/poem-docx";
+import { poemPdf } from "../src/lib/poem-pdf";
 
 test("Word export is a valid OOXML package preserving multilingual lines, blank stanzas and safe XML", async () => {
   const bytes = await poemDocx({ title: "ਇੱਕ <ਰਾਹ>", author: "Simran & Co", content: "ਪਹਿਲੀ ਲਾਈਨ\n\nਦੂਜੀ   ਲਾਈਨ\n", language: "pa" });
@@ -32,4 +33,10 @@ test("Word export preserves safe rich marks and block spacing", async () => {
   assert.match(document, /<w:jc w:val="center"\/>/);
   assert.match(document, /<w:vertAlign w:val="superscript"\/>/);
   assert.match(document, /SHA-256 content checksum/);
+});
+
+test("author PDF export builds a paginated PDF from multilingual poem blocks", async () => {
+  const bytes = await poemPdf({ title: "Poetry", author: "Simran", content: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nदो पंक्तियाँ", language: "pa", document: { type: "doc", content: [{ type: "paragraph", attrs: { lineSpacing: "1.5", indentLevel: 1 }, content: [{ type: "text", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" }] }, { type: "paragraph", content: [{ type: "text", text: "दो पंक्तियाँ" }] }] } });
+  assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
+  assert.ok(bytes.length > 2_000);
 });

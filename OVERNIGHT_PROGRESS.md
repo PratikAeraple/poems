@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last pushed checkpoint: `50966e6` (`main`; full CI `53157238728` passed, including Chromium/Firefox/WebKit tests for editor formatting, public reading controls, stale-edit protection, and revision restore.)
+Current source tip at last pushed checkpoint: `283135d` (`main`; CI `53158120995` is running its cross-browser export check. The next local batch adds an individual author-only PDF export and is not yet committed.)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -59,8 +59,9 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TODO] Poetry card templates/editor and verified PNG/JPEG export.
 - [IMPLEMENTED] Admin-only individual TXT/Markdown/JSON poem downloads, private/no-store API, structured rich JSON, Unicode/line break preservation and SHA-256 plain text revision checksum; local tests pass, and CI run `53072848861` passed browser authorization and download assertions in all three browser projects.
-- [TESTED] Admin-only Word DOCX export packages Unicode, blank lines, validated rich marks and bounded block styles, RTL metadata, and a content checksum. Unit and route E2E coverage is added; local lint/typecheck, 48 unit tests, build and audit pass. Full cross-browser CI is pending for this batch.
-- [TODO] PDF/ZIP bulk archive and complete manuscript generator.
+- [IN PROGRESS] Admin-only Word DOCX export packages Unicode, blank lines, validated rich marks and bounded block styles, RTL metadata, and a content checksum. Local lint/typecheck, 48 unit tests, build and audit pass; CI `53158120995` is at browser tests.
+- [IN PROGRESS] Individual author-only paginated PDF export uses existing PDFKit with Unicode font selection, stanza layout, authorization and private/no-store delivery. Local lint/typecheck and 49 unit tests pass; production build and browser CI are pending.
+- [TODO] ZIP bulk archive and complete manuscript generator.
 - [TODO] Book projects, ordering, print layout and validated PDF/DOCX/EPUB exports.
 
 ## Phase 9 — security, operations, and quality
