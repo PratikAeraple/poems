@@ -13,6 +13,10 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   const registration = await page.request.post("/api/readers/register", { headers: { origin }, data: { email: `reader-${Date.now()}@example.invalid`, displayName: "Synthetic Reader", password: "test-reader-password-123!" } });
   expect(registration.status()).toBe(503);
   expect(await registration.json()).toMatchObject({ error: "reader_registration_unavailable" });
+  const crossOriginProfile = await page.request.patch("/api/readers/me", { headers: { origin: "https://attacker.invalid" }, data: { displayName: "Changed from elsewhere" } });
+  expect(crossOriginProfile.status()).toBe(403);
+  const anonymousProfile = await page.request.patch("/api/readers/me", { headers: { origin }, data: { displayName: "No account" } });
+  expect(anonymousProfile.status()).toBe(401);
   const reset = await page.request.post("/api/readers/reset", { headers: { origin }, data: { email: "reader-test@example.invalid" } });
   expect(reset.status()).toBe(202);
   expect(await reset.json()).toMatchObject({ submitted: true });
@@ -23,6 +27,12 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { name: "Hello, Synthetic Reader." })).toBeVisible();
+  const invalidProfile = await page.request.patch("/api/readers/me", { headers: { origin }, data: { displayName: "\u0000" } });
+  expect(invalidProfile.status()).toBe(400);
+  await page.getByLabel("Display name").fill("Reader with a new name");
+  await page.getByRole("button", { name: "Save display name" }).click();
+  await expect(page.locator(".account-profile [role=status]")).toContainText("display name was updated");
+  await expect(page.getByRole("heading", { name: "Hello, Reader with a new name." })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   const favouriteButton = page.locator(".reader-favourite-control button");
   if (await favouriteButton.getAttribute("aria-pressed") === "true") await favouriteButton.click();

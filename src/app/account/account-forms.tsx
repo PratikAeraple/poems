@@ -70,6 +70,27 @@ export function ReaderSignOut() {
   return <div><button type="button" className="button secondary" onClick={signOut}>Sign out</button><span role="status">{error}</span></div>;
 }
 
+export function ReaderProfileForm({ initialDisplayName }: { initialDisplayName: string }) {
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState(initialDisplayName);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/readers/me", { method: "PATCH", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ displayName }) });
+      if (!response.ok) throw new Error("save failed");
+      const result = await response.json() as { displayName: string };
+      setDisplayName(result.displayName);
+      setMessage("Your display name was updated.");
+      router.refresh();
+    } catch { setMessage("Your display name could not be updated. Please retry."); }
+    finally { setBusy(false); }
+  }
+  return <form className="account-form" onSubmit={save}><label htmlFor="readerDisplayName">Display name<input id="readerDisplayName" name="displayName" autoComplete="nickname" maxLength={80} required value={displayName} onChange={(event) => { setDisplayName(event.target.value); setMessage(""); }} /></label><button className="button secondary" type="submit" disabled={busy || displayName.trim() === initialDisplayName}>{busy ? "Saving…" : "Save display name"}</button><p role="status">{message}</p></form>;
+}
+
 export function DeleteReaderAccount() {
   const router = useRouter();
   const [error, setError] = useState("");

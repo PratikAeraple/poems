@@ -4,8 +4,9 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Active source-only goal checkpoint — 2027-01-01
 
-- Current pushed source is `7c786ee` (`main`). CI `53210292137` passed the account deletion and nested comment workflows across Chromium, Firefox, and WebKit, as well as migration and production-image smoke. CI `53209947766` caught stale E2E assumptions around a previously published fixture and duplicate retained comments; both assertions are being corrected without changing product behavior.
-- Analytics comparison source now covers archived-aware poem views, active-reading seconds, and completion estimates. Local lint/typecheck, 91 unit tests, shell checks, dependency audit, and production build pass. CI `53210952773` is running the isolated database and browser checks.
+- Current pushed source is `b366965` (`main`). CI `53210292137` passed account deletion and nested-comment workflows across Chromium, Firefox, and WebKit, plus migration and production-image smoke. CI `53209947766` revealed only stale E2E assumptions about a previously published fixture and multiple retained synthetic comments; browser assertions were corrected without changing product behavior.
+- Commit `7c786ee` adds archive-aware comparison for poem views, active-reading seconds, and completion estimates. CI `53210952773` is running migration, browser, and image checks.
+- Local uncommitted Phase 7 work adds reader self-service display-name editing with same-origin and active verified-session enforcement. E2E includes invalid and successful updates; lint, typecheck, 91 unit tests, and production build pass. CI will run after commit.
 - Continue source-only work; do not run production deployment. Owner will use the release script after this development goal is complete.
 
 ## Current source checkpoint — 2027-01-01

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { DeleteReaderAccount, ReaderSignOut } from "./account-forms";
+import { DeleteReaderAccount, ReaderProfileForm, ReaderSignOut } from "./account-forms";
 import { currentReader } from "@/lib/reader-auth";
 import { db } from "@/lib/db";
 import { publicPoemWhere } from "@/lib/poems";
@@ -13,5 +13,5 @@ export default async function ReaderAccountPage() {
   const reader = await currentReader();
   if (!reader) redirect("/account/login");
   const favourites = await db.readerFavourite.findMany({ where: { readerId: reader.id, poem: publicPoemWhere }, orderBy: { createdAt: "desc" }, take: 100, select: { poem: { select: { title: true, slug: true, excerpt: true } }, createdAt: true } });
-  return <div className="shell"><SiteHeader /><main className="account-page"><p className="eyebrow">Your reading list</p><h1>Hello, {reader.displayName}.</h1><p>Your account is separate from administrator access. Only public poems can be saved here.</p><ReaderSignOut /><section className="account-favourites"><h2>Saved poems</h2>{favourites.length ? <ul>{favourites.map(({ poem }) => <li key={poem.slug}><Link href={`/poems/${poem.slug}`}>{poem.title}</Link>{poem.excerpt ? <p>{poem.excerpt}</p> : null}</li>)}</ul> : <p>No saved poems yet. You can save one from any public poem.</p>}</section><section className="account-delete"><h2>Account data</h2><p>Deleting your reader account removes its saved-poem list and signs out all sessions. Existing public comments and guestbook entries are not automatically removed because they are moderated records.</p><DeleteReaderAccount /></section></main><SiteFooter /></div>;
+  return <div className="shell"><SiteHeader /><main className="account-page"><p className="eyebrow">Your reading list</p><h1>Hello, {reader.displayName}.</h1><p>Your account is separate from administrator access. Only public poems can be saved here.</p><ReaderSignOut /><section className="account-favourites"><h2>Saved poems</h2>{favourites.length ? <ul>{favourites.map(({ poem }) => <li key={poem.slug}><Link href={`/poems/${poem.slug}`}>{poem.title}</Link>{poem.excerpt ? <p>{poem.excerpt}</p> : null}</li>)}</ul> : <p>No saved poems yet. You can save one from any public poem.</p>}</section><section className="account-profile"><h2>Profile</h2><p>Your display name appears in your reading account. It does not change earlier comments or guestbook entries.</p><ReaderProfileForm initialDisplayName={reader.displayName} /></section><section className="account-delete"><h2>Account data</h2><p>Deleting your reader account removes its saved-poem list and signs out all sessions. Existing public comments and guestbook entries are not automatically removed because they are moderated records.</p><DeleteReaderAccount /></section></main><SiteFooter /></div>;
 }

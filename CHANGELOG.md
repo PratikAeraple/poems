@@ -5,6 +5,7 @@
 - Added a regression that rejects an orphaned pending comment reply if its parent is no longer approved. The test uses isolated browser throttle state while leaving the anti-abuse policy unchanged (`17e2958`).
 - Expanded analytics period comparisons with archived-aware poem views, active reading time, and completion estimates. Added synthetic isolated daily-archive coverage for the previous-period completion calculation; full cross-browser CI is pending.
 - Corrected browser regression selectors for previously published synthetic poems and multiple retained comment fixtures; no public random-selection behavior change was needed. CI `53210292137` passed the orphaned-reply test across all three engines and the production-image smoke.
+- Added reader self-service display-name editing with same-origin and verified-session checks, strict input bounds, and browser coverage for denied and successful updates. Cross-browser CI is pending.
 
 ## Unreleased — source-only continuation
 - Added optional, isolated reader account authentication, private saved-poem lists, email verification and password-reset flows that fail closed until SMTP is configured, account deletion, session revocation, and scheduler cleanup. Added reader-account browser regression coverage and an additive Prisma migration. Validation/CI pending.
