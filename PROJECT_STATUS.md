@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `dd1857e` (`main`); GitHub Actions `53196816182` is still running. The prior notification run failed in the existing book E2E because its rename button locator matched both chapter forms; the local correction now uses exact accessible-name matching, and lint/typecheck pass. Admin notifications remain additive and private, with generic transaction-backed delivery, per-admin read state, and scheduler retention. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `ecdc3f9` (`main`); Actions `53197087199` failed in the book E2E because two chapter rename forms share the same exact button label. The local fix scopes the locator to the edited form. This source batch also adds validated heading font and default line-spacing preferences with backward-compatible defaults, live previews, and regression coverage. Local lint, typecheck, 83 unit tests, production build, audit, and diff checks pass; the combined source/test changes await push and CI. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

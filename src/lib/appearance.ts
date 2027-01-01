@@ -13,6 +13,8 @@ export const appearanceSchema = z.object({
   readingWidth: z.coerce.number().int().min(560).max(1100),
   siteWidth: z.coerce.number().int().min(900).max(1600),
   readingFont: z.enum(["Georgia", "Lora", "Cormorant Garamond", "EB Garamond", "system-serif"]),
+  headingFont: z.enum(["Georgia", "Lora", "Cormorant Garamond", "EB Garamond", "Libre Baskerville", "Playfair Display"]).default("Cormorant Garamond"),
+  readingLineHeight: z.coerce.number().min(1.5).max(2.4).default(1.85),
   bodyFont: z.enum(["system", "Arial", "Verdana"]),
   defaultTheme: z.enum(["system", "light", "dark"]),
 });
@@ -20,7 +22,7 @@ export type SiteAppearance = z.infer<typeof appearanceSchema>;
 export const defaultAppearance: SiteAppearance = {
   light: { paper: "#f8f5ef", surface: "#fcfaf6", ink: "#262421", muted: "#766f67", line: "#e8dfd1", accent: "#733d46", accentSoft: "#efe3e1" },
   dark: { paper: "#151514", surface: "#1c1b19", ink: "#f0ebe3", muted: "#aaa39a", line: "#34312c", accent: "#d8a5a9", accentSoft: "#302426" },
-  readingWidth: 750, siteWidth: 1120, readingFont: "Georgia", bodyFont: "system", defaultTheme: "system",
+  readingWidth: 750, siteWidth: 1120, readingFont: "Georgia", headingFont: "Cormorant Garamond", readingLineHeight: 1.85, bodyFont: "system", defaultTheme: "system",
 };
 
 export function parseAppearance(value: unknown) { return appearanceSchema.safeParse(value); }
@@ -38,5 +40,5 @@ export function appearanceStyles(appearance: SiteAppearance): string {
   };
   const readingFont = appearance.readingFont === "system-serif" ? "ui-serif,Georgia,serif" : `"${appearance.readingFont}",Georgia,serif`;
   const bodyFont = appearance.bodyFont === "system" ? "ui-sans-serif,system-ui,sans-serif" : `"${appearance.bodyFont}",sans-serif`;
-  return `${theme("light")}${theme("dark")}:root{--reading-width:${appearance.readingWidth}px;--site-width:${appearance.siteWidth}px;--reading-font:${readingFont};--site-font:${bodyFont}}`;
+  return `${theme("light")}${theme("dark")}:root{--reading-width:${appearance.readingWidth}px;--site-width:${appearance.siteWidth}px;--reading-font:${readingFont};--heading-font:"${appearance.headingFont}",Georgia,serif;--reading-line-height:${appearance.readingLineHeight};--site-font:${bodyFont}}`;
 }

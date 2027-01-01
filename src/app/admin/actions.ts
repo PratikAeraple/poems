@@ -382,7 +382,7 @@ export async function updateAppearanceAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
   const colors = (mode: "light" | "dark") => Object.fromEntries(["paper", "surface", "ink", "muted", "line", "accent", "accentSoft"].map((key) => [key, formData.get(`${mode}.${key}`)]));
-  const parsed = parseAppearance({ light: colors("light"), dark: colors("dark"), readingWidth: formData.get("readingWidth"), siteWidth: formData.get("siteWidth"), readingFont: formData.get("readingFont"), bodyFont: formData.get("bodyFont"), defaultTheme: formData.get("defaultTheme") });
+  const parsed = parseAppearance({ light: colors("light"), dark: colors("dark"), readingWidth: formData.get("readingWidth"), siteWidth: formData.get("siteWidth"), readingFont: formData.get("readingFont"), headingFont: formData.get("headingFont"), readingLineHeight: formData.get("readingLineHeight"), bodyFont: formData.get("bodyFont"), defaultTheme: formData.get("defaultTheme") });
   if (!parsed.success) redirect("/admin/settings?appearanceError=invalid");
   await db.$transaction(async (tx) => {
     await tx.siteSetting.upsert({ where: { key: "site-appearance" }, create: { key: "site-appearance", value: parsed.data }, update: { value: parsed.data } });

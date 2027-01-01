@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `dd1857e` (`main`). CI `53195201392` passed the cross-browser suite for writer/analytics work. CI `53196816182` is validating admin notifications and the mobile popover. I found one remaining stale chapter locator in the E2E workflow after the rename form gained a second matching button; an exact accessible-name selector correction is local and lint/typecheck clean. Production is owner-deployed and unchanged.
+Current pushed source tip: `dd1857e` (`main`). CI `53195201392` passed the cross-browser suite for writer/analytics work. CI `53196816182` failed because both chapter forms use the same exact button text; run `53197087199` confirmed the ambiguity. The locator is now scoped to the chapter form. Added database-backed heading typeface and default poem line-spacing controls with safe defaults for older stored settings, live previews, and unit/browser coverage. Local lint, typecheck, 83 unit tests, production build, dependency audit, and diff checks pass. Fresh cross-browser CI is pending. Production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -263,3 +263,10 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] CI `53195657019` exposed an E2E label collision between the existing chapter title creation field and the new chapter rename field; the creation locator is now exact. The latest local schema validation, lint, typecheck, 82 unit tests, build, and dependency audit pass for notification/export/book work. CI run `53195910544` additionally showed the same stale chapter locator; new run pending.
 - [IN PROGRESS] Notification E2E now also opens the inbox popover at a 390px viewport and asserts it stays within the screen. Updated lint and typecheck pass; a follow-up CI run is pending.
 - [TESTED] CI `53193467981` passed all browser projects, including the corrected explicit-range superscript/subscript workflow and cross-browser writer font/toolbar assertions. Latest pushed source at that result was `a2c9956`.
+
+
+### Appearance customization follow-up — 2027-01-01
+
+- Added safe administrator preferences for the public editorial heading typeface and default poem line spacing. Values are enum/bounds validated before CSS variables are generated; existing appearance JSON receives safe default values without a database migration. Both light/dark previews update immediately, and the global public heading/poem styles consume saved values.
+- Unit tests cover saved-value generation, older-record compatibility, and invalid CSS/font/spacing rejection. Chromium E2E covers live preview and save/reload. Local lint, typecheck, 83 unit tests, build, audit, and diff checks pass; browser/CI verification is pending.
+- Corrected book chapter rename E2E to scope the duplicate button label to the edited chapter form after CI runs `53196529245`, `53196816182`, and `53197087199` exposed the duplicate-label issue.

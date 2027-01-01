@@ -33,7 +33,8 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.getByRole("button", { name: "Move chapter", exact: true }).click();
   await expect(page.getByText("This chapter is empty.")).toHaveCount(1);
   await page.getByLabel("Chapter title Letters never sent").fill("Letters to remember");
-  await page.getByRole("button", { name: "Rename chapter", exact: true }).click();
+  const renameChapter = page.locator("form.inline-form").filter({ has: page.getByLabel("Chapter title Letters never sent") });
+  await renameChapter.getByRole("button", { name: "Rename chapter", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Letters to remember" })).toBeVisible();
   await page.getByRole("button", { name: "Move chapter Letters to remember up" }).click();
   await expect(page.locator(".book-section h4").first()).toHaveText("Letters to remember");

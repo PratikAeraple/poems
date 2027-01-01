@@ -11,10 +11,26 @@ test("appearance settings accept bounded colors, fonts, widths, and explicit the
   assert.match(styles, /--reading-width:880px/);
   assert.match(styles, /--site-width:1280px/);
   assert.match(styles, /--reading-font:"Georgia",Georgia,serif/);
+  assert.match(styles, /--heading-font:"Cormorant Garamond",Georgia,serif/);
+  assert.match(styles, /--reading-line-height:1\.85/);
+});
+
+test("older saved appearance records receive safe typography defaults", () => {
+  const olderAppearance = { ...defaultAppearance } as Partial<typeof defaultAppearance>;
+  delete olderAppearance.headingFont;
+  delete olderAppearance.readingLineHeight;
+  const parsed = parseAppearance(olderAppearance);
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.equal(parsed.data.headingFont, "Cormorant Garamond");
+    assert.equal(parsed.data.readingLineHeight, 1.85);
+  }
 });
 
 test("appearance input rejects CSS injection, unsupported font names, and out-of-range widths", () => {
   assert.equal(parseAppearance({ ...defaultAppearance, light: { ...defaultAppearance.light, paper: "red;url(https://example.invalid)" } }).success, false);
   assert.equal(parseAppearance({ ...defaultAppearance, readingFont: "url(javascript:alert(1))" }).success, false);
+  assert.equal(parseAppearance({ ...defaultAppearance, headingFont: "url(javascript:alert(1))" }).success, false);
+  assert.equal(parseAppearance({ ...defaultAppearance, readingLineHeight: "7" }).success, false);
   assert.equal(parseAppearance({ ...defaultAppearance, siteWidth: "5000" }).success, false);
 });

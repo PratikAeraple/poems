@@ -298,6 +298,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: "Theme and reading layout" })).toBeVisible();
   await expect(page.getByText("LIVE LIGHT PREVIEW")).toBeVisible();
   if (test.info().project.name === "chromium") {
+    await page.getByLabel("Editorial heading typeface").selectOption("Playfair Display");
+    await page.getByLabel("Default poem line spacing").selectOption("2");
+    await expect(page.locator(".appearance-preview-grid section").first().locator("h3")).toHaveCSS("font-family", /Playfair Display/);
+    await expect(page.locator(".appearance-preview-grid section").first().locator("p")).toHaveCSS("line-height", "24px");
     await page.locator('input[name="light.accent"]').evaluate((node) => {
       const input = node as HTMLInputElement;
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "#2266cc");
@@ -309,6 +313,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.getByRole("status")).toContainText("Appearance saved");
     await page.reload();
     await expect(page.locator('input[name="light.accent"]')).toHaveValue("#2266cc");
+    await expect(page.getByLabel("Editorial heading typeface")).toHaveValue("Playfair Display");
+    await expect(page.locator("body")).toHaveCSS("--heading-font", /Playfair Display/);
+    await expect(page.locator("body")).toHaveCSS("--reading-line-height", "2");
   }
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);
