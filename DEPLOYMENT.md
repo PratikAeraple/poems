@@ -22,7 +22,7 @@ cd /home/pratikaeraple/projects/poems
 sudo ./scripts/deploy.sh
 ```
 
-It builds an immutable source-tagged image, checks the existing Tunnel network, starts PostgreSQL, applies Prisma migrations, starts the app and scheduler, and verifies both the DB-backed app health and worker heartbeat. It creates an encrypted database snapshot, restores it to an isolated temporary database, and only then enables the daily systemd timer. It never changes the Cloudflare route.
+It checks Git status and revision as the normal checkout owner (even when invoked through sudo), builds an immutable source-tagged image, checks the existing Tunnel network, starts PostgreSQL, applies Prisma migrations, starts the app and scheduler, and verifies both the DB-backed app health and worker heartbeat. It creates an encrypted database snapshot, restores it to an isolated temporary database, and only then enables the daily systemd timer. It never changes the Cloudflare route.
 
 If a database has no administrator, initialize the first Owner interactively in the app container:
 

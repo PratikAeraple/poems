@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current source tip at last update: `1d54a07` (`main`; more verified work is being pushed)
+Current source tip at last update: `ce94660` (`main`; operational hardening batch is now being prepared)
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -21,14 +21,14 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ## Phase 4 — protection and copyright
 
 - [TESTED] Existing scoped public poem selection/copy/drag/print deterrence and a basic author watermark; safe renderer and existing protection tests.
-- [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; latest CI is pending.
+- [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; E2E/settings CI run `53071675262` passed across Chromium, Firefox, and WebKit.
 - [TODO] Per-poem overrides, audited observable events, print notice verification, anti-scraping thresholds and protection event management UI.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
 
 ## Phase 5 — writing studio
 
 - [TESTED] Structured allowlisted Tiptap JSON, legacy text compatibility, Unicode/RTL, local Devanagari/Gurmukhi/Nastaliq fonts; existing safe-rendering tests.
-- [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass, browser assertion is in CI.
+- [IMPLEMENTED] Unicode-aware live words, characters, stanza and estimated reading-minute counts in the writing studio; local unit tests pass; CI run `53071892701` passed across Chromium, Firefox, and WebKit.
 - [TODO] Editor tool groups, formatting extensions, find/replace, outline, mobile panels, preview modes, recovery, revision comparison/restore and concurrent edit conflict handling.
 
 ## Phase 6 — website and customization

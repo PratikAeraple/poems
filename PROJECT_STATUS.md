@@ -62,3 +62,4 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Remaining priorities: trusted ingress boundary for client IP/location (currently not trusted/enabled), detailed visitor/session pages and verified geographic data, remaining reader/engagement/media/publishing features, broader test and release automation. Production deployment was not attempted.
 
 - Additional overnight source work: administrator-configurable, audited protection settings scoped to public poems; Unicode-aware editor word/character/stanza/read-time counts; retained visitor totals now include all retained sessions rather than only the latest 50. No production deployment was attempted.
+- CI verified the configurable protection round-trip across all 3 browser engines (run `53071675262`) and Unicode writing statistics/visitor summaries plus all existing E2E checks (run `53071892701`).

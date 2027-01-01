@@ -36,6 +36,7 @@ jobs:
       - run: npx prisma generate
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:shell
       - run: npm run test:unit
       - run: npx prisma migrate deploy
       - run: npm audit --audit-level=high

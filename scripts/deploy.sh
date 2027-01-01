@@ -3,9 +3,14 @@ set -euo pipefail
 umask 077
 ROOT=/opt/poems
 SOURCE=$(pwd -P)
-git_safe=(git -C "$SOURCE" -c "safe.directory=$SOURCE")
-REVISION=$("${git_safe[@]}" rev-parse HEAD)
-[[ -z $("${git_safe[@]}" status --porcelain) ]] || { echo 'Refusing a dirty deployment checkout.' >&2; exit 1; }
+if [[ $EUID -eq 0 ]]; then
+  [[ -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]] || { echo 'Run this through sudo from the normal repository owner account.' >&2; exit 1; }
+  owner_git=(runuser -u "$SUDO_USER" -- git -C "$SOURCE")
+else
+  owner_git=(git -C "$SOURCE")
+fi
+REVISION=$("${owner_git[@]}" rev-parse HEAD)
+[[ -z $("${owner_git[@]}" status --porcelain) ]] || { echo 'Refusing a dirty deployment checkout.' >&2; exit 1; }
 [[ -f "$ROOT/config/compose.env" && -f "$ROOT/config/app.env" && -f "$ROOT/config/backup.key" ]] || { echo 'Host configuration is incomplete; run install-host.sh first.' >&2; exit 1; }
 [[ -L "$ROOT/current" && -d "$ROOT/current" ]] || { echo 'Expected /opt/poems/current release symlink is missing.' >&2; exit 1; }
 docker network inspect brutehost-platform_tunnel_ingress >/dev/null || { echo 'Existing private Tunnel ingress network is unavailable.' >&2; exit 1; }
