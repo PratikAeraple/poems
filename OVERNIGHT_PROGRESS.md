@@ -26,7 +26,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED] Global administrator-configurable Standard/Strict/Maximum/Custom policy, bounded watermark settings, audited saves, public renderer integration, configurable warnings and isolated browser round-trip coverage. Local unit/build checks passed; E2E/settings CI run `53071675262` passed across Chromium, Firefox, and WebKit.
 - [IN PROGRESS] Additive per-poem protection override JSON, audited server action, inherit/custom controls, public renderer merge, and unit/browser tests are implemented. CI `53150648759` caught an existing random-poem assertion that omitted new synthetic public fixture slugs; the assertion now includes all seeded fixture choices. The current CI rerun must verify migration and override round-trip.
 - [IN PROGRESS] Consented, same-origin, deduplicated protection interaction event capture (`copy`, `cut`, context menu, drag, print/save shortcuts) stores only event type and poem/page association; owner can disable event logging separately from deterrence. Dashboard engagement view includes the measured event counts and disclosure. E2E coverage and local checks are in progress; no clipboard or selected text is sent.
-- [TODO] Print notice verification, anti-scraping thresholds and a detailed protection event management UI.
+- [IN PROGRESS] Live watermark configuration preview now reflects text, opacity, angle, and enabled state; browser coverage checks initial rendering. Print notice verification, anti-scraping thresholds, and a detailed protection event management UI remain.
 - [BLOCKED] Session-associated watermarks must not be enabled without respecting analytics consent and clear disclosure.
 
 ## Phase 5 — writing studio

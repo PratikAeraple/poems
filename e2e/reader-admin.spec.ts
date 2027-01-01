@@ -91,14 +91,22 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/settings/content-protection");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Content protection");
   await expect(page.getByLabel("Watermark text")).toHaveValue("© {author} · poems.brutehack.com");
+  await expect(page.getByRole("img", { name: "Watermark preview: © Simran · poems.brutehack.com" })).toBeVisible();
+  await expect(page.getByLabel("Record consented protection interactions")).toBeChecked();
   await expect(page.getByLabel("Restrict text selection")).toBeChecked();
   if (test.info().project.name === "chromium") {
     await page.getByLabel("Copy warning").fill("CI protection settings round trip.");
+    await page.getByLabel("Watermark text").fill("© {author} · browser preview test");
+    await expect(page.getByRole("img", { name: "Watermark preview: © Simran · browser preview test" })).toBeVisible();
+    await page.getByLabel("Watermark text").fill("© {author} · poems.brutehack.com");
+    await page.getByLabel("Record consented protection interactions").uncheck();
     await page.getByRole("button", { name: "Save protection settings" }).click();
     await expect(page.getByRole("status")).toContainText("saved");
     await page.reload();
     await expect(page.getByLabel("Copy warning")).toHaveValue("CI protection settings round trip.");
+    await expect(page.getByLabel("Record consented protection interactions")).not.toBeChecked();
     await page.getByLabel("Protection preset").selectOption("maximum");
+    await page.getByLabel("Record consented protection interactions").check();
     await page.getByRole("button", { name: "Save protection settings" }).click();
     await expect(page.getByRole("status")).toContainText("saved");
   }
