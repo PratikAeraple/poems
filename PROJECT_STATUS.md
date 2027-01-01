@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `8b0e08c` (`main`); GitHub Actions `53196529245` is pending. The previous book-project CI failed only because the chapter-creation label became ambiguous after the rename field was added; the test now uses exact matching. Notifications use an additive table, transactional generic notices, per-admin mark-read controls, and worker retention cleanup. Local lint/typecheck, schema validation, 82 unit tests, production build, and dependency audit pass. A responsive 390px notification-popover assertion is in the next source patch. Production remains untouched; deployment is owner-operated.
+Latest pushed revision: `dd1857e` (`main`); GitHub Actions `53196816182` is still running. The prior notification run failed in the existing book E2E because its rename button locator matched both chapter forms; the local correction now uses exact accessible-name matching, and lint/typecheck pass. Admin notifications remain additive and private, with generic transaction-backed delivery, per-admin read state, and scheduler retention. Production remains untouched; deployment is owner-operated.
 
 ## Latest continuation note — 2027-01-01
 

@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `a2c9956` (`main`). CI `53193467981` passed lint, typecheck, unit/migration/build/audit, and the cross-browser suite; this validates the prior privacy, editor-selection, and analytics scroll milestone work. The current local table editor batch passes lint, typecheck, 80 unit tests, production build, dependency audit, and diff checks; browser verification awaits Actions. Production is owner-deployed and unchanged.
+Current pushed source tip: `dd1857e` (`main`). CI `53195201392` passed the cross-browser suite for writer/analytics work. CI `53196816182` is validating admin notifications and the mobile popover. I found one remaining stale chapter locator in the E2E workflow after the rename form gained a second matching button; an exact accessible-name selector correction is local and lint/typecheck clean. Production is owner-deployed and unchanged.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
