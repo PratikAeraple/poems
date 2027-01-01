@@ -130,7 +130,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await publishedPoemRow.getByRole("link", { name: "Analytics" }).click();
   await expect(page).toHaveURL(/\/admin\/analytics\/poems\/[a-z0-9]+$/);
   await expect(page.getByRole("heading", { name: "Estimated reading funnel" })).toBeVisible();
-  await page.getByLabel("Reporting period").selectOption("week");
+  await page.locator("#poem-range").selectOption("week");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/range=week/);
   await page.goto("/admin/users");
