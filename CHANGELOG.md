@@ -91,3 +91,4 @@
 - Added an escaped, dynamic RSS feed for published/indexable public poems; feed items include explicit excerpts only, never full poem bodies.
 - Fixed the writing preview E2E interaction by closing the expanded sticky mobile toolbar before testing controls below it; serialized browser projects over the shared CI database to avoid guestbook moderation fixture races.
 - Added an authenticated poetry-card studio with ten starter looks, multilingual typeface choices, local background handling, adjustable output dimensions, editable colours/alignment, optional copyright attribution, PNG/JPEG downloads, and browser-local named custom templates.
+- Added administrator-managed light/dark appearance palettes, safe typography and content widths, a live preview, saved system/light/dark default, audited DB settings, and runtime CSS variables without migrations.

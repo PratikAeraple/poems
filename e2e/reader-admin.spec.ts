@@ -220,7 +220,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.getByText(/current detailed-record policy is 120 days/i)).toBeVisible();
   }
   await page.goto("/admin/publishing/cards");
-  await expect(page.getByRole("heading", { name: "Poetry cards" })).toBeVisible();
+  await expect(page.locator(".admin-page-title h2")).toHaveText("Poetry cards");
   await expect(page.getByLabel("Template").locator("option")).toHaveCount(10);
   await page.getByLabel("Poem").selectOption({ label: "A Synthetic Test Poem" });
   await expect(page.locator("canvas[aria-label^='A Synthetic Test Poem']")).toBeVisible();
@@ -232,6 +232,17 @@ test("administrator authentication, responsive shell and draft publishing workfl
     const pngDownload = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download PNG" }).click();
     expect((await pngDownload).suggestedFilename()).toMatch(/\.png$/);
+  }
+  await page.goto("/admin/settings");
+  await expect(page.getByRole("heading", { name: "Theme and reading layout" })).toBeVisible();
+  await expect(page.getByText("LIVE LIGHT PREVIEW")).toBeVisible();
+  if (test.info().project.name === "chromium") {
+    await page.locator('input[name="light.accent"]').fill("#2266cc");
+    await expect(page.locator(".appearance-preview-grid section").first()).toHaveCSS("color", "rgb(34, 102, 204)");
+    await page.getByRole("button", { name: "Save appearance" }).click();
+    await expect(page.getByRole("status")).toContainText("Appearance saved");
+    await page.reload();
+    await expect(page.locator('input[name="light.accent"]')).toHaveValue("#2266cc");
   }
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);

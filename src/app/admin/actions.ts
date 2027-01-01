@@ -13,6 +13,7 @@ import { decryptSecret, hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
 import { parseBranding } from "@/lib/branding";
 import { getSiteBranding } from "@/lib/branding";
+import { parseAppearance } from "@/lib/appearance";
 import { parseContentProtection, parsePoemProtectionOverride } from "@/lib/content-protection";
 import { parseRichDocument, plainTextFromRich } from "@/lib/rich-content";
 import { cookies, headers } from "next/headers";
@@ -331,6 +332,21 @@ export async function updateBrandingAction(formData: FormData) {
   revalidatePath("/admin", "layout");
   revalidatePath("/manifest.webmanifest");
   redirect("/admin/settings?saved=1");
+}
+
+export async function updateAppearanceAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const colors = (mode: "light" | "dark") => Object.fromEntries(["paper", "surface", "ink", "muted", "line", "accent", "accentSoft"].map((key) => [key, formData.get(`${mode}.${key}`)]));
+  const parsed = parseAppearance({ light: colors("light"), dark: colors("dark"), readingWidth: formData.get("readingWidth"), siteWidth: formData.get("siteWidth"), readingFont: formData.get("readingFont"), bodyFont: formData.get("bodyFont"), defaultTheme: formData.get("defaultTheme") });
+  if (!parsed.success) redirect("/admin/settings?appearanceError=invalid");
+  await db.$transaction(async (tx) => {
+    await tx.siteSetting.upsert({ where: { key: "site-appearance" }, create: { key: "site-appearance", value: parsed.data }, update: { value: parsed.data } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "site.appearance_update", resource: "site-setting", resourceId: "site-appearance" } });
+  });
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+  redirect("/admin/settings?appearanceSaved=1");
 }
 
 export async function updateContentProtectionAction(formData: FormData) {

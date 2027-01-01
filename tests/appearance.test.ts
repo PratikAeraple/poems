@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { appearanceStyles, defaultAppearance, parseAppearance } from "../src/lib/appearance";
+
+test("appearance settings accept bounded colors, fonts, widths, and explicit theme preference", () => {
+  const parsed = parseAppearance({ ...defaultAppearance, readingWidth: "880", siteWidth: "1280", defaultTheme: "dark" });
+  assert.equal(parsed.success, true);
+  if (!parsed.success) return;
+  const styles = appearanceStyles(parsed.data);
+  assert.match(styles, /:root\[data-theme="light"\]/);
+  assert.match(styles, /--reading-width:880px/);
+  assert.match(styles, /--site-width:1280px/);
+  assert.match(styles, /--reading-font:"Georgia",Georgia,serif/);
+});
+
+test("appearance input rejects CSS injection, unsupported font names, and out-of-range widths", () => {
+  assert.equal(parseAppearance({ ...defaultAppearance, light: { ...defaultAppearance.light, paper: "red;url(https://example.invalid)" } }).success, false);
+  assert.equal(parseAppearance({ ...defaultAppearance, readingFont: "url(javascript:alert(1))" }).success, false);
+  assert.equal(parseAppearance({ ...defaultAppearance, siteWidth: "5000" }).success, false);
+});

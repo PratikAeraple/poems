@@ -9,6 +9,7 @@ import { getSiteBranding } from "@/lib/branding";
 import { cookies } from "next/headers";
 import { AnalyticsConsent } from "@/components/analytics-consent";
 import { parseConsent } from "@/lib/analytics-security";
+import { getSiteAppearance, appearanceStyles } from "@/lib/appearance";
 
 export const dynamic = "force-dynamic";
 
@@ -26,11 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const jar = await cookies();
+  const [jar, appearance] = await Promise.all([cookies(), getSiteAppearance()]);
   const choice = parseConsent(jar.get("poems-analytics-choice")?.value);
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body>{children}<AnalyticsConsent initialChoice={choice} /></body>
+    <html lang="en" suppressHydrationWarning data-default-theme={appearance.defaultTheme} data-theme={appearance.defaultTheme === "system" ? undefined : appearance.defaultTheme}>
+      <body><style>{appearanceStyles(appearance)}</style>{children}<AnalyticsConsent initialChoice={choice} /></body>
     </html>
   );
 }

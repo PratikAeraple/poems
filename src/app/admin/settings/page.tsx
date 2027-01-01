@@ -2,15 +2,19 @@ import { AdminShell } from "@/components/admin-shell";
 import { updateBrandingAction } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteBranding } from "@/lib/branding";
+import { getSiteAppearance } from "@/lib/appearance";
+import { AppearanceEditor } from "@/components/appearance-editor";
 
 export const dynamic = "force-dynamic";
 
-export default async function AppearanceSettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
-  const [admin, branding, query] = await Promise.all([requireAdmin(), getSiteBranding(), searchParams]);
+export default async function AppearanceSettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; appearanceError?: string; appearanceSaved?: string }> }) {
+  const [admin, branding, appearance, query] = await Promise.all([requireAdmin(), getSiteBranding(), getSiteAppearance(), searchParams]);
   return <AdminShell title="Website settings" admin={admin}>
     <div className="admin-page-title"><div><p className="eyebrow">Appearance and identity</p><h2>Website branding</h2><p>These values appear on public pages and in the reader-facing copyright line.</p></div></div>
     {query.error ? <p className="form-error" role="alert">Review the fields and try again.</p> : null}
     {query.saved ? <p className="notice" role="status">Branding saved. Public page headers, footers, and metadata now use these values.</p> : null}
+    {query.appearanceError ? <p className="form-error" role="alert">The appearance settings were not saved. Check each color and selection.</p> : null}
+    {query.appearanceSaved ? <p className="notice" role="status">Appearance saved. The selected palette and reading layout are now in use.</p> : null}
     <section className="panel editor-panel">
       <form action={updateBrandingAction} className="form-stack">
         <div className="field"><label htmlFor="siteName">Website name</label><input id="siteName" name="siteName" defaultValue={branding.siteName} maxLength={80} required /><span className="field-hint">For example, Words by Simran.</span></div>
@@ -22,5 +26,6 @@ export default async function AppearanceSettingsPage({ searchParams }: { searchP
         <button className="button" type="submit">Save website identity</button>
       </form>
     </section>
+    <section className="panel appearance-settings-panel"><div className="panel-title-row"><div><h3>Theme and reading layout</h3><p>Preview both palettes, tune reading width, and choose a first-visit theme.</p></div></div><AppearanceEditor appearance={appearance} /></section>
   </AdminShell>;
 }
