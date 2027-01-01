@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import * as OTPAuth from "otpauth";
 
 test("analytics stays off until explicit consent and stops after withdrawal", async ({ page }) => {
   const protectedResponse = await page.request.get("/api/admin/analytics/live");
@@ -58,6 +59,21 @@ test("analytics stays off until explicit consent and stops after withdrawal", as
   await expect(page.locator(".print-only")).toBeVisible();
   await expect(page.locator(".print-only")).toContainText("This literary work is protected by copyright.");
   await page.emulateMedia({ media: "screen" });
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill("test-owner@example.invalid");
+  await page.getByLabel("Password").fill("not-a-production-password-123");
+  const totp = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP"), digits: 6, period: 30, algorithm: "SHA1" });
+  await page.getByLabel("Authenticator code").fill(totp.generate());
+  await page.getByRole("button", { name: "Sign in securely" }).click();
+  await page.goto("/admin/analytics/visitors");
+  const visitorProfile = page.locator('a[href^="/admin/analytics/visitors/"]').first();
+  await expect(visitorProfile).toBeVisible();
+  await visitorProfile.click();
+  await expect(page.getByRole("heading", { name: "Session history and page timeline" })).toBeVisible();
+  const sessionProfile = page.locator('a[href^="/admin/analytics/sessions/"]').first();
+  await expect(sessionProfile).toBeVisible();
+  await sessionProfile.click();
+  await expect(page.getByRole("heading", { name: "Internal page journey" })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic#analytics-preferences");
   await page.getByRole("button", { name: "Decline" }).click();
   await expect(page.getByRole("heading", { name: "A little privacy choice" })).toBeHidden();

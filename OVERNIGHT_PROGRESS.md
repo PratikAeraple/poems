@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip before this work: `1e0362c` (`main`). Action `53180586179` passed the new media library browser flow and every non-browser check, then failed at the writer test because Find/Replace had already closed the mobile toolbar; the test now centers the last verse directly and opens formatting only afterward. The mobile test correction, structured media insertion, public-media publication guard, audited media visibility guard, and encrypted media backup/restore are in the current follow-up. Local lint, typecheck, 68 unit tests, shell syntax, audit and optimized build pass; dynamic filesystem tracing warnings are gone.
+Current pushed source tip before this work: `1e0362c` (`main`). Action `53180586179` passed the new media library browser flow and every non-browser check, then failed at the writer test because Find/Replace had already closed the mobile toolbar; the test now centers the last verse directly and opens formatting only afterward. The mobile test correction and media writing integration are committed in `2ea4a54`; the media workflow CI is running. New analytics pagination and retention-aware comparison changes are local and await verification. Local lint, typecheck, 68 unit tests, shell syntax, audit and optimized build pass; dynamic filesystem tracing warnings are gone.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -168,3 +168,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Follow-up source work inserts validated media-library images into Tiptap as structured nodes, renders sanitized internal media references with alt text/captions, requires public image access before publish/schedule/revision restore, and blocks privatization while a published/scheduled poem references the image. Unit and browser tests are added; local checks and CI are pending.
 
 - Media/writer follow-up local validation: 68 unit tests pass including image-node URL sanitization and unsafe encrypted-tar link rejection; lint/typecheck/build/audit pass. Full CI is pending.
+
+- Phase 3 follow-up: visitor profiles now paginate session history rather than silently showing only the newest 50; sessions with more than 100 pages disclose the bounded display. Previous-period page/session comparisons now merge archived totals, while unique-browser comparison is withheld when retention makes it incomplete. Added unit coverage for completeness and nonnegative aggregation; full CI is pending.

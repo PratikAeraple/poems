@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 import { analyticsAggregateDayRange } from "@/lib/analytics-aggregate-dates";
+import { mergeRetainedAndArchived, uniqueComparisonIsComplete } from "@/lib/analytics-comparison";
+import { analyticsDetailRetentionDays } from "@/lib/analytics-retention";
 
 export type RangeKey = "24h" | "today" | "yesterday" | "7d" | "14d" | "30d" | "90d" | "week" | "last-week" | "month" | "last-month" | "year" | "last-year" | "all";
 
@@ -162,10 +164,19 @@ export async function analyticsComparison(from: Date | null, to: Date) {
   if (duration <= 0 || duration > 366 * 24 * 60 * 60 * 1000) return null;
   const previousFrom = new Date(from.getTime() - duration);
   const previous = { gte: previousFrom, lt: from };
-  const [visitors, sessions, pageViews] = await Promise.all([
+  const aggregateDays = analyticsAggregateDayRange(previousFrom, from);
+  const [visitors, sessions, pageViews, archived] = await Promise.all([
     db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: previous } }),
     db.analyticsSession.count({ where: { startedAt: previous } }),
     db.analyticsPageView.count({ where: { arrivedAt: previous } }),
+    db.analyticsDailyAggregate.groupBy({ by: ["kind"], where: { day: aggregateDays }, _sum: { count: true } }),
   ]);
-  return { visitors, sessions, pageViews };
+  const archivedByKind = new Map(archived.map((item) => [item.kind, Number(item._sum.count ?? BigInt(0))]));
+  const days = analyticsDetailRetentionDays((await db.analyticsSetting.findUnique({ where: { key: "detail_retention_days" }, select: { value: true } }))?.value);
+  const retentionCutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  return {
+    visitors: uniqueComparisonIsComplete(previousFrom, retentionCutoff) ? visitors : undefined,
+    sessions: mergeRetainedAndArchived(sessions, archivedByKind.get("source") ?? 0),
+    pageViews: mergeRetainedAndArchived(pageViews, archivedByKind.get("page") ?? 0),
+  };
 }
