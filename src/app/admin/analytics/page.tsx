@@ -7,7 +7,7 @@ import { AnalyticsTrendChart } from "@/components/analytics-trend-chart";
 
 export const dynamic = "force-dynamic";
 
-const ranges = [["24h", "24 hours"], ["today", "Today"], ["yesterday", "Yesterday"], ["7d", "7 days"], ["14d", "14 days"], ["30d", "30 days"], ["90d", "90 days"], ["month", "Month"], ["year", "Year"], ["all", "All time"]];
+const ranges = [["24h", "24 hours"], ["today", "Today"], ["yesterday", "Yesterday"], ["7d", "7 days"], ["14d", "14 days"], ["30d", "30 days"], ["90d", "90 days"], ["week", "This week"], ["last-week", "Previous week"], ["month", "This month"], ["last-month", "Previous month"], ["year", "This year"], ["last-year", "Previous year"], ["all", "All time"]];
 const number = (value: number) => new Intl.NumberFormat("en-CA").format(value);
 const duration = (seconds: number) => seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 

@@ -71,6 +71,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [previewLanguage, setPreviewLanguage] = useState("en");
   const [recovery, setRecovery] = useState<WritingRecovery | null>(null);
   const restoring = useRef(false);
+  const toolbarSelection = useRef<{ from: number; to: number } | null>(null);
   const [findText, setFindText] = useState("");
   const [replacementText, setReplacementText] = useState("");
   const [findMessage, setFindMessage] = useState("");
@@ -135,6 +136,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   }, [editor, storageKey]);
 
   const toggle = (action: (() => void) | undefined) => { if (action) { action(); editor?.view.focus(); } };
+  const rememberToolbarSelection = () => { if (editor) toolbarSelection.current = { from: editor.state.selection.from, to: editor.state.selection.to }; };
   if (!editor) return <div className="field"><label htmlFor="content">Writing</label><textarea id="content" name="content" defaultValue={initialText} required maxLength={60_000} dir="auto" /></div>;
   const outline: Array<{ title: string; level: number; position: number }> = [];
   editor.state.doc.descendants((node, position) => {
@@ -208,7 +210,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
     <button className="writing-mobile-toolbar-toggle" type="button" aria-controls="writing-toolbar" aria-expanded={mobileToolsOpen} onClick={() => setMobileToolsOpen((open) => !open)}>{mobileToolsOpen ? "Close formatting tools" : "Formatting tools"}<span aria-hidden="true">{mobileToolsOpen ? "−" : "+"}</span></button>
     <div id="writing-toolbar" className={`writing-toolbar${mobileToolsOpen ? " is-open" : ""}`} role="toolbar" aria-label="Writing format">
       <div className="writing-tools-group" aria-label="Text style">
-        <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onChange={(event) => editor.chain().focus().setFontFamily(event.target.value).run()}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
+        <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const selection = toolbarSelection.current; if (selection && selection.to <= editor.state.doc.content.size) editor.chain().focus().setTextSelection(selection).setFontFamily(event.target.value).run(); else editor.chain().focus().setFontFamily(event.target.value).run(); }}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
         <select aria-label="Paragraph style" value={[1, 2, 3, 4, 5, 6].find((level) => editor.isActive("heading", { level }))?.toString() ?? "p"} onChange={(event) => event.target.value === "p" ? editor.chain().focus().setParagraph().run() : editor.chain().focus().toggleHeading({ level: Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 }).run()}><option value="p">Paragraph</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={String(level)}>{level === 1 ? "Title · H1" : `Heading ${level}`}</option>)}</select>
         <select aria-label="Font size" value={editor.getAttributes("textStyle").fontSize ?? ""} onChange={(event) => event.target.value ? editor.chain().focus().setMark("textStyle", { fontSize: event.target.value }).run() : editor.chain().focus().setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run()}><option value="">Default size</option>{fontSizes.map((size) => <option key={size} value={`${size}px`}>{size} px</option>)}</select>
       </div>

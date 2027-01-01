@@ -54,6 +54,26 @@ test("analytics ranges are bounded and rolling windows use the requested UTC ins
   assert.equal(unsupported.from?.toISOString(), "2026-12-01T18:00:00.000Z");
 });
 
+test("calendar reporting windows use Toronto week, month, and year boundaries across DST", () => {
+  const now = new Date("2026-03-10T16:00:00.000Z");
+  const thisWeek = analyticsWindow("week", now);
+  assert.equal(thisWeek.label, "This week · Toronto");
+  assert.equal(thisWeek.from?.toISOString(), "2026-03-09T04:00:00.000Z");
+  const lastWeek = analyticsWindow("last-week", now);
+  assert.equal(lastWeek.from?.toISOString(), "2026-03-02T05:00:00.000Z");
+  assert.equal(lastWeek.to.toISOString(), "2026-03-09T04:00:00.000Z");
+  const thisMonth = analyticsWindow("month", now);
+  assert.equal(thisMonth.from?.toISOString(), "2026-03-01T05:00:00.000Z");
+  const lastMonth = analyticsWindow("last-month", now);
+  assert.equal(lastMonth.from?.toISOString(), "2026-02-01T05:00:00.000Z");
+  assert.equal(lastMonth.to.toISOString(), thisMonth.from?.toISOString());
+  const thisYear = analyticsWindow("year", now);
+  assert.equal(thisYear.from?.toISOString(), "2026-01-01T05:00:00.000Z");
+  const lastYear = analyticsWindow("last-year", now);
+  assert.equal(lastYear.from?.toISOString(), "2025-01-01T05:00:00.000Z");
+  assert.equal(lastYear.to.toISOString(), thisYear.from?.toISOString());
+});
+
 test("custom report days use Toronto midnight across daylight-saving changes and cap range size", () => {
   const springDay = analyticsWindow("custom", new Date("2026-03-10T12:00:00Z"), "2026-03-08", "2026-03-08");
   assert.equal(springDay.from?.toISOString(), "2026-03-08T05:00:00.000Z");

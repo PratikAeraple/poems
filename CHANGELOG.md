@@ -133,3 +133,5 @@
 - Added locally hosted editorial, sans-serif, and handwriting typefaces to the editor family picker; no font CDN requests are needed.
 - Added an accessible measured engagement chart with accurate action units and keyboard coverage; the detailed count table remains complete.
 - Fixed the media-delete browser assertion to target its specific live status region when an upload status is also present.
+- Corrected analytics week/month/year presets to use Toronto calendar periods and DST-aware local-midnight boundaries; added regression tests.
+- Preserved text selection when the editor’s native typeface selector receives focus, and stabilized cross-browser viewport measurements.

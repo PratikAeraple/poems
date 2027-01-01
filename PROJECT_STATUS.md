@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Current source checkpoint — 2027-01-01
 
-Latest pushed revision: `984c80e` (`main`); current font/editor CI run `53189973415` is in progress. The source-only continuation has pushed through self-hosted writing fonts, explicit RTL/LTR blocks and rich export preservation, campaign/analytics PDF charts, layout/browser fixes, media revision-safe deletion, manuscript tools, first-party analytics, and additional features recorded in `OVERNIGHT_PROGRESS.md`. The working tree currently contains an engagement report chart and a regression assertion for its unit labels; local lint, typecheck and 74 unit tests pass. CI-backed browser/migration checks are the release gate. Production remains untouched for owner-operated deployment.
+Latest pushed revision: `ab3e167` (`main`). CI `53190417525` passed the new engagement report browser assertion and all Chromium coverage, but Firefox failed the then-current Lora selection assertion. Current unpushed fixes preserve editor selection around the native font picker, stabilize viewport measurement, and make analytics calendar presets use DST-aware Toronto weeks/months/years. Local lint/typecheck, 75 unit tests, audit and production build pass; cross-browser CI for these fixes is pending. Production remains untouched for owner-operated deployment.
 
 ## Latest continuation note — 2027-01-01
 

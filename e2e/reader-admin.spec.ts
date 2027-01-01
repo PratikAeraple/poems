@@ -70,7 +70,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.locator(".mobile-menu summary").click();
   for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
-    await page.waitForTimeout(70);
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     const size = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     expect(size.scroll, `public horizontal overflow at ${width}px`).toBeLessThanOrEqual(size.viewport + 1);
     if ([390, 768, 1440, 2560].includes(width)) {

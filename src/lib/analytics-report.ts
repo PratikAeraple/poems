@@ -46,6 +46,21 @@ function shiftTorontoDay(dayStart: Date, amount: number) {
   return torontoDateStart(next) ?? dayStart;
 }
 
+function torontoDateText(value: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(value);
+  return `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}-${parts.find((part) => part.type === "day")?.value}`;
+}
+
+function shiftLocalDate(date: string, days: number) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+function shiftLocalMonth(date: string, months: number) {
+  const [year, month] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 10);
+}
+
 export function analyticsWindow(range: string | undefined, now = new Date(), customFrom?: string, customTo?: string): { from: Date | null; to: Date; label: string } {
   if (range === "custom") {
     const from = customFrom ? torontoDateStart(customFrom) : null;
@@ -56,6 +71,14 @@ export function analyticsWindow(range: string | undefined, now = new Date(), cus
   const key = (range ?? "30d") as RangeKey;
   const start = torontoDayStart(now);
   const day = 86_400_000;
+  const localDate = torontoDateText(now);
+  const [localYear, localMonth, localDay] = localDate.split("-").map(Number);
+  const monday = shiftLocalDate(localDate, -((new Date(Date.UTC(localYear, localMonth - 1, localDay)).getUTCDay() + 6) % 7));
+  const mondayStart = torontoDateStart(monday) ?? start;
+  const monthStart = torontoDateStart(`${localYear}-${String(localMonth).padStart(2, "0")}-01`) ?? start;
+  const previousMonthStart = torontoDateStart(shiftLocalMonth(`${localYear}-${String(localMonth).padStart(2, "0")}-01`, -1)) ?? monthStart;
+  const yearStart = torontoDateStart(`${localYear}-01-01`) ?? start;
+  const previousYearStart = torontoDateStart(`${localYear - 1}-01-01`) ?? yearStart;
   const windows: Partial<Record<RangeKey, { from: Date; to: Date; label: string }>> = {
     "24h": { from: new Date(now.getTime() - day), to: now, label: "Last 24 hours" },
     today: { from: start, to: now, label: "Today · Toronto" },
@@ -64,12 +87,12 @@ export function analyticsWindow(range: string | undefined, now = new Date(), cus
     "14d": { from: new Date(now.getTime() - 14 * day), to: now, label: "Last 14 days" },
     "30d": { from: new Date(now.getTime() - 30 * day), to: now, label: "Last 30 days" },
     "90d": { from: new Date(now.getTime() - 90 * day), to: now, label: "Last 90 days" },
-    week: { from: new Date(start.getTime() - 6 * day), to: now, label: "This week · rolling 7 days" },
-    "last-week": { from: new Date(start.getTime() - 13 * day), to: new Date(start.getTime() - 6 * day), label: "Previous week · 7 days" },
-    month: { from: new Date(start.getTime() - 30 * day), to: now, label: "This month · rolling 30 days" },
-    "last-month": { from: new Date(start.getTime() - 60 * day), to: new Date(start.getTime() - 30 * day), label: "Previous 30 days" },
-    year: { from: new Date(start.getTime() - 365 * day), to: now, label: "Last 365 days" },
-    "last-year": { from: new Date(start.getTime() - 730 * day), to: new Date(start.getTime() - 365 * day), label: "Previous 365 days" },
+    week: { from: mondayStart, to: now, label: "This week · Toronto" },
+    "last-week": { from: torontoDateStart(shiftLocalDate(monday, -7)) ?? mondayStart, to: mondayStart, label: "Previous week · Toronto" },
+    month: { from: monthStart, to: now, label: "This month · Toronto" },
+    "last-month": { from: previousMonthStart, to: monthStart, label: "Previous month · Toronto" },
+    year: { from: yearStart, to: now, label: "This year · Toronto" },
+    "last-year": { from: previousYearStart, to: yearStart, label: "Previous year · Toronto" },
     all: { from: new Date(0), to: now, label: "All recorded time" },
   };
   return windows[key] ?? { from: new Date(now.getTime() - 30 * day), to: now, label: "Last 30 days" };
