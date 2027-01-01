@@ -122,3 +122,8 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - Latest source work adds the full current-writing ZIP export with 500-record/25 MiB bounds and Unicode/rich JSON unit coverage; share analytics and comments counts are separated accurately by consent behavior. Local lint/typecheck/build/52 unit tests/audit pass; cross-browser CI pending.
 
 - The new archive batch passes local build, typecheck, lint, audit and 52 unit tests. CI currently needs to rerun the corrected cross-browser tests; the current source branch includes the corrections but is not yet CI-verified.
+
+- Phase 7: added moderated guestbook entries with `PUBLIC` or `PRIVATE` visibility. Private entries are never queried on the public route; both remain pending until admin approval. The admin moderation actions are audited without storing entry text in audit records. The new migration is additive and full CI is pending.
+
+- CI `53162685122` passed all non-browser checks and failed only browser checks: 320px overflow test left the mobile nav open; phone-preview click did not scroll the actual button into view. Both test flows have been corrected.
+- Guestbook source now has public/private visibility, moderation UI, a public page that only queries approved public entries, one-minute separate guestbook throttling, and cross-browser E2E coverage for private/public approval. Local lint/typecheck/build/audit/52 unit tests pass.

@@ -52,6 +52,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator(".mobile-menu summary").click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Search" })).toBeVisible();
+  await page.locator(".mobile-menu summary").click();
   for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     await page.waitForTimeout(70);
@@ -259,9 +260,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(editor).toContainText("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   // The compact formatting disclosure is intentionally collapsed on every mount.
   await page.getByRole("button", { name: "Formatting tools" }).click();
-  await page.locator(".writing-preview-controls").scrollIntoViewIfNeeded();
-  await expect(page.getByRole("button", { name: "Phone", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Phone", exact: true }).click();
+  const phonePreview = page.getByRole("button", { name: "Phone", exact: true });
+  await phonePreview.scrollIntoViewIfNeeded();
+  await expect(phonePreview).toBeVisible();
+  await phonePreview.click();
   await expect(page.locator(".writing-preview-frame.is-phone")).toBeVisible();
   await expect(page.locator(".writing-preview-page")).toContainText(draftTitle);
   await page.getByRole("button", { name: "Dark preview" }).click();

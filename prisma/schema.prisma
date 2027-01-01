@@ -29,6 +29,11 @@ enum CommentStatus {
   SPAM
 }
 
+enum GuestbookVisibility {
+  PUBLIC
+  PRIVATE
+}
+
 enum AdminRole {
   OWNER
   DEVELOPER
@@ -49,6 +54,7 @@ model Admin {
   auditEvents        AuditEvent[]
   analyticsCampaigns AnalyticsCampaign[]
   moderatedComments  PoemComment[]       @relation("CommentModerator")
+  moderatedGuestbook GuestbookEntry[]    @relation("GuestbookModerator")
 }
 
 model AdminSession {
@@ -121,6 +127,23 @@ model PoemComment {
 
   @@index([poemId, status, createdAt])
   @@index([status, createdAt])
+  @@index([submitterHash, createdAt])
+}
+
+model GuestbookEntry {
+  id            String              @id @default(cuid())
+  displayName   String              @db.VarChar(80)
+  favouritePoem String?             @db.VarChar(180)
+  body          String              @db.Text
+  visibility    GuestbookVisibility @default(PUBLIC)
+  status        CommentStatus       @default(PENDING)
+  submitterHash String              @db.Char(64)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+  moderatedAt   DateTime?           @db.Timestamptz(3)
+  moderatedById String?
+  moderatedBy   Admin?              @relation("GuestbookModerator", fields: [moderatedById], references: [id], onDelete: SetNull)
+
+  @@index([status, visibility, createdAt])
   @@index([submitterHash, createdAt])
 }
 

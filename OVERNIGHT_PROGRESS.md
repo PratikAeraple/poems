@@ -1,7 +1,7 @@
 # Overnight development progress — Words by Simran
 
 Last reviewed: 2027-01-01 America/Toronto
-Current pushed source tip: `2d22789` (`main`). CI `53160660628` and `53161748061` passed database/build/security checks and exposed E2E-only stability/locator issues; fixes plus a bounded ZIP author archive are in the current local batch. Local lint/typecheck/build/audit and 52 unit tests pass; full CI rerun pending.
+Current pushed source tip: `4f17898` (`main`). CI `53162685122` passed Prisma migration, lint, typecheck, unit, audit, and production build stages but still found E2E issues: the page-preview button needed to be scrolled into view directly, and a test left the mobile menu open during 320px overflow checks. Those assertions are corrected locally. The current batch adds public/private guestbook review. Local lint/typecheck/build/audit and 52 unit tests pass; full CI rerun pending.
 
 Statuses describe repository implementation; **TESTED** means a test exists and passes in the stated environment, while **PRODUCTION VERIFIED** requires live production evidence. No new source in this assignment is production verified yet.
 
@@ -53,7 +53,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TODO] Reader auth/verification/reset and privacy preferences; keep separate from admin auth.
 - [TESTED] Anonymous poem appreciation/unlike with a purpose-specific HttpOnly cookie, one-way stored browser digest, duplicate prevention, and public published-poem scoping. Additive schema migration and browser interaction/CSRF assertions passed CI `53073412669`. Not connected to optional analytics.
-- [IN PROGRESS] Anonymous poem comments now have an additive pending/approved/rejected/spam schema, same-origin and bounded request validation, per-browser short-window throttling without collecting email/IP, public approved-only rendering, and authenticated audited moderation. A Chromium/Firefox/WebKit E2E flow checks cross-origin denial, hidden pending submission, and approval. Local schema validation/generation, lint, typecheck, 51 unit tests, production build, audit, and diff checks pass; database/browser CI pending. Reader accounts, guestbook, private messages, inbox, notifications, and analytics integration remain TODO.
+- [IN PROGRESS] Anonymous poem comments now have an additive pending/approved/rejected/spam schema, same-origin and bounded request validation, per-browser short-window throttling without collecting email/IP, public approved-only rendering, and authenticated audited moderation. A Chromium/Firefox/WebKit E2E flow checks cross-origin denial, hidden pending submission, and approval. Local schema validation/generation, lint, typecheck, 51 unit tests, production build, audit, and diff checks pass; database/browser CI pending. The guestbook is now implemented with public/private visibility, pending moderation, a public approved-only page, private entries restricted to the admin queue, audited moderation, and a one-minute browser-token submission throttle; E2E covers both visibility modes. Local Prisma validation/generation, lint, typecheck, 52 unit tests, build and audit pass; migration/browser CI pending. Reader accounts, private messages, inbox and notifications remain TODO.
 - [TODO] Media library with persistent protected uploads, content validation and safe lifecycle.
 
 ## Phase 8 — author publishing tools
@@ -106,3 +106,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - CI review: `53161748061` browser failures were assertion/interaction stability issues, not build or migration failures. The mobile preview click now uses reduced-motion emulation and explicit scroll, the analytics disclosure test targets its native `<details>` element, and the comment assertion targets its own live region.
 
 - CI `53161748061` E2E failures were isolated to selectors and mobile scroll actionability; the app build, typecheck, Prisma migration, unit suite, and dependency audit were successful. Fixes have not yet been CI confirmed.
+
+- 2027-01-01: Added moderated public/private guestbook submissions without email or IP collection, public approved-only output, administrator queue and status actions, second additive migration, public/mobile navigation and cross-browser visibility test. Local build/lint/typecheck/52 unit tests/audit pass; CI pending.
+
+- CI `53162685122` root-cause review: the failure screenshot showed an open mobile navigation menu carried into the 320px check; preview controls were below the editor and the test scrolled the parent section rather than the button. Current E2E closes the menu and scrolls the exact phone-preview button.

@@ -256,6 +256,23 @@ export async function moderatePoemCommentAction(formData: FormData) {
   redirect("/admin/comments?updated=1");
 }
 
+export async function moderateGuestbookEntryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const status = z.enum(["APPROVED", "REJECTED", "SPAM"]).safeParse(formData.get("status"));
+  if (!id.success || !status.success) redirect("/admin/guestbook?error=invalid");
+  const exists = await db.guestbookEntry.findUnique({ where: { id: id.data }, select: { id: true } });
+  if (!exists) redirect("/admin/guestbook?error=missing");
+  await db.$transaction(async (tx) => {
+    await tx.guestbookEntry.update({ where: { id: id.data }, data: { status: status.data, moderatedAt: new Date(), moderatedById: admin.id } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: `guestbook.${status.data.toLowerCase()}`, resource: "guestbook_entry", resourceId: id.data } });
+  });
+  revalidatePath("/admin/guestbook");
+  revalidatePath("/guestbook");
+  redirect("/admin/guestbook?updated=1");
+}
+
 export async function setAdminRoleAction(formData: FormData) {
   await requireSameOrigin();
   const actor = await requireAdmin();

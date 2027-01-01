@@ -84,3 +84,5 @@
 - Connected successful poem link shares to consent-gated analytics and added actual poem-like and comment moderation totals to engagement reporting, clearly separated from analytics-consented events.
 - Added a bounded administrator-only full writing archive download containing structured JSON, Unicode Markdown, metadata, and SHA-256 integrity entries; the archive includes current private/draft records and is delivered with no-store headers.
 - Added an administrator-only ZIP archive for current poem sources, with a manifest, checksums, Unicode Markdown and structured JSON, bounded by 500 records and 25 MiB of source text.
+- Added a moderated guestbook with public and author-private entries, a public approved-only reader page, an administrator review queue, and audit events that omit submitted content.
+- Added public and author-private guestbook submission, separate browser-token throttling, review moderation, and a public page that only reads approved public entries.
