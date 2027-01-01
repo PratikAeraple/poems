@@ -2,12 +2,15 @@
 
 import { useMemo, useState } from "react";
 
-export function CampaignLinkBuilder({ baseUrl }: { baseUrl: string }) {
+export function CampaignLinkBuilder({ baseUrl, savedCampaigns }: { baseUrl: string; savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; createdAt: Date }> }) {
   const [path, setPath] = useState("/");
   const [source, setSource] = useState("instagram");
   const [medium, setMedium] = useState("story");
   const [campaign, setCampaign] = useState("");
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const value = useMemo(() => {
     const safePath = path.startsWith("/") && !path.startsWith("//") && !path.includes("\\") ? path.split(/[?#]/, 1)[0] : "/";
     const url = new URL(safePath, baseUrl);
@@ -15,5 +18,28 @@ export function CampaignLinkBuilder({ baseUrl }: { baseUrl: string }) {
     return url.toString();
   }, [baseUrl, path, source, medium, campaign]);
   async function copy() { try { await navigator.clipboard.writeText(value); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { setCopied(false); } }
-  return <section className="panel analytics-panel"><h3>Campaign link builder</h3><p>Campaign parameters are recorded only after a visitor accepts analytics. Do not place personal information in these public URLs.</p><div className="campaign-fields"><label>Internal destination<input value={path} onChange={(event) => setPath(event.target.value)} placeholder="/poems/example" /></label><label>Source<input value={source} onChange={(event) => setSource(event.target.value)} placeholder="instagram" /></label><label>Medium<input value={medium} onChange={(event) => setMedium(event.target.value)} placeholder="story" /></label><label>Campaign<input value={campaign} onChange={(event) => setCampaign(event.target.value)} placeholder="spring-reading" /></label></div><div className="campaign-output"><code>{value}</code><button className="button secondary" type="button" onClick={() => void copy()}>{copied ? "Copied" : "Copy link"}</button></div></section>;
+  async function save() {
+    setSaving(true); setError(""); setSaved(false);
+    try {
+      const response = await fetch("/api/admin/analytics/campaigns", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: campaign, source, medium, campaign, targetPath: path }) });
+      if (!response.ok) throw new Error("The campaign could not be saved. Check the campaign name, source, medium, and internal destination.");
+      setSaved(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The campaign could not be saved. Try again.");
+    } finally { setSaving(false); }
+  }
+  return <section className="panel analytics-panel">
+    <h3>Campaign link builder</h3>
+    <p>Campaign parameters are recorded only after a visitor accepts analytics. Do not place personal information in these public URLs.</p>
+    <div className="campaign-fields">
+      <label>Campaign name<input value={campaign} onChange={(event) => { setCampaign(event.target.value); setSaved(false); }} placeholder="spring-reading" /></label>
+      <label>Internal destination<input value={path} onChange={(event) => { setPath(event.target.value); setSaved(false); }} placeholder="/poems/example" /></label>
+      <label>Source<input value={source} onChange={(event) => { setSource(event.target.value); setSaved(false); }} placeholder="instagram" /></label>
+      <label>Medium<input value={medium} onChange={(event) => { setMedium(event.target.value); setSaved(false); }} placeholder="story" /></label>
+    </div>
+    <div className="campaign-output"><code>{value}</code><button className="button secondary" type="button" onClick={() => void copy()}>{copied ? "Copied" : "Copy link"}</button><button className="button" type="button" disabled={saving || !campaign.trim()} onClick={() => void save()}>{saving ? "Saving…" : saved ? "Saved" : "Save campaign"}</button></div>
+    {error ? <p className="analytics-consent-error" role="alert">{error}</p> : null}
+    {saved ? <p className="analytics-footnote" role="status">Campaign saved. Its visit counts appear after opted-in visits use this link.</p> : null}
+    <div className="campaign-saved"><h4>Saved campaigns</h4>{savedCampaigns.length ? <div className="analytics-list">{savedCampaigns.map((item) => <article className="analytics-list-row campaign-saved-row" key={item.id}><div><strong>{item.name}</strong><small>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(item.createdAt)} · {item.visits} consented sessions</small><a href={item.url} className="campaign-saved-link">{item.url}</a></div></article>)}</div> : <p className="analytics-footnote">No saved campaigns yet.</p>}</div>
+  </section>;
 }

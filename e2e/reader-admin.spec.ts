@@ -88,6 +88,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Scroll completion estimate", { exact: true })).toBeVisible();
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
+  await page.goto("/admin/analytics/sources");
+  const campaignName = `CI campaign ${projectName}`;
+  await page.getByLabel("Campaign name").fill(campaignName);
+  await page.getByLabel("Internal destination").fill("/poems/test-poem-synthetic");
+  await page.getByRole("button", { name: "Save campaign" }).click();
+  await expect(page.getByRole("status")).toContainText("Campaign saved");
+  await page.reload();
+  await expect(page.getByText(campaignName, { exact: true })).toBeVisible();
   await page.goto("/admin/analytics/settings");
   await expect(page.getByText(/detailed activity retention: 90 days/i)).toBeVisible();
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));

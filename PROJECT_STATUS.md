@@ -8,15 +8,16 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 
 ## Phase 3 source implemented
 
-- Additive Prisma models/migration for pseudonymous analytics visitors, sessions, page views, scroll milestones, campaign placeholder records, and settings placeholder records. Generated SQL was compared with `prisma migrate diff` from the pre-Phase-3 schema and matched.
+- Additive Prisma models/migration for pseudonymous analytics visitors, sessions, page views, scroll milestones, saved campaign links, and settings placeholder records. Generated SQL was compared with `prisma migrate diff` from the pre-Phase-3 schema and matched.
 - Signed, purpose-separated opt-in/decline cookies derive from the existing TOTP encryption key. Visitor and session identifiers are HttpOnly and are not set until opt-in. Withdrawal immediately removes session/page/event details and leaves a redacted 24-hour visitor tombstone that rejects in-flight requests.
 - Equal accept/decline controls, footer preference link, privacy text, and client event tracker. Tracking excludes `/admin` and `/api`, does not read form values, and sends internal path/title, browser/viewport details, UTM allowlist, referrer origin, approximate visible activity, and scroll milestones only after consent.
 - Origin-checked, bounded-schema consent and event endpoints. Event submission rejects bots, requires valid signed consent, excludes signed-in administrators, verifies IDs, validates public poem visibility, and limits heartbeat frequency.
-- Server-protected admin overview, visitor/session/page/poem/source/device/geography sections, visitor/session detail pages, Toronto date windows (including custom ranges and DST), aggregate CSV exports with formula-injection neutralization, a campaign link builder, and an admin-only live API/UI polling every 10 seconds.
+- Server-protected admin overview, visitor/session/page/poem/source/device/geography sections, visitor/session detail pages, Toronto date windows (including custom ranges and DST), aggregate CSV exports with formula-injection neutralization, and an admin-only live API/UI polling every 10 seconds. Campaign links can be saved by authenticated admins with same-origin protection and show consented session counts for the selected period.
 - Visitor view has 50-row server pagination, pseudonymous reference search, country/device/browser filters, a recent-activity filter, and a phone card layout. Added a real weekday/hour session-start heatmap and measured new/returning browser-reference counts.
 - Overview includes preceding-period comparisons plus measured average active session time, pages per session, new/returning browser references, and a clearly labeled scroll-completion estimate. These are derived from recorded events only.
 - Existing scheduled worker marks sessions ended after 30 minutes idle and deletes detailed sessions/visitors older than 90 days. It is the same scheduler, not another service.
-- Tests for consent signature separation, tampering, paths, UA classification, UTM/source sanitization, report range boundaries/DST, CSV safety, and Playwright consent-withdrawal/admin exclusion behavior.
+- Authenticated same-origin campaign creation stores an internal destination and allowlisted UTM parameters; the sources page lists saved links and counts matching consented sessions for the reporting period. Anonymous campaign writes are denied. Campaign names and public links are never accepted as raw HTML.
+- Tests for consent signature separation, tampering, paths, UA classification, UTM/source sanitization, report range boundaries/DST, CSV safety, Playwright consent-withdrawal/admin exclusion behavior, campaign-write authorization, and admin campaign save/reload behavior.
 
 ## Important limits and privacy boundary
 
@@ -25,7 +26,7 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - There is no historical aggregate table, verified retention cohort, selectable table columns, automated reporting schedule, Excel/PDF export, or retention settings UI. Country filtering is present but has no results because location is intentionally not populated.
 - Engagement is limited to scroll milestones; existing likes/comments/shares are not integrated. Session/reader counts are approximate and depend on cookies. “Live” means recent heartbeat, not proof of present attention.
 - Detailed histories are removed after 90 days, so reports over older dates are empty. Aggregates are not retained long term.
-- GitHub Actions run `53060614656` passed on `47e9445`, including isolated PostgreSQL migration, lint, typecheck, 21 unit tests, build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. The prior CI run found that Prisma cannot decode PostgreSQL's `void` advisory-lock result; it now casts the result to text. Production migration, backup, and deployment remain unverified.
+- GitHub Actions run `53061058770` passed on `2cf526b`, including isolated PostgreSQL migration, lint, typecheck, 21 unit tests, build, 9 Playwright tests across Chromium/Firefox/WebKit, Compose validation, and production Docker image build. The current campaign changes are not yet committed or CI-verified. The prior CI run found that Prisma cannot decode PostgreSQL's `void` advisory-lock result; it now casts the result to text. Production migration, backup, and deployment remain unverified.
 
 ## Workspace checks so far
 
@@ -36,16 +37,16 @@ Phase 3 consent-first first-party analytics is implemented as an initial slice a
 - `npm run typecheck`: passed.
 - `npm run test:unit`: 21 passed, 0 failed.
 - `npm run build`: passed and listed all analytics page/API routes.
-- GitHub Actions passed the 9 Playwright tests across Chromium/Firefox/WebKit, the isolated PostgreSQL migration, Compose configuration, and Docker image build. `npm audit --audit-level=high` reported 0 vulnerabilities. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
+- `npm audit --audit-level=high`: 0 vulnerabilities. Compose validation requires the project placeholder env file; no production env values are available in this checkout. A direct local Playwright run could not start because its required isolated PostgreSQL-backed web server was unavailable; GitHub Actions is the configured isolated browser/migration environment. Earlier CI passed the 9 Playwright tests across Chromium/Firefox/WebKit, isolated PostgreSQL migration, Compose configuration, and Docker image build. Read-only public checks returned HTTP 200 for the site and health endpoint; unauthenticated admin traffic was redirected to Cloudflare Access. Local Docker API access is permission-denied and `/opt/poems/current` is not readable in this session, so production runtime checks require the attended host deployment.
 
 ## Git and production
 
-- Branch `main`, latest pushed revision `47e944557ab5afbeb0ce3b3bff2109336493bbe0`.
-- Repository is clean after the analytics commits. Historical `Dockerfile`, CLI, and admin action work is preserved.
+- Branch `main`, latest pushed revision before campaign persistence changes: `2cf526b3f61a478196d409464be9b776bec00e50`.
+- Campaign persistence changes are currently local and uncommitted. Historical `Dockerfile`, CLI, and admin action work is preserved.
 - Production path is `/opt/poems/current`. Use the existing `scripts/deploy.sh`; it backs up and verifies before migration. No interactive host Docker/sudo access is available in this session, so deployment needs the owner’s attended command after CI.
 
 ## Next actions
 
-1. Continue the outstanding Phase 3 work: long-term aggregates, fuller cohort/retention and engagement analytics, additional filters, adjustable retention, persistent campaign records, geographic data behind a trustworthy proxy boundary, and richer reports.
+1. Continue the outstanding Phase 3 work: long-term aggregates, fuller cohort/retention and engagement analytics, additional filters, adjustable retention, geographic data behind a trustworthy proxy boundary, and richer reports.
 2. From the clean project checkout, the owner must run `sudo ./scripts/deploy.sh` to create/verify the production backup, apply the additive migration, deploy, and run the script's post-deploy health and isolated restore checks.
 3. Verify live consent withdrawal, analytics ingestion, admin pages, and scheduled cleanup after deployment; Phase 3 must remain marked incomplete until these checks and the remaining features are completed.
