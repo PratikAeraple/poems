@@ -4,11 +4,10 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Active source-only goal checkpoint — 2027-01-01
 
-- Current pushed source is `79db312` (`main`); CI `53208825622` passed end-to-end across all three browser engines and the production-image runtime smoke. This revision adds moderated one-level comment replies with parent checks.
-- Pushed commit `9fa967c` adds optional reader accounts with isolated sessions, Argon2id, email verification/reset tokens, private favourites, self-service deletion and scheduler cleanup. CI `53208224061` passed that new account flow and all build/migration checks, then exposed an actual 768px public header overflow introduced by the extra nav item. The compact menu now activates through 960px with a regression assertion. Follow-up also tests branded SMTP `From` validation (90/90 unit tests pass) and raises the long WebKit editor-flow budget. Fresh CI is pending.
-- Current uncommitted follow-up adds one-level public comment replies with separate moderation. Public queries load replies only for approved root comments, and reply approval rechecks parent status under a database row lock. Migration and cross-browser E2E are pending CI.
-- CI `53208825622` passed lint, typecheck, 90 unit tests, migration, Chromium/Firefox/WebKit, Compose and production-image runtime smoke. Run `53209394000` failed only because the reply E2E used the same browser throttle token less than a minute after its parent comment; the test now uses an isolated second browser. Added a disposable-account cascade deletion E2E. Fresh CI pending.
-- Source development only: do not run production deployment. Owner will use the tested release script after this source goal is complete.
+- Current pushed source is `7bd3c11` (`main`). CI `53208825622` passed lint, typecheck, 90 unit tests, additive migration, Chromium/Firefox/WebKit, Compose and production-image runtime smoke. It includes account deletion cascade coverage and one-level moderated replies.
+- CI `53209394000` exposed a reply E2E collision with the existing per-browser comment throttle, not an application failure. The test is isolated into another context and product throttling remains unchanged. Run `53209947766` is validating that commit.
+- Current local test addition verifies an approved parent becoming rejected prevents approval or public rendering of a pending reply. Lint, typecheck, all 90 unit tests and `git diff --check` pass locally.
+- Continue source-only work; do not run production deployment. Owner will use the release script after this development goal is complete.
 
 ## Current source checkpoint — 2027-01-01
 
