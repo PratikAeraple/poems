@@ -1,5 +1,11 @@
 # Overnight development progress — Words by Simran
 
+## Active checkpoint — 2027-01-02 (source-only)
+
+- Added equal-duration previous-period comparisons to device/browser, traffic-source, and engagement pages. Comparisons query only retained detailed records and are withheld when the prior window starts before configured retention; archive-only totals are not presented as dimension-level history. Existing consent labels remain explicit, and likes/comments remain separately counted from consented events.
+- Browser regression assertions cover the comparison panels and measured rows in the analytics E2E journey. Local lint, typecheck, 129 unit tests, optimized build, secret scan, and `git diff --check` pass. This batch still needs exact-revision GitHub Actions validation.
+- CI `53249597871` for `52dbfc1` was in browser-project validation at last inspection; it does not include this comparison batch. Production remains untouched and owner-deployed.
+
 ## Active checkpoint — 2027-01-02
 
 - CI `53248672678` narrowed the remaining WebKit overflow to the “Homepage section order” select: its longest option expanded the editor to 382px, while the panel was 289px. Appearance selects now use a bounded, ellipsized field with an accessible custom chevron; the mobile settings panel uses available content width and one-column controls. CI also confirmed that WebKit’s move button redirects to the manuscript base URL, so the browser assertion now expects that route while checking persisted order. These targeted fixes await CI.

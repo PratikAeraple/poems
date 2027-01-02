@@ -397,6 +397,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(trendData).toHaveAttribute("open", "");
   await expect(trendData.getByRole("table", { name: "Daily recorded page views and sessions" })).toBeVisible();
   await page.goto("/admin/analytics/engagement");
+  await expect(page.getByRole("heading", { name: "Previous-period comparison" })).toBeVisible();
+  await expect(page.getByRole("table").filter({ hasText: "blocked context menu" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recent protection interactions" })).toBeVisible();
   await expect(page.getByRole("row", { name: /context menu.*A Synthetic Test Poem/ }).first()).toBeVisible();
   await page.getByLabel("Protection event").selectOption("blocked_print");
@@ -471,6 +473,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page).toHaveURL(/sort=browser&direction=asc/);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/admin/analytics/sources");
+  await expect(page.getByRole("heading", { name: "Previous-period comparison" })).toBeVisible();
+  await expect(page.getByRole("table").filter({ hasText: "direct" })).toBeVisible();
   const sourceChart = page.getByRole("group", { name: /Recorded traffic sessions/ });
   await expect(sourceChart).toBeVisible();
   const sourceBar = sourceChart.getByRole("button").first();
@@ -527,6 +531,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-analytics-campaign-390.png`, fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/admin/analytics/devices");
+  await expect(page.getByRole("heading", { name: "Previous-period comparison" })).toBeVisible();
   const deviceShare = page.locator(".analytics-donut-panel");
   const deviceShareChart = deviceShare.getByRole("group", { name: /Device share/ });
   await expect(deviceShareChart).toBeVisible();
