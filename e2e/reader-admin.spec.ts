@@ -823,7 +823,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Emoji", { exact: true }).click();
   await page.getByRole("button", { name: "Insert Moon emoji" }).click();
   await expect(editor).toContainText("🌙");
-  const linkVerse = editor.locator("p").last();
+  const linkVerse = editor.locator("p").filter({ hasText: "WORDS BY SIMRAN" }).last();
   await page.getByRole("button", { name: /formatting tools/i }).click();
   await linkVerse.click();
   await linkVerse.press("Home");
