@@ -113,6 +113,7 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   const accountData = await accountExport.json();
   expect(accountData.account).toMatchObject({ email: "reader-test@example.invalid", displayName: updatedName });
   expect(accountData.savedPublicPoems).toContainEqual(expect.objectContaining({ slug: "test-poem-synthetic" }));
+  expect(accountData.linkedAnalytics.visitors).toHaveLength(0);
   expect(accountData).not.toHaveProperty("passwordHash");
   expect(accountData).not.toHaveProperty("readerSessions");
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -125,6 +126,9 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { name: "Hello, Other Synthetic Reader." })).toBeVisible();
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toHaveCount(0);
+  const otherAccountExport = await page.request.get("/api/readers/me/export");
+  expect(otherAccountExport.status()).toBe(200);
+  expect((await otherAccountExport.json()).savedPublicPoems).toEqual([]);
 });
 
 test("reader can permanently delete their account and saved list", async ({ page }) => {
