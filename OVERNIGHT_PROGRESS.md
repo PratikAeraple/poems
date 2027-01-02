@@ -495,3 +495,5 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 ### Final release authorization update — 2027-01-02
 
 The latest user request supersedes older source-only/owner-run deployment notes: production deployment is now authorized and required after exact-revision CI passes. CI `53272923376` passed migration, lint/typecheck, shell, security, unit (132/132), audit, and optimized build checks. Browser findings: the reorder action correctly redirects to the canonical book URL without an `order=saved` query, and the open special-character disclosure intercepts Emoji. Corrected the E2E to verify reordered IDs and close the disclosure before opening Emoji. Exact-revision cross-browser CI is next; production has not been changed.
+
+CI `53273927067` confirmed Chromium passed the book reorder flow and 18 other cases, then showed the writer E2E needed to close the Link disclosure after checking unsafe URL rejection before opening Details. Added the missing close interaction. No application source defect was indicated; fresh full browser and Docker runtime CI is required.

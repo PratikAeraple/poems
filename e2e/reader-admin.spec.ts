@@ -816,6 +816,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Apply link" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Use an HTTPS address" })).toBeVisible();
   await expect(linkVerse.locator("a")).toHaveAttribute("href", "/poems/test-poem-synthetic");
+  await page.getByText("Link", { exact: true }).click();
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);

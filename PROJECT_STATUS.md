@@ -19,6 +19,10 @@ A public access/correction/deletion request workflow and private administrator r
 
 ## Final UI/UX release gate — 2027-01-02
 
+The current user request authorizes production deployment and supersedes historical source-only/owner-run notes below. CI `53272923376` passed all non-browser checks. CI `53273927067` passed book reorder and 18 other Chromium cases, then showed the writer E2E needed to close its Link disclosure after checking unsafe URL rejection before opening Details. Added that close. Verify green CI for the exact revision before using the authorized release workflow. Production is not verified at the latest source revision.
+
+## Final UI/UX release gate — 2027-01-02
+
 The current user request authorizes production deployment and supersedes historical source-only/owner-run notes below. CI `53272923376` passed all non-browser checks; its two browser findings were corrected locally: the reorder action returns the canonical book URL (the E2E now asserts changed order), and the special-character disclosure is closed before opening the overlapping Emoji disclosure. Push and verify green CI for this exact revision before using the authorized release workflow. Production is not yet verified at the latest source revision.
 
 ## Current UI and taxonomy cleanup — 2027-01-02
