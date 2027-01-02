@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
@@ -23,7 +23,11 @@ for (const file of files) {
   }
   if (/\.(?:png|jpe?g|webp|gif|ico|woff2?|ttf|otf|pdf|zip|gz|mmdb)$/i.test(file)) continue;
   let contents;
-  try { contents = readFileSync(file, "utf8"); } catch { continue; }
+  try {
+    const info = lstatSync(file);
+    if (!info.isFile()) continue;
+    contents = readFileSync(file, "utf8");
+  } catch { continue; }
   const lines = contents.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {
     for (const [label, pattern] of patterns) {

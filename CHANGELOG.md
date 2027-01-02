@@ -8,6 +8,7 @@
 - Extend aggregate analytics reports with device, consented engagement, and Toronto activity heatmap datasets in CSV, XLSX, and PDF formats.
 - Add a high-confidence tracked-file secret scan to CI and owner release preflight, with tests confirming placeholders pass, detected values stay out of output, and real environment files cannot be tracked.
 - Fix three isolated-browser regressions: use a schema-valid 12-character analytics visitor reference, navigate back to the authenticated account after consenting before testing account linking, and target the editor's visible “Apply format” label.
+- Make the release scanner ignore symlinks without following them outside the repository; extend the isolated scanner test suite to four cases.
 
 ## Unreleased — 2027-01-01
 
