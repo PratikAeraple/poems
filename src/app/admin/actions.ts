@@ -24,18 +24,25 @@ import { sendReaderEmail } from "@/lib/reader-mail";
 import { cookies, headers } from "next/headers";
 import { privacyRequestTransitionAllowed } from "@/lib/privacy-request-status";
 
-const loginSchema = z.object({ email: z.email().max(254), password: z.string().min(1).max(1024), code: z.string().regex(/^\d{6}$/) });
+const loginSchema = z.object({ email: z.string().trim().min(1).max(254), password: z.string().min(1).max(1024), code: z.string().regex(/^\d{6}$/) });
 
 export async function loginAction(formData: FormData) {
   await requireSameOrigin();
   const parsed = loginSchema.safeParse({ email: formData.get("email"), password: formData.get("password"), code: formData.get("code") });
   if (!parsed.success) redirect("/admin/login?error=invalid");
-  const email = parsed.data.email.trim().toLowerCase();
+  const identifier = parsed.data.email.toLowerCase();
+  // Match a unique email local part exactly. Both aliases share one throttle.
+  let email = identifier;
+  if (!identifier.includes("@")) {
+    const candidates = await db.admin.findMany({ select: { email: true } });
+    const matches = candidates.filter((item) => item.email.split("@")[0].toLowerCase() === identifier);
+    if (matches.length === 1) email = matches[0].email;
+  }
   const keyHash = createHash("sha256").update(`email:${email}`).digest("hex");
   const now = new Date();
   const throttle = await db.loginThrottle.findUnique({ where: { keyHash } });
   if (throttle?.blockedTo && throttle.blockedTo > now) redirect("/admin/login?error=invalid");
-  const admin = await db.admin.findUnique({ where: { email } });
+  const admin = email.includes("@") ? await db.admin.findUnique({ where: { email } }) : null;
   let valid = false;
   if (admin?.isActive) {
     try {
@@ -60,7 +67,7 @@ export async function loginAction(formData: FormData) {
     redirect("/admin/login?error=invalid");
   }
   await db.loginThrottle.deleteMany({ where: { keyHash } });
-  const session = await createSession(admin.id);
+  const session = await createSession(admin.id, formData.get("remember") === "30");
   const jar = await cookies();
   const requestHost = (await headers()).get("host")?.toLowerCase();
   jar.set(sessionCookieName, session.rawToken, { httpOnly: true, secure: sessionCookieSecure(process.env.NODE_ENV, process.env.POEMS_TEST_MODE, requestHost), sameSite: "strict", path: "/", expires: session.expiresAt });

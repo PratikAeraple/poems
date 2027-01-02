@@ -173,7 +173,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
     if (!(test.info().project.name === "webkit" && message.includes("_rsc=") && /access control checks/i.test(message))) appErrors.push(`${new URL(page.url()).pathname}: ${message}`);
   });
   await page.goto("/admin/login");
-  await page.getByLabel("Email").fill("test-owner@example.invalid");
+  const remember = test.info().project.name.includes("webkit");
+  const choice = page.getByRole("checkbox", { name: "Stay signed in for 30 days" });
+  await expect(choice).not.toBeChecked();
+  if (remember) await choice.check();
+  await page.getByLabel("Username or email").fill(remember ? "test-owner" : "test-owner@example.invalid");
   await page.getByLabel("Password").fill("not-a-production-password-123");
   const totp = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32("JBSWY3DPEHPK3PXP"), digits: 6, period: 30, algorithm: "SHA1" });
   await page.getByLabel("Authenticator code").fill(totp.generate());
@@ -201,6 +205,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("link", { name: /A Synthetic Test Poem/ })).toBeVisible();
   await page.keyboard.press("Escape");
   const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "poems-test-session");
+  const remaining = (sessionCookie?.expires ?? 0) - Date.now() / 1000;
+  expect(Math.abs(remaining - (remember ? 30 : 7) * 86400)).toBeLessThan(180);
   expect(sessionCookie?.httpOnly).toBe(true);
   expect(sessionCookie?.sameSite).toBe("Strict");
   expect(sessionCookie?.secure).toBe(false); // CI uses an exact localhost origin over HTTP.

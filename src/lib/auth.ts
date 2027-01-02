@@ -6,7 +6,7 @@ import { hashToken } from "@/lib/crypto";
 import { sessionCookieNameFor } from "@/lib/session-cookie";
 
 export const sessionCookieName = sessionCookieNameFor(process.env.POEMS_TEST_MODE);
-const lifetimeMs = 1000 * 60 * 60 * 12;
+const dayMs = 86_400_000;
 
 export async function requireSameOrigin() {
   const requestHeaders = await headers();
@@ -37,9 +37,9 @@ export async function requireAdmin() {
   return admin;
 }
 
-export async function createSession(adminId: string) {
+export async function createSession(adminId: string, remember: boolean = false) {
   const rawToken = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + lifetimeMs);
+  const expiresAt = new Date(Date.now() + (remember ? 30 : 7) * dayMs);
   await db.adminSession.create({ data: { tokenHash: hashToken(rawToken), adminId, expiresAt } });
   return { rawToken, expiresAt };
 }
