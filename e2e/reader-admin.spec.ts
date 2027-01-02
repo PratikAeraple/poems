@@ -734,9 +734,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const finalVerse = editor.locator("p").last();
   await finalVerse.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   await finalVerse.click();
-  await finalVerse.press("End");
-  await finalVerse.press("Home");
-  await finalVerse.press("Shift+End");
+  await editor.press("Control+a");
   await page.getByRole("button", { name: /Formatting tools/ }).click();
   if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByLabel("Search fonts").fill("Lora");
