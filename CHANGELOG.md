@@ -14,6 +14,7 @@
 - Bound copied manuscript titles to the database limit without splitting Unicode characters.
 - Correct the reader-account capability summary to distinguish implemented self-service deletion from SMTP-dependent email delivery.
 - Add an authenticated book-project print preview that renders saved snapshot content and respects manuscript trim and poem page-break settings.
+- Improve administrator notification summary labeling and avatar text contrast after the WCAG browser scan identified both issues.
 
 ## Unreleased — 2027-01-01
 
