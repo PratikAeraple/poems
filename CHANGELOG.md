@@ -3,6 +3,7 @@
 ## Unreleased — 2027-01-01
 
 - Website identity settings now include up to eight validated HTTPS social links, rendered in an accessible footer navigation with safe new-tab attributes; existing branding records default to no social links.
+- Added an admin poem-comparison view for selected poems with actual retained and archived opens, active reading totals, measured engagement, normalized per-open figures, and accessible charts/tables.
 - Visitor analytics now has allowlisted server-side sort keys with stable pagination, preserved filters and sort order, sortable desktop headers, and touch-friendly sort links for mobile visitor cards.
 - The writing studio now supports custom bounded font sizes, preset application, selection-preserving one-point increase/decrease, and reset-to-default controls; invalid and out-of-range values are rejected.
 - Saved campaign reports now compare retained consented sessions with the immediately preceding equal-length period where the selected date range allows a complete detailed comparison. All-time or oversized periods state that comparison is unavailable; archived source-only aggregates are not misrepresented as campaign detail.

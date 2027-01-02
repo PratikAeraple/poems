@@ -328,6 +328,13 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("Approved comments", { exact: true })).toBeVisible();
   await expect(page.getByText("Link shares initiated", { exact: true })).toBeVisible();
   await expect(page.locator(".analytics-metric").filter({ hasText: "Scroll completion estimate" })).toContainText("67% previous period");
+  await page.goto("/admin/analytics/poems/compare?range=all");
+  await page.getByLabel("A Synthetic Test Poem").check();
+  await page.getByLabel(`Synthetic protection fixture ${test.info().project.name}`).check();
+  await page.getByRole("button", { name: "Compare selected poems" }).click();
+  await expect(page.getByRole("heading", { name: "Compare poem performance" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recorded opens" })).toBeVisible();
   await page.goto("/admin/analytics/pages?range=30d");
   await expect(page.getByRole("heading", { name: "Internal navigation flows" })).toBeVisible();
   await page.goto("/admin/analytics/geography");
@@ -440,12 +447,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const anonymousContext = await page.context().browser()!.newContext();
   const anonymousPage = await anonymousContext.newPage();
   await anonymousPage.goto(isolatedCampaignUrl.toString());
-  await anonymousPage.getByRole("button", { name: "Accept analytics" }).click();
   const attributedVisit = anonymousPage.waitForResponse((response) => {
     if (!response.url().endsWith("/api/analytics/events") || response.request().method() !== "POST") return false;
     try { return (JSON.parse(response.request().postData() ?? "{}") as { kind?: string }).kind === "pageview"; } catch { return false; }
   });
-  await anonymousPage.reload();
+  await anonymousPage.getByRole("button", { name: "Accept analytics" }).click();
   expect((await attributedVisit).status()).toBe(204);
   await anonymousContext.close();
   await page.reload();
