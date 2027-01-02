@@ -367,8 +367,13 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".poem-comparison-cards")).toBeVisible();
   await expect(page.locator(".poem-comparison-wide")).toBeHidden();
-  const comparisonWidths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
-  expect(comparisonWidths.scroll, `poem comparison overflows at 390px`).toBeLessThanOrEqual(comparisonWidths.viewport + 1);
+  const comparisonWidths = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const scroll = document.documentElement.scrollWidth;
+    const nested = Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) => element.scrollWidth > element.clientWidth + 2).slice(0, 12).map((element) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 50)} ${element.clientWidth}/${element.scrollWidth}`);
+    return { viewport, scroll, nested };
+  });
+  expect(comparisonWidths.scroll, `poem comparison overflows at 390px: ${comparisonWidths.nested.join("; ")}`).toBeLessThanOrEqual(comparisonWidths.viewport + 1);
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-poem-compare-390.png`, fullPage: true });
   await page.getByRole("link", { name: "A Synthetic Test Poem", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem", exact: true })).toBeVisible();
@@ -622,10 +627,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
     const size = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const scroll = document.documentElement.scrollWidth;
-      const offenders = Array.from(document.querySelectorAll<HTMLElement>("body *")).map((element) => ({ element, rect: element.getBoundingClientRect() })).filter(({ rect }) => rect.right > viewport + 1 || rect.left < -1).slice(0, 10).map(({ element, rect }) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 60)} [${Math.round(rect.left)},${Math.round(rect.right)}]`);
-      return { viewport, scroll, offenders };
+      const elements = Array.from(document.querySelectorAll<HTMLElement>("body *"));
+      const offenders = elements.map((element) => ({ element, rect: element.getBoundingClientRect() })).filter(({ rect }) => rect.right > viewport + 1 || rect.left < -1).slice(0, 10).map(({ element, rect }) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 60)} [${Math.round(rect.left)},${Math.round(rect.right)}]`);
+      const nested = elements.filter((element) => element.scrollWidth > element.clientWidth + 2).slice(0, 12).map((element) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 50)} ${element.clientWidth}/${element.scrollWidth}`);
+      return { viewport, scroll, offenders, nested };
     });
-    expect(size.scroll, `admin horizontal overflow at ${width}px: ${size.offenders.join("; ")}`).toBeLessThanOrEqual(size.viewport + 1);
+    expect(size.scroll, `admin horizontal overflow at ${width}px: ${size.offenders.join("; ")} internal scroll: ${size.nested.join("; ")}`).toBeLessThanOrEqual(size.viewport + 1);
     if (width < 640) { await expect(page.locator(".admin-sidebar")).toBeHidden(); await expect(page.locator(".mobile-admin-nav")).toBeVisible(); }
     if (width >= 1280) { await expect(page.locator(".admin-sidebar")).toBeVisible(); await expect(page.locator(".mobile-admin-nav")).toBeHidden(); }
   }
