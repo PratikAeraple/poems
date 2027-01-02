@@ -232,3 +232,25 @@ test("reader password change verifies the current credential and revokes every s
     await db.$disconnect();
   }
 });
+
+test("Google-only reader accounts do not show a local password change form", async ({ page }) => {
+  const db = new PrismaClient();
+  const suffix = randomUUID();
+  let readerId: string | undefined;
+  try {
+    const reader = await db.reader.create({ data: { email: `reader-google-only-${suffix}@example.invalid`, displayName: "Google Reader", googleSubject: `google-test-${suffix}`, verifiedAt: new Date() } });
+    readerId = reader.id;
+    const token = randomBytes(32).toString("base64url");
+    await db.readerSession.create({ data: { readerId, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 60_000) } });
+    await page.goto("/");
+    const origin = new URL(page.url());
+    await page.context().addCookies([{ name: "poems-reader-session", value: token, url: origin.origin, httpOnly: true, secure: origin.protocol === "https:", sameSite: "Lax" }]);
+    await page.goto("/account");
+    const security = page.locator(".account-profile").filter({ has: page.getByRole("heading", { name: "Password and sessions" }) });
+    await expect(security).toContainText("does not have a local password to change");
+    await expect(security.getByLabel("Current password")).toHaveCount(0);
+  } finally {
+    if (readerId) await db.reader.delete({ where: { id: readerId } }).catch(() => undefined);
+    await db.$disconnect();
+  }
+});
