@@ -196,6 +196,17 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("cell", { name: "Signed in" }).first()).toBeVisible();
   await page.goto("/admin/settings");
   await expect(page.getByLabel("Website name")).toHaveValue("Words by Simran");
+  const socialLinks = page.getByLabel("Public social links");
+  await socialLinks.fill("Instagram | https://instagram.com/simran\nWebsite | https://example.org/simran");
+  await page.getByRole("button", { name: "Save website identity" }).click();
+  await expect(page.getByRole("status")).toContainText("Branding saved");
+  await page.goto("/");
+  const socialNavigation = page.getByRole("navigation", { name: "Social links" });
+  await expect(socialNavigation.getByRole("link", { name: "Instagram (opens in a new tab)" })).toHaveAttribute("rel", "noopener noreferrer");
+  await page.goto("/admin/settings");
+  await page.getByLabel("Public social links").fill("");
+  await page.getByRole("button", { name: "Save website identity" }).click();
+  await expect(page.getByRole("status")).toContainText("Branding saved");
   await page.goto("/admin/settings/content-protection");
   await expect(page.locator(".admin-page-title h2")).toHaveText("Content protection");
   await expect(page.getByLabel("Watermark text")).toHaveValue("© {author} · poems.brutehack.com");

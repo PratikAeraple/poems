@@ -1,7 +1,7 @@
 import { AdminShell } from "@/components/admin-shell";
 import { updateBrandingAction } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
-import { getSiteBranding } from "@/lib/branding";
+import { formatSocialLinks, getSiteBranding } from "@/lib/branding";
 import { getSiteAppearance } from "@/lib/appearance";
 import { AppearanceEditor } from "@/components/appearance-editor";
 
@@ -23,6 +23,7 @@ export default async function AppearanceSettingsPage({ searchParams }: { searchP
         <div className="field"><label htmlFor="introduction">Homepage introduction</label><textarea id="introduction" name="introduction" defaultValue={branding.introduction} maxLength={500} rows={3} required /></div>
         <div className="field"><label htmlFor="biography">About-page biography</label><textarea id="biography" name="biography" defaultValue={branding.biography} maxLength={5000} rows={5} /></div>
         <div className="field"><label htmlFor="copyrightText">Copyright notice</label><input id="copyrightText" name="copyrightText" defaultValue={branding.copyrightText} maxLength={250} required /></div>
+        <div className="field"><label htmlFor="socialLinksText">Public social links</label><textarea id="socialLinksText" name="socialLinksText" defaultValue={formatSocialLinks(branding.socialLinks)} maxLength={16_640} rows={4} placeholder="Instagram | https://instagram.com/your-profile" /><span className="field-hint">One link per line as “Label | https://…”. Only HTTPS links are accepted; up to eight. Leave empty to hide the social-links section.</span></div>
         <button className="button" type="submit">Save website identity</button>
       </form>
     </section>
