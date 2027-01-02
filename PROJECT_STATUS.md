@@ -315,3 +315,4 @@ The editor typeface list now includes local Inter, Roboto, Lora, Merriweather, P
 ## Session watermark source checkpoint — 2027-01-01
 
 Added optional session-reference watermarks for consented readers. The feature is off by default, can be overridden per poem, is backed by a no-store endpoint that validates signed consent and active session ownership, and clears from the current view when the reader withdraws consent. No analytics DB migration was needed. Local lint, typecheck, 98 unit tests, shell checks, dependency audit, and optimized build pass. Browser flow coverage is added and awaits GitHub Actions. Production remains unchanged; owner will deploy separately.
+Media library source now adds Unicode-safe folders, an indexed folder filter, and transformed-copy folder inheritance; the additive migration is `20270102080000_media_asset_folders`. This source batch has unit and browser coverage in progress and is not production-applied.

@@ -31,7 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!parsed.success) return NextResponse.json({ error: "invalid_transform" }, { status: 400, headers });
   const { id } = await params;
   if (!/^[a-z0-9]{20,32}$/i.test(id)) return NextResponse.json({ error: "media_not_found" }, { status: 404, headers });
-  const asset = await db.mediaAsset.findUnique({ where: { id }, select: { storedName: true, originalName: true, mimeType: true, altText: true, caption: true } });
+  const asset = await db.mediaAsset.findUnique({ where: { id }, select: { storedName: true, originalName: true, mimeType: true, altText: true, caption: true, folder: true } });
   const source = asset ? supported[asset.mimeType] : null;
   if (!asset || !source || !/^[0-9a-f-]{36}\.(png|jpg|webp)$/.test(asset.storedName)) return NextResponse.json({ error: "media_not_found" }, { status: 404, headers });
   const mediaRoot = path.resolve(/* turbopackIgnore: true */ process.env.POEMS_MEDIA_ROOT ?? "/app/media");
@@ -46,7 +46,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     await writeFile(/* turbopackIgnore: true */ destination, output, { flag: "wx", mode: 0o640 });
     const created = await db.$transaction(async (tx) => {
-      const derived = await tx.mediaAsset.create({ data: { storedName, originalName: `${asset.originalName.replace(/\.[^.]+$/, "").slice(0, 165)}-edited.${source.ext}`, mimeType: source.mime, sizeBytes: output.byteLength, altText: asset.altText, caption: asset.caption, isPublic: false, adminId: admin.id } });
+      const derived = await tx.mediaAsset.create({ data: { storedName, originalName: `${asset.originalName.replace(/\.[^.]+$/, "").slice(0, 165)}-edited.${source.ext}`, mimeType: source.mime, sizeBytes: output.byteLength, altText: asset.altText, caption: asset.caption, folder: asset.folder, isPublic: false, adminId: admin.id } });
       await tx.auditEvent.create({ data: { adminId: admin.id, action: "media.transform", resource: "media", resourceId: derived.id, details: { sourceId: id, crop: parsed.data.crop, targetWidth: parsed.data.targetWidth } } });
       return derived;
     });

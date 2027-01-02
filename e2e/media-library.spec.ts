@@ -57,8 +57,13 @@ test("admin image uploads are validated and private media stays private", async 
   const publicContext = await playwright.request.newContext({ baseURL: "http://localhost:3000" });
   expect((await publicContext.get(url!)).status()).toBe(404);
   await card.getByLabel("Access").selectOption("true");
+  await card.getByLabel("Folder").fill("Poetry cards");
   await card.getByRole("button", { name: "Save media details" }).click();
   await expect(page).toHaveURL(/saved=1/);
+  await page.goto("/admin/media?folder=Poetry%20cards");
+  await expect(page.locator(".media-card").filter({ hasText: name })).toBeVisible();
+  await expect(page.locator(".media-card").filter({ hasText: editedName })).toBeVisible();
+  await page.goto("/admin/media");
   expect((await publicContext.get(url!)).status()).toBe(200);
   await page.goto("/admin/poems/new");
   const writingSuffix = Date.now();

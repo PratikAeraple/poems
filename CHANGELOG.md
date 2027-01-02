@@ -252,3 +252,4 @@
 - Added a private inbox reply action that uses validated protected SMTP configuration, confirms success or unavailable delivery, and records content-free reply audit events.
 - Added optional private reader profile photos with an additive migration, signature-checked square image optimization, authenticated no-store retrieval, same-origin updates, and deletion cleanup.
 - Expanded the media uploader with bounded multi-file selection and drag/drop, sequential existing-server validation, and retryable partial batches.
+- Added private media-library folder labels, Unicode-safe validation, indexed filtering, and folder-preserving transformed copies.

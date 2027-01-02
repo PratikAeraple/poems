@@ -15,6 +15,7 @@ import { decryptSecret, hashToken } from "@/lib/crypto";
 import { sessionCookieSecure } from "@/lib/session-cookie";
 import { parseBranding } from "@/lib/branding";
 import { getSiteBranding } from "@/lib/branding";
+import { mediaFolderSchema } from "@/lib/media-folder";
 import { parseAppearance } from "@/lib/appearance";
 import { parseContentProtection, parsePoemProtectionOverride } from "@/lib/content-protection";
 import { parseRichDocument, plainTextFromRich, richMediaIds, type RichDocument } from "@/lib/rich-content";
@@ -615,8 +616,8 @@ export async function updatePoemProtectionOverrideAction(formData: FormData) {
 export async function updateMediaAssetAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
-  const parsed = z.object({ id: z.string().min(1).max(32), altText: z.string().trim().max(300), caption: z.string().trim().max(500), isPublic: z.enum(["true", "false"]) }).safeParse({
-    id: formData.get("id"), altText: formData.get("altText"), caption: formData.get("caption"), isPublic: formData.get("isPublic"),
+  const parsed = z.object({ id: z.string().min(1).max(32), altText: z.string().trim().max(300), caption: z.string().trim().max(500), folder: mediaFolderSchema, isPublic: z.enum(["true", "false"]) }).safeParse({
+    id: formData.get("id"), altText: formData.get("altText"), caption: formData.get("caption"), folder: formData.get("folder"), isPublic: formData.get("isPublic"),
   });
   if (!parsed.success) redirect("/admin/media?error=invalid");
   const result = await db.$transaction(async (tx) => {
@@ -627,8 +628,8 @@ export async function updateMediaAssetAction(formData: FormData) {
       const bookUsage = await tx.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*)::bigint AS count FROM "BookEntry" WHERE "contentJson"::text LIKE ${`%/api/media/${parsed.data.id}%`}`;
       if (Number(usage[0]?.count ?? 0) > 0 || Number(bookUsage[0]?.count ?? 0) > 0) return "in-use" as const;
     }
-    await tx.mediaAsset.update({ where: { id: parsed.data.id }, data: { altText: parsed.data.altText, caption: parsed.data.caption, isPublic: parsed.data.isPublic === "true" } });
-    await tx.auditEvent.create({ data: { adminId: admin.id, action: "media.metadata_update", resource: "media", resourceId: parsed.data.id, details: { public: parsed.data.isPublic === "true" } } });
+    await tx.mediaAsset.update({ where: { id: parsed.data.id }, data: { altText: parsed.data.altText, caption: parsed.data.caption, folder: parsed.data.folder, isPublic: parsed.data.isPublic === "true" } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "media.metadata_update", resource: "media", resourceId: parsed.data.id, details: { public: parsed.data.isPublic === "true", folderAssigned: Boolean(parsed.data.folder) } } });
     return "saved" as const;
   });
   if (result === "in-use") redirect("/admin/media?error=in-use");
