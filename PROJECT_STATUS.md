@@ -2,9 +2,9 @@
 
 ## Current source checkpoint — 2027-01-02
 
-Source work adds verified reader email changes using a separate pending address and one-use hashed token; the active address changes only after confirmation, which revokes reader sessions. SMTP-off fails closed. An additive migration and tests cover the flow. `53240388655` confirmed the dynamic heatmap count and scoped account-status assertion, then failed on one stale heatmap copy matcher; it is corrected locally. `76b4b0c` adds device, engagement and Toronto heatmap datasets to CSV/XLSX/PDF; `98662be`/`e876d66` add CI and release-preflight secret scanning. `454faf0` adds private book-project duplication with snapshot preservation. A follow-up bounds copied titles safely across Unicode code points. Local lint, typecheck, secret scan, 127 unit tests, build and audit pass; Actions for `454faf0` is still running. Production was not accessed or changed.
+Source work adds verified reader email changes using a separate pending address and one-use hashed token; the active address changes only after confirmation, which revokes reader sessions. SMTP-off fails closed. An additive migration and tests cover the flow. `53240388655` confirmed the dynamic heatmap count and scoped account-status assertion, then failed on a stale heatmap-copy matcher; corrected in follow-up E2E. `76b4b0c` adds device, engagement and Toronto heatmap datasets to CSV/XLSX/PDF; `98662be`/`e876d66` add CI and release-preflight secret scanning. `454faf0` adds private book-project duplication with snapshot preservation; `3450306` bounds copied titles at Unicode/database boundaries; `c2f35f9` corrects reader-account documentation. Current local changes add an authenticated print preview for saved manuscripts. Lint, typecheck, secret scan, 127 unit tests and optimized build pass; cross-browser Actions for prior revisions remain in progress and this preview awaits CI. Production was not accessed or changed.
 
-Updated: 2027-01-01 (America/Toronto)
+Updated: 2027-01-02 (America/Toronto)
 
 ## Latest source checkpoint
 

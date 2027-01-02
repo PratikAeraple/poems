@@ -13,6 +13,7 @@
 - Add a safe “Duplicate project” action for private book manuscripts, preserving snapshot contents and chapter order with source locking, media-reference checks, and audit attribution.
 - Bound copied manuscript titles to the database limit without splitting Unicode characters.
 - Correct the reader-account capability summary to distinguish implemented self-service deletion from SMTP-dependent email delivery.
+- Add an authenticated book-project print preview that renders saved snapshot content and respects manuscript trim and poem page-break settings.
 
 ## Unreleased — 2027-01-01
 
