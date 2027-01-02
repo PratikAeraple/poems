@@ -786,6 +786,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.locator("h6").click();
   await editor.locator("h6").press("Home");
   await editor.locator("h6").press("Shift+End");
+  await expect.poll(() => editor.evaluate((element) => window.getSelection()?.toString() ?? "")).toBe("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await page.getByRole("button", { name: /formatting tools/i }).click();
   if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByRole("button", { name: "Superscript" }).click();
