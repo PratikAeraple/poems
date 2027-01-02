@@ -370,6 +370,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const comparisonWidths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(comparisonWidths.scroll, `poem comparison overflows at 390px`).toBeLessThanOrEqual(comparisonWidths.viewport + 1);
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-poem-compare-390.png`, fullPage: true });
+  await page.getByRole("link", { name: "A Synthetic Test Poem", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "A Synthetic Test Poem", exact: true })).toBeVisible();
+  await expect(page.locator(".analytics-metric").filter({ hasText: "Active reading time" })).toContainText("vs previous period");
+  await expect(page.locator(".analytics-metric").filter({ hasText: "Approved comments" })).toContainText("vs previous period");
   await page.goto("/admin/analytics/pages?range=30d");
   await expect(page.getByRole("heading", { name: "Internal navigation flows" })).toBeVisible();
   await page.goto("/admin/analytics/geography");

@@ -248,3 +248,4 @@
 ### Added
 - Added drag-handle poem ordering to private book chapters with transactional server persistence and existing keyboard/touch movement controls retained.
 - Added browser coverage for dragging snapshots, checking saved order, and narrow manuscript print-preview layout.
+- Added adjacent previous-period comparisons to poem detail reports for active reading, completion estimates, likes, approved comments, and consented shares; the share delta is withheld when its comparison period exceeds configured detail retention.

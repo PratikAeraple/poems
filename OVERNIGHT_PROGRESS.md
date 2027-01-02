@@ -6,7 +6,9 @@
 - Local source check before the latest one-line contrast correction passed: secret scan, lint, TypeScript, 127/127 unit tests, shell syntax, optimized build, high-severity audit, and `git diff --check`. Rerun lint/typecheck and diff validation on the combined batch before committing.
 - Manuscript print preview remains an authenticated, snapshot-based browser print layout, with documented browser pagination limits. Playwright captures synthetic 1280px and 390px artifacts and checks phone overflow.
 - [IMPLEMENTED — LOCAL] Book poem snapshots can be dragged by an explicit handle within one chapter. The server action validates same-origin admin access, locks the owning project, caps and persists the order transactionally, and writes content-free audit metadata. Move up/down buttons remain for keyboard and touch use. E2E exercises the drag and verifies persisted IDs.
-- Next: complete local checks, push the combined fix, inspect exact-revision CI and fix any concrete failures, then move directly to another incomplete source feature. Production was not accessed; deployment remains owner-run.
+- [IMPLEMENTED — PUSHED] `473f48a` contains the drag-order flow, responsive print-preview E2E, and the appearance preview contrast correction. Exact-revision CI `53243595197` is still running; a prior run on the pre-fix source found the accent chip issue and was not green.
+- [IMPLEMENTED — LOCAL] Poem detail reports compare active reading, completion estimates, likes, approved comments, and consented shares against the adjacent equal-duration window, in addition to opens. Share comparison is withheld after the configured detail retention boundary. The existing helper supplies bounded percentage wording; browser assertions check the visible comparisons. Lint, typecheck, 127 unit tests, secret scan, production build, and diff check pass; cross-browser CI is pending.
+- Next: push this reporting batch, inspect CI results for both latest commits, fix concrete failures, and continue on another incomplete feature. Production was not accessed; deployment remains owner-run.
 
 ## Current live checkpoint — 2027-01-01
 
