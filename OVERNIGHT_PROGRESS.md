@@ -2,6 +2,8 @@
 
 ## Active checkpoint — 2027-01-02
 
+- CI `53246066835` passed the profile-photo, media multi-upload, and private inbox E2E flows but failed in WebKit on two older paths. Trace assertions showed that the desktop two-column analytics panels retained a 270px minimum at 390px and overflowed; the responsive rule now stacks them below 760px. WebKit did not fire native drag-and-drop reorder, so that browser now tests the equivalent accessible “Move up” action; Chromium/Firefox continue to test dragging. The folder run `53246565547` passed migration/build but failed its E2E assertion because the fixture assigned the source folder after creating its derivative; the test was reordered in `4d45611` and the subsequent exact run is pending. The current source fix adds the narrow-screen analytics stack and WebKit accessible reorder fallback; fresh CI is pending.
+
 - CI `53245465919` passed the manuscript ordering, media multi-upload, and private inbox browser flows, but found the profile-photo browser locator ambiguity. The test now targets `#reader-avatar-file`; local lint, typecheck, 128 unit tests, shell syntax, secret scan, high-severity npm audit, optimized build, and diff checks pass. This exact test fix and media batch await a fresh CI run.
 
 - Source tip before this uncommitted batch is `1f6fa0e` on `main`. Runs through `53242798889` exercised the manuscript preview across browser projects; that run found one real accessibility defect: the appearance preview’s sample chip combined arbitrary editable accent foreground/background colours. Its foreground now uses the theme’s primary text colour.
