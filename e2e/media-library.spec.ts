@@ -19,8 +19,17 @@ test("admin image uploads are validated and private media stays private", async 
   await page.goto("/admin/media");
   const name = "e2e-" + test.info().project.name + "-" + Date.now() + ".png";
   const png = await sharp({ create: { width: 2, height: 2, channels: 4, background: { r: 20, g: 30, b: 40, alpha: 1 } } }).png().toBuffer();
+  const dropZone = page.getByLabel("Choose images or drop them here");
+  await dropZone.evaluate((element, bytes) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([Uint8Array.from(bytes)], "dropped-e2e.png", { type: "image/png" }));
+    element.dispatchEvent(new DragEvent("dragover", { bubbles: true, dataTransfer: transfer }));
+    element.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: transfer }));
+  }, Array.from(png));
+  await expect(page.getByRole("list", { name: "Selected images" })).toContainText("dropped-e2e.png");
+  await page.getByRole("button", { name: "Remove dropped-e2e.png" }).click();
   const secondName = name.replace(/\.png$/, "-second.png");
-  await page.getByLabel("Choose images or drop them here").setInputFiles([{ name, mimeType: "image/png", buffer: png }, { name: secondName, mimeType: "image/png", buffer: png }]);
+  await dropZone.setInputFiles([{ name, mimeType: "image/png", buffer: png }, { name: secondName, mimeType: "image/png", buffer: png }]);
   await page.getByRole("button", { name: "Upload 2 images" }).click();
   const card = page.locator(".media-card").filter({ hasText: name });
   await expect(card).toBeVisible();

@@ -2,6 +2,8 @@
 
 ## Active checkpoint — 2027-01-02
 
+- [IN PROGRESS — LOCAL] Browser coverage now exercises drop selection and multi-file upload, then removes the staged drop without uploading it. Lint, typecheck, and diff checks pass; exact CI is pending.
+
 - CI `53246066835` passed the profile-photo, media multi-upload, and private inbox E2E flows but failed in WebKit on two older paths. Trace assertions showed that the desktop two-column analytics panels retained a 270px minimum at 390px and overflowed; the responsive rule now stacks them below 760px. WebKit did not fire native drag-and-drop reorder, so that browser now tests the equivalent accessible “Move up” action; Chromium/Firefox continue to test dragging. The folder run `53246565547` passed migration/build but failed its E2E assertion because the fixture assigned the source folder after creating its derivative; the test was reordered in `4d45611` and the subsequent exact run is pending. The source fix stacks analytics comparison charts on narrow screens and uses WebKit’s accessible reorder action; a fresh CI run is pending. The same 375px CI test still finds a separate overflow on Website Settings. I added nested-scroll diagnostics to identify the exact settings control before changing its layout.
 
 - CI `53245465919` passed the manuscript ordering, media multi-upload, and private inbox browser flows, but found the profile-photo browser locator ambiguity. The test now targets `#reader-avatar-file`; local lint, typecheck, 128 unit tests, shell syntax, secret scan, high-severity npm audit, optimized build, and diff checks pass. This exact test fix and media batch await a fresh CI run.
