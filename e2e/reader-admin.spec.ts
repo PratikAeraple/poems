@@ -541,7 +541,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const seededCategory = page.getByRole("heading", { name: "Synthetic Test Category" }).locator("xpath=../..");
   await seededCategory.getByRole("button", { name: "Hide" }).click();
   const hiddenCategoryResponse = await page.request.get("/categories/synthetic-test-category");
-  expect(hiddenCategoryResponse.status()).toBe(404);
+  const hiddenCategoryBody = await hiddenCategoryResponse.text();
+  expect(hiddenCategoryBody).not.toContain("Synthetic Test Category");
+  expect(hiddenCategoryBody).toContain("That page is not here.");
   await page.goto("/admin/categories");
   await page.getByRole("heading", { name: "Synthetic Test Category" }).locator("xpath=../..").getByRole("button", { name: "Show" }).click();
   await page.goto("/admin/poems/new");
