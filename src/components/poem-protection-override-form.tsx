@@ -21,7 +21,7 @@ const controls: Array<[keyof PoemProtectionOverride, string]> = [
 export function PoemProtectionOverrideForm({ id, current, global }: { id: string; current: PoemProtectionOverride | null; global: ContentProtectionSettings }) {
   const values = current ?? global;
   const [preview, setPreview] = useState<ContentProtectionSettings>(() => ({ ...global, ...values, preset: "custom" }));
-  const watermark = preview.watermarkText.replaceAll("{author}", "Simran");
+  const watermark = `${preview.watermarkText.replaceAll("{author}", "Simran")}${preview.sessionWatermarkEnabled ? " · R7K92M" : ""}`;
   return <form action={updatePoemProtectionOverrideAction} className="form-stack poem-protection-override">
     <input type="hidden" name="id" value={id} />
     <div className="field"><label htmlFor="poem-protection-mode">Poem protection</label><select id="poem-protection-mode" name="mode" defaultValue={current ? "custom" : "inherit"}><option value="inherit">Use site defaults</option><option value="custom">Customize for this poem</option></select><span className="field-hint">Site defaults currently use the {global.preset} preset. A custom choice applies only to this poem.</span></div>
@@ -33,7 +33,7 @@ export function PoemProtectionOverrideForm({ id, current, global }: { id: string
     <div className={`poem-watermark-preview${preview.repeatedWatermark ? " is-repeated" : ""}`} role="img" aria-label={preview.watermarkEnabled ? `Watermark preview: ${watermark}${preview.repeatedWatermark ? ", repeated" : ""}` : "Watermark preview: disabled"} style={{ columnGap: `${preview.watermarkHorizontalSpacing}px`, rowGap: `${preview.watermarkVerticalSpacing}px` }}>
       {preview.watermarkEnabled ? preview.repeatedWatermark ? Array.from({ length: 9 }, (_, index) => <span key={index} style={{ opacity: preview.watermarkOpacity, color: preview.watermarkColor, fontSize: `${preview.watermarkFontSize}px`, transform: `rotate(${preview.watermarkRotation}deg)` }}>{watermark}</span>) : <span style={{ opacity: preview.watermarkOpacity, color: preview.watermarkColor, fontSize: `${preview.watermarkFontSize}px`, transform: `rotate(${preview.watermarkRotation}deg)` }}>{watermark}</span> : <span className="watermark-preview-disabled">Watermark disabled</span>}
     </div>
-    <p className="field-hint">Preview updates as you edit the text, angle, opacity, repeat, and enabled controls. Browser deterrence cannot prevent operating-system screenshots or guarantee that public text cannot be extracted. Restrictions stay scoped to the poem and do not block browser zoom or administrator editing.</p>
+    <p className="field-hint">Preview updates as you edit the text, angle, opacity, repeat, and enabled controls. <code>R7K92M</code> is a fixed sample only, not a reader identifier. Browser deterrence cannot prevent operating-system screenshots or guarantee that public text cannot be extracted. Restrictions stay scoped to the poem and do not block browser zoom or administrator editing.</p>
     <button className="button secondary" type="submit">Save poem protection</button>
   </form>;
 }

@@ -203,6 +203,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByLabel("Record consented protection interactions")).toBeChecked();
   await expect(page.getByLabel("Restrict text selection")).toBeChecked();
   if (test.info().project.name === "chromium") {
+    await page.getByLabel("Show a consented pseudonymous session reference").check();
+    await expect(page.getByRole("img", { name: /Watermark preview:.*R7K92M/ })).toBeVisible();
+    await page.getByLabel("Show a consented pseudonymous session reference").uncheck();
     await page.getByLabel("Copy warning").fill("CI protection settings round trip.");
     await page.getByLabel("Watermark text").fill("© {author} · browser preview test");
     await expect(page.getByRole("img", { name: "Watermark preview: © Simran · browser preview test" })).toBeVisible();
@@ -213,8 +216,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Vertical repeat spacing").fill("54");
     const siteWatermarkPreview = page.getByRole("img", { name: /Watermark preview:/ });
     await expect(siteWatermarkPreview.locator("span").first()).toHaveAttribute("style", /font-size:\s*18px/);
-    await expect(siteWatermarkPreview).toHaveAttribute("style", /column-gap:\s*72px/);
-    await expect(siteWatermarkPreview).toHaveAttribute("style", /row-gap:\s*54px/);
+    await expect(siteWatermarkPreview).toHaveCSS("column-gap", "72px");
+    await expect(siteWatermarkPreview).toHaveCSS("row-gap", "54px");
     await page.getByLabel("Record consented protection interactions").uncheck();
     await page.getByRole("button", { name: "Save protection settings" }).click();
     await expect(page.getByRole("status")).toContainText("saved");
@@ -247,6 +250,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Vertical repeat spacing").fill("50");
     const poemWatermarkPreview = page.getByRole("img", { name: /Watermark preview: © Simran · one poem/ });
     await expect(poemWatermarkPreview).toHaveAttribute("aria-label", /repeated/);
+    await page.getByLabel("Show consented pseudonymous session reference").check();
+    await expect(poemWatermarkPreview).toHaveAttribute("aria-label", /R7K92M/);
+    await page.getByLabel("Show consented pseudonymous session reference").uncheck();
     await expect(poemWatermarkPreview.locator("span").first()).toHaveAttribute("style", /opacity:\s*0\.11/);
     await expect(poemWatermarkPreview.locator("span").first()).toHaveAttribute("style", /font-size:\s*20px/);
     await expect(poemWatermarkPreview).toHaveAttribute("style", /column-gap:\s*90px/);
