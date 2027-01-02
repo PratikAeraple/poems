@@ -887,6 +887,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const staleEditor = await page.context().newPage();
   await staleEditor.goto(`/admin/poems/${poemId}/edit`);
   await page.goto(`/admin/poems/${poemId}/edit`);
+  const editDetails = page.locator(".writing-details");
+  if (!(await editDetails.evaluate((element) => (element as HTMLDetailsElement).open))) await editDetails.locator("summary").click();
   await page.getByLabel("Short excerpt").fill("Saved from the current editing session.");
   await page.locator(".writing-actionbar").getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(`/admin/poems/${poemId}`);
