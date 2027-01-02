@@ -19,7 +19,7 @@ A public access/correction/deletion request workflow and private administrator r
 
 ## Final UI/UX release gate — 2027-01-02
 
-The current user request authorizes production deployment and supersedes historical source-only/owner-run notes below. CI `53272923376` passed all non-browser checks. CI `53273927067` passed book reorder and 18 other Chromium cases, then showed the writer E2E needed to close its Link disclosure after checking unsafe URL rejection before opening Details. Added that close. Verify green CI for the exact revision before using the authorized release workflow. Production is not verified at the latest source revision.
+The current user request authorizes production deployment and supersedes historical source-only/owner-run notes below. CI `53272923376` passed all non-browser checks. CI `53273927067` passed book reorder and 18 other Chromium cases, then showed the writer E2E needed to close its Link disclosure after checking unsafe URL rejection before opening Details. The underlying writer popover behavior is now fixed: toolbar disclosures close on outside pointer and Escape, with the browser test exercising click-away. Verify green CI for the exact revision before using the authorized release workflow. Production is not verified at the latest source revision.
 
 ## Final UI/UX release gate — 2027-01-02
 

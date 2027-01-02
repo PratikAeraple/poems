@@ -134,8 +134,25 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         if (menu !== opened && !(menu instanceof HTMLElement && opened instanceof HTMLElement && menu.contains(opened))) menu.open = false;
       });
     };
+    const closeMenusOutsideToolbar = (event: PointerEvent) => {
+      if (event.target instanceof globalThis.Node && toolbar.contains(event.target)) return;
+      toolbar.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((menu) => { menu.open = false; });
+    };
+    const closeMenusOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const opened = toolbar.querySelectorAll<HTMLDetailsElement>("details[open]");
+      if (!opened.length) return;
+      opened.forEach((menu) => { menu.open = false; });
+      event.preventDefault();
+    };
     toolbar.addEventListener("toggle", closeOtherMenus, true);
-    return () => toolbar.removeEventListener("toggle", closeOtherMenus, true);
+    document.addEventListener("pointerdown", closeMenusOutsideToolbar);
+    document.addEventListener("keydown", closeMenusOnEscape);
+    return () => {
+      toolbar.removeEventListener("toggle", closeOtherMenus, true);
+      document.removeEventListener("pointerdown", closeMenusOutsideToolbar);
+      document.removeEventListener("keydown", closeMenusOnEscape);
+    };
   }, []);
   const closeOtherToolbarMenus = (event: MouseEvent<HTMLElement>) => {
     const selected = event.currentTarget.closest("details");
