@@ -486,3 +486,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS — LOCAL] PWA install metadata has correctly sized local 192px/512px raster icons, a 180px Apple touch icon generated from the original local SVG, and editable Apple home-screen/application-name metadata. E2E validates manifest, metadata, MIME, and dimensions in CI. Exact CI is pending; production is intentionally untouched.
 - CI `53257086886` passed build and runtime setup but exposed two E2E assumptions: Next emits `mobile-web-app-capable`, and the heatmap's second-spaced fixture crossed an hour bucket near 06:00 UTC. The metadata assertion now uses the emitted tag; all 20 synthetic sessions use the same timestamp so the historical-window sample remains in one bucket. Cross-browser retry pending.
 - Added a local unit regression for PNG format and declared 180/192/512-pixel dimensions, in addition to the public HTTP/manifest browser checks.
+## Final UI/UX CI follow-up — 2027-01-02
+
+- CI `53269501232` passed migration, lint/typecheck, unit, audit, production build, and Chromium/Firefox stages, then exposed two test-only selector assumptions: exact visible text did not match the writing Details disclosure, and the Collections page matched multiple headings. Updated browser selectors to use the disclosure element and exact level-1 page heading. No product behavior changed in this follow-up.
+- Local follow-up checks: lint, typecheck, 132/132 unit tests, optimized production build, shell syntax, diff whitespace, and secret scan pass. The full cross-browser CI run for this follow-up is required before release.
+- Production remains unchanged until exact-revision CI is green and `scripts/release.sh` passes its own backup/configuration preflight.

@@ -660,7 +660,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
   await page.goto("/admin/categories");
   await expect(page).toHaveURL(/\/admin\/collections$/);
-  await expect(page.getByRole("heading", { name: "Collections" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Collections", exact: true, level: 1 })).toBeVisible();
   await page.goto("/admin/tags");
   await expect(page).toHaveURL(/\/admin\/collections$/);
   await page.goto("/admin/poems/new");
@@ -688,10 +688,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("toolbar", { name: "Writing format" })).toBeHidden();
   await expect(page.getByText("Format · Insert · More")).toBeHidden();
   await page.getByLabel("Title", { exact: true }).fill(draftTitle);
-  await page.getByText("Details", { exact: true }).click();
+  await page.locator(".writing-details > summary").click();
   await page.getByLabel("Web address").fill(draftSlug);
   await page.getByLabel("Language").selectOption("pa");
-  await page.getByText("Details", { exact: true }).click();
+  await page.locator(".writing-details > summary").click();
   const editor = page.locator(".writing-studio-content");
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await expect(page.locator(".writing-status")).toContainText("Active writing this session");
@@ -818,7 +818,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
-  await page.getByText("Details", { exact: true }).click();
+  await page.locator(".writing-details > summary").click();
   await page.getByLabel(collectionName).check();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
   await expect(page.getByLabel("Web address")).toHaveValue(draftSlug);
