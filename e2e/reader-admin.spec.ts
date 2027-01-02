@@ -255,8 +255,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Show consented pseudonymous session reference").uncheck();
     await expect(poemWatermarkPreview.locator("span").first()).toHaveAttribute("style", /opacity:\s*0\.11/);
     await expect(poemWatermarkPreview.locator("span").first()).toHaveAttribute("style", /font-size:\s*20px/);
-    await expect(poemWatermarkPreview).toHaveAttribute("style", /column-gap:\s*90px/);
-    await expect(poemWatermarkPreview).toHaveAttribute("style", /row-gap:\s*50px/);
+    await expect(poemWatermarkPreview).toHaveCSS("column-gap", "90px");
+    await expect(poemWatermarkPreview).toHaveCSS("row-gap", "50px");
     await page.getByLabel("Repeat the watermark across the poem").uncheck();
     await expect(poemWatermarkPreview).not.toHaveAttribute("aria-label", /repeated/);
     await page.getByLabel("Repeat the watermark across the poem").check();
@@ -270,8 +270,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /opacity:\s*0\.11/);
     await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /font-size:\s*20px/);
     await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /color:\s*#733d46/);
-    await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /column-gap:\s*90px/);
-    await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /row-gap:\s*50px/);
+    await expect(page.locator(".watermark-tile")).toHaveCSS("column-gap", "90px");
+    await expect(page.locator(".watermark-tile")).toHaveCSS("row-gap", "50px");
     await page.locator(".protected-writing").dispatchEvent("copy");
     await expect(page.locator(".poem-notice")).toContainText("Please share this poem's original link.");
     await page.goto("/admin/poems");
