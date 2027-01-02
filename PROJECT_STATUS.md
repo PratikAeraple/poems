@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Latest source checkpoint
 
-Source-only reader controls now provide persisted warm-paper/night/site reading themes, bounded type size and line spacing, a focused view, and browser fullscreen. This is local implementation with cross-browser regression coverage; ESLint, TypeScript, `git diff --check`, and 117 unit tests pass. Optimized build and the browser matrix are pending. No production data or runtime was touched. Latest pushed source before this batch is `97ca007`; exact-revision CI `53233710951` (OAuth) and `53234082907` (homepage collections) were running at the last check. The owner-run deployment boundary remains in force.
+Source-only reader controls now provide persisted warm-paper/night/site reading themes, bounded type size and line spacing, a focused view, and browser fullscreen. ESLint, TypeScript, 117 unit tests, optimized build, and diff checks pass locally; browser coverage captures a night-reading screenshot and tests reload persistence. Latest pushed source is `88f8eb5`; OAuth CI `53233710951` passed and exact-revision runs `53234082907` (homepage collections) and `53234616085` (reader controls) are pending. No production data or runtime was touched. The owner-run deployment boundary remains in force.
 
 ## Active source-only goal checkpoint — 2027-01-01
 

@@ -77,6 +77,8 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.getByLabel("Reading theme").selectOption("night");
   await expect(page.locator(".reading-experience")).toHaveAttribute("data-reading-theme", "night");
   await expect(page.locator(".reading-experience")).toHaveCSS("background-color", "rgb(23, 22, 20)");
+  await mkdir("artifacts/visual", { recursive: true });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-night-reading-390.png`, fullPage: true });
   await page.getByRole("button", { name: "Focus reading" }).click();
   await expect(page.locator(".reading-experience")).toHaveClass(/is-focused/);
   await page.getByRole("button", { name: "Exit focus" }).click();
