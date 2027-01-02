@@ -36,6 +36,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   expect(await homeResponse?.headerValue("content-security-policy")).not.toContain("upgrade-insecure-requests");
   await expect(page.getByRole("heading", { name: /some things are easier to write than to say/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
+  await expect(page.locator(".section-head").last().locator("p")).toHaveText(/^\d+ published pieces?$/);
   const libraryYear = new Date().getFullYear();
   await page.goto(`/poems?q=Synthetic&language=en&type=poem&category=synthetic-test-category&tag=synthetic-test-tag&year=${libraryYear}&sort=title`);
   await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
