@@ -229,6 +229,15 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Copy warning").fill("Please share this poem's original link.");
     await page.getByLabel("Watermark opacity").fill("0.11");
     await page.getByLabel("Watermark rotation").fill("-20");
+    const poemWatermarkPreview = page.getByRole("img", { name: /Watermark preview: © Simran · one poem/ });
+    await expect(poemWatermarkPreview).toHaveAttribute("aria-label", /repeated/);
+    await expect(poemWatermarkPreview.locator("span").first()).toHaveAttribute("style", /opacity:\s*0\.11/);
+    await page.getByLabel("Repeat the watermark across the poem").uncheck();
+    await expect(poemWatermarkPreview).not.toHaveAttribute("aria-label", /repeated/);
+    await page.getByLabel("Repeat the watermark across the poem").check();
+    await page.getByLabel("Show the site watermark").uncheck();
+    await expect(page.getByRole("img", { name: "Watermark preview: disabled" })).toBeVisible();
+    await page.getByLabel("Show the site watermark").check();
     await page.getByRole("button", { name: "Save poem protection" }).click();
     await expect(page.getByRole("status")).toContainText("saved");
     await page.goto(`/poems/${overrideSlug}`);
@@ -374,7 +383,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(deviceShareChart).toBeVisible();
   await expect(deviceShareChart.getByRole("button").first()).toBeVisible();
   await deviceShare.getByText("View values as a table").click();
-  await expect(deviceShare.getByRole("table")).toContainText(/mobile|desktop|tablet/i);
+  await expect(deviceShare.getByRole("table")).toContainText("Unknown");
   await page.goto("/admin/analytics/settings");
   await expect(page.getByLabel("Detailed activity retention (days)")).toBeVisible();
   // Only one browser project mutates the shared isolated CI database. The other

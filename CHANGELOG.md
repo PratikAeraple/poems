@@ -3,6 +3,7 @@
 ## Unreleased — 2027-01-01
 
 - Device and traffic-source analytics now offer an accessible responsive donut share view with keyboard interaction and a table alternative, using only selected-period measured consented records.
+- Per-poem watermark settings now update their author-facing preview as text, opacity, angle, enabled, and repeated controls change.
 - The editor status bar now shows active writing time for the current session, pausing while hidden or idle; no detailed writing-time history is stored.
 - Optional per-poem author/session watermark references are consent-gated, server-validated, cache-disabled, and cleared immediately when consent is withdrawn. The feature defaults off.
 - WebKit E2E request diagnostics distinguish canceled same-origin admin route prefetch from document navigation failures, without suppressing direct navigation errors.
