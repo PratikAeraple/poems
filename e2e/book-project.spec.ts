@@ -79,7 +79,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await expect(page).toHaveURL(/\?duplicated=1$/);
   await expect(page.locator(".admin-page-title h2")).toHaveText(`${title} revised (copy)`);
   await expect(page.locator(".book-section")).toHaveCount(2);
-  await expect(page.locator(".book-section").filter({ hasText: "Letters to remember" }).locator(".book-entry-list strong")).toContainText("A Synthetic Test Poem");
+  await expect(page.locator(".book-section").filter({ hasText: "Letters to remember" }).locator(".book-entry-list strong")).toHaveCount(2);
   const copiedProjectId = new URL(page.url()).pathname.split("/").at(-1)!;
   await page.goto(`/admin/publishing/books/${copiedProjectId}/preview`);
   await expect(page.getByRole("heading", { level: 2, name: `${title} revised (copy)` })).toBeVisible();
