@@ -4,7 +4,7 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Latest source checkpoint
 
-Source-only reader controls provide persisted warm-paper/night/site themes, bounded type size and line spacing, a focused view, and browser fullscreen. Appearance settings now also choose a backward-compatible database-backed homepage section order, and poem-comparison metrics use phone cards to avoid narrow-screen overflow. The earlier reader CI `53234616085` exposed that overflow at 390px; the card layout and sequence assertions are included in the new source batch. Local lint/typecheck, 118 unit tests, and optimized build pass. Latest source before the next push is `aedea95`; OAuth CI `53233710951` passed. No production data or runtime was touched. The owner-run deployment boundary remains in force.
+Source-only reader controls provide persisted warm-paper/night/site themes, bounded type size and line spacing, a focused view, and browser fullscreen. Appearance settings choose a backward-compatible database-backed homepage section order, and poem-comparison metrics use phone cards to avoid narrow-screen overflow. Earlier CI exposed the 390px wide-table overflow; later source replaced it with cards and explicitly checks visibility and page width. Local lint/typecheck, 118 unit tests, optimized build, audit, and placeholder-only Compose validation pass. Latest pushed source is `bc2c942`; CI `53235418312` and `53235495039` are running the homepage/layout and follow-up assertions. OAuth CI `53233710951` passed. No production data or runtime was touched. The owner-run deployment boundary remains in force.
 
 ## Active source-only goal checkpoint — 2027-01-01
 
