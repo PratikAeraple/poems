@@ -209,7 +209,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Watermark text").fill("© {author} · poems.brutehack.com");
     await page.getByLabel("Watermark colour").fill("#733d46");
     await page.getByLabel("Watermark font size").fill("18");
-    await expect(page.getByRole("img", { name: /Watermark preview:/ }).locator("span")).toHaveAttribute("style", /font-size:\s*18px/);
+    await page.getByLabel("Horizontal repeat spacing").fill("72");
+    await page.getByLabel("Vertical repeat spacing").fill("54");
+    const siteWatermarkPreview = page.getByRole("img", { name: /Watermark preview:/ });
+    await expect(siteWatermarkPreview.locator("span")).toHaveAttribute("style", /font-size:\s*18px/);
+    await expect(siteWatermarkPreview).toHaveAttribute("style", /column-gap:\s*72px/);
+    await expect(siteWatermarkPreview).toHaveAttribute("style", /row-gap:\s*54px/);
     await page.getByLabel("Record consented protection interactions").uncheck();
     await page.getByRole("button", { name: "Save protection settings" }).click();
     await expect(page.getByRole("status")).toContainText("saved");
@@ -218,6 +223,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.getByLabel("Record consented protection interactions")).not.toBeChecked();
     await expect(page.getByLabel("Watermark colour")).toHaveValue("#733d46");
     await expect(page.getByLabel("Watermark font size")).toHaveValue("18");
+    await expect(page.getByLabel("Horizontal repeat spacing")).toHaveValue("72");
+    await expect(page.getByLabel("Vertical repeat spacing")).toHaveValue("54");
     await page.getByLabel("Protection preset").selectOption("maximum");
     await page.getByLabel("Record consented protection interactions").check();
     await page.getByRole("button", { name: "Save protection settings" }).click();
@@ -236,10 +243,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Watermark rotation").fill("-20");
     await page.getByLabel("Watermark colour").fill("#733d46");
     await page.getByLabel("Watermark font size").fill("20");
+    await page.getByLabel("Horizontal repeat spacing").fill("90");
+    await page.getByLabel("Vertical repeat spacing").fill("50");
     const poemWatermarkPreview = page.getByRole("img", { name: /Watermark preview: © Simran · one poem/ });
     await expect(poemWatermarkPreview).toHaveAttribute("aria-label", /repeated/);
     await expect(poemWatermarkPreview.locator("span").first()).toHaveAttribute("style", /opacity:\s*0\.11/);
     await expect(poemWatermarkPreview.locator("span").first()).toHaveAttribute("style", /font-size:\s*20px/);
+    await expect(poemWatermarkPreview).toHaveAttribute("style", /column-gap:\s*90px/);
+    await expect(poemWatermarkPreview).toHaveAttribute("style", /row-gap:\s*50px/);
     await page.getByLabel("Repeat the watermark across the poem").uncheck();
     await expect(poemWatermarkPreview).not.toHaveAttribute("aria-label", /repeated/);
     await page.getByLabel("Repeat the watermark across the poem").check();
@@ -252,7 +263,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.locator(".watermark-tile")).toContainText("© Simran · one poem");
     await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /opacity:\s*0\.11/);
     await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /font-size:\s*20px/);
-    await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /rgb\(115, 61, 70\)/);
+    await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /color:\s*#733d46/);
+    await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /column-gap:\s*90px/);
+    await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /row-gap:\s*50px/);
     await page.locator(".protected-writing").dispatchEvent("copy");
     await expect(page.locator(".poem-notice")).toContainText("Please share this poem's original link.");
     await page.goto("/admin/poems");

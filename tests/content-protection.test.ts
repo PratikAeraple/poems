@@ -10,6 +10,8 @@ test("maximum protection defaults to bounded public-content deterrence", () => {
   assert.equal(defaultContentProtection.watermarkOpacity, 0.07);
   assert.equal(defaultContentProtection.watermarkColor, "#806452");
   assert.equal(defaultContentProtection.watermarkFontSize, 16);
+  assert.equal(defaultContentProtection.watermarkHorizontalSpacing, 60);
+  assert.equal(defaultContentProtection.watermarkVerticalSpacing, 42);
   assert.equal(defaultContentProtection.concealWhenHidden, false);
   assert.equal(defaultContentProtection.sessionWatermarkEnabled, false);
   assert.equal(defaultContentProtection.logProtectionEvents, true);
@@ -30,11 +32,13 @@ test("protection settings reject unsafe opacity, rotation, watermark styling and
   const invalidText = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkText: "x".repeat(161) });
   const invalidColor = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkColor: "red; background:url(x)" });
   const invalidFontSize = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkFontSize: 37 });
+  const invalidSpacing = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkHorizontalSpacing: 181 });
   assert.equal(invalidOpacity.success, false);
   assert.equal(invalidRotation.success, false);
   assert.equal(invalidText.success, false);
   assert.equal(invalidColor.success, false);
   assert.equal(invalidFontSize.success, false);
+  assert.equal(invalidSpacing.success, false);
 });
 
 test("maximum preset cannot be weakened by submitted checkbox values", () => {
@@ -67,6 +71,8 @@ test("older stored protection settings retain custom values and receive the even
     assert.equal(parsed.data.watermarkText, "© {author} · personal site");
     assert.equal(parsed.data.watermarkColor, "#806452");
     assert.equal(parsed.data.watermarkFontSize, 16);
+    assert.equal(parsed.data.watermarkHorizontalSpacing, 60);
+    assert.equal(parsed.data.watermarkVerticalSpacing, 42);
   }
 });
 
@@ -90,7 +96,7 @@ test("poem-level protection inherits site policy until a valid per-poem override
     blockDrag: true, restrictPrinting: true, restrictBrowserSave: true,
     watermarkEnabled: true, repeatedWatermark: false, concealWhenHidden: false,
     watermarkText: "© {author} · selected poem", watermarkOpacity: 0.11, watermarkRotation: -20,
-    watermarkColor: "#733d46", watermarkFontSize: 20,
+    watermarkColor: "#733d46", watermarkFontSize: 20, watermarkHorizontalSpacing: 90, watermarkVerticalSpacing: 50,
     warningMessage: "Please share this poem's original link.",
   });
   assert.equal(overridden.preset, "custom");
@@ -101,6 +107,8 @@ test("poem-level protection inherits site policy until a valid per-poem override
   assert.equal(overridden.watermarkRotation, -20);
   assert.equal(overridden.watermarkColor, "#733d46");
   assert.equal(overridden.watermarkFontSize, 20);
+  assert.equal(overridden.watermarkHorizontalSpacing, 90);
+  assert.equal(overridden.watermarkVerticalSpacing, 50);
   assert.equal(overridden.warningMessage, "Please share this poem's original link.");
   assert.equal(effectivePoemProtection(defaultContentProtection, { enabled: true, watermarkOpacity: 0.9 }), defaultContentProtection);
   assert.equal(effectivePoemProtection(defaultContentProtection, { enabled: "yes" }), defaultContentProtection);

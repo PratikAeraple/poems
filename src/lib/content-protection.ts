@@ -20,6 +20,8 @@ const schema = z.object({
   watermarkRotation: z.number().min(-60).max(60),
   watermarkColor: z.string().regex(/^#[0-9a-f]{6}$/i).default("#806452"),
   watermarkFontSize: z.number().int().min(8).max(36).default(16),
+  watermarkHorizontalSpacing: z.number().int().min(20).max(180).default(60),
+  watermarkVerticalSpacing: z.number().int().min(20).max(180).default(42),
   warningMessage: z.string().trim().min(1).max(180),
 });
 
@@ -38,6 +40,8 @@ const poemOverrideSchema = z.object({
   watermarkRotation: z.number().min(-60).max(60).optional(),
   watermarkColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
   watermarkFontSize: z.number().int().min(8).max(36).optional(),
+  watermarkHorizontalSpacing: z.number().int().min(20).max(180).optional(),
+  watermarkVerticalSpacing: z.number().int().min(20).max(180).optional(),
   warningMessage: z.string().trim().min(1).max(180).optional(),
   concealWhenHidden: z.boolean(),
   sessionWatermarkEnabled: z.boolean().optional(),
@@ -65,6 +69,8 @@ export const defaultContentProtection: ContentProtectionSettings = {
   watermarkRotation: -30,
   watermarkColor: "#806452",
   watermarkFontSize: 16,
+  watermarkHorizontalSpacing: 60,
+  watermarkVerticalSpacing: 42,
   warningMessage: "Some words are meant to be felt, not copied.",
 };
 
