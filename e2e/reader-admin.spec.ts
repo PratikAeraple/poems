@@ -83,6 +83,14 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.locator(".reading-experience")).toHaveClass(/is-focused/);
   await page.getByRole("button", { name: "Exit focus" }).click();
   await expect(page.locator(".reading-experience")).not.toHaveClass(/is-focused/);
+  if (test.info().project.name === "chromium") {
+    await page.getByRole("button", { name: "Fullscreen" }).click();
+    const fullscreenButton = page.getByRole("button", { name: "Exit fullscreen" });
+    await expect(fullscreenButton).toBeVisible();
+    expect(await page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Fullscreen" })).toBeVisible();
+  }
   await page.reload();
   await expect(page.getByLabel("Reading theme")).toHaveValue("night");
   await expect(page.getByLabel("Line spacing")).toHaveValue("2.1");
