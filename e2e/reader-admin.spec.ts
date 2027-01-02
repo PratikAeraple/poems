@@ -783,7 +783,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.locator("h6").click();
   await editor.locator("h6").press("Home");
   await editor.locator("h6").press("Shift+End");
-  await page.getByRole("button", { name: /Formatting tools/ }).click();
+  await page.getByRole("button", { name: /formatting tools/i }).click();
   if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByRole("button", { name: "Superscript" }).click();
   await expect(editor.locator("h6 sup")).toContainText("ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
@@ -821,11 +821,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Insert Moon emoji" }).click();
   await expect(editor).toContainText("🌙");
   const linkVerse = editor.locator("p").last();
-  await page.getByRole("button", { name: /Formatting tools/ }).click();
+  await page.getByRole("button", { name: /formatting tools/i }).click();
   await linkVerse.click();
   await linkVerse.press("Home");
   await linkVerse.press("Shift+End");
-  await page.getByRole("button", { name: /Formatting tools/ }).click();
+  await page.getByRole("button", { name: /formatting tools/i }).click();
   if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByText("Link", { exact: true }).click();
   await page.getByLabel("Link URL").fill("/poems/test-poem-synthetic");
@@ -840,7 +840,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
   await page.keyboard.press("Escape");
   await expect(page.locator("#writing-toolbar details[open]")).toHaveCount(0);
-  await page.getByRole("button", { name: /Formatting tools/ }).click();
+  await page.getByRole("button", { name: /formatting tools/i }).click();
   await page.locator(".writing-details > summary").click();
   await page.getByLabel(collectionName).check();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
