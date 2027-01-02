@@ -2,6 +2,10 @@
 
 ## Unreleased — 2027-01-01
 
+- Device and traffic-source analytics now offer an accessible responsive donut share view with keyboard interaction and a table alternative, using only selected-period measured consented records.
+- The editor status bar now shows active writing time for the current session, pausing while hidden or idle; no detailed writing-time history is stored.
+- Optional per-poem author/session watermark references are consent-gated, server-validated, cache-disabled, and cleared immediately when consent is withdrawn. The feature defaults off.
+- WebKit E2E request diagnostics distinguish canceled same-origin admin route prefetch from document navigation failures, without suppressing direct navigation errors.
 - Analytics report exports now include equal-duration previous-period totals for pages, poems, and traffic sources using retained records and archived aggregate totals. Country history comparison is called out as unavailable because that dimension is not retained.
 - Production-image runtime smoke now resolves editor, image, and export modules and runs a sanitized rich-content parsing check inside the read-only image.
 - System health records recent scheduler task outcomes with sanitized error classes and bounded 90-day retention.

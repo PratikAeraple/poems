@@ -349,6 +349,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".analytics-trend-readout")).toContainText(/recorded sessions/);
   await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*[1-9][0-9]*/);
   await expect(page.locator(".analytics-breakdown-chart title")).toHaveCount(0);
+  const sourceShare = page.getByRole("group", { name: /Traffic source share/ });
+  await expect(sourceShare).toBeVisible();
+  await expect(sourceShare.getByRole("button").first()).toHaveAttribute("aria-label", /direct.*sessions/);
+  await sourceShare.getByText("View values as a table").click();
+  await expect(sourceShare.getByRole("table")).toContainText("direct");
   const campaignName = `CI campaign ${projectName}`;
   await page.getByLabel("Campaign name").fill(campaignName);
   await page.getByLabel("Internal destination").fill("/poems/test-poem-synthetic");
@@ -358,6 +363,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText(campaignName, { exact: true })).toBeVisible();
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("page views");
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("average active session");
+  await page.goto("/admin/analytics/devices");
+  const deviceShare = page.getByRole("group", { name: /Device share/ });
+  await expect(deviceShare).toBeVisible();
+  await expect(deviceShare.getByRole("button").first()).toBeVisible();
+  await deviceShare.getByText("View values as a table").click();
+  await expect(deviceShare.getByRole("table")).toContainText(/mobile|desktop|tablet/i);
   await page.goto("/admin/analytics/settings");
   await expect(page.getByLabel("Detailed activity retention (days)")).toBeVisible();
   // Only one browser project mutates the shared isolated CI database. The other

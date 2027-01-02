@@ -4,6 +4,10 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Active source-only goal checkpoint — 2027-01-01
 
+- Recent pushed commits: `125451d` corrects one WebKit-only E2E false alarm from a canceled same-origin Next admin route prefetch; CI `53219149042` passed the complete verify job. `f85bd9c` adds a visible-only, recent-activity active writing timer with unit and browser assertions; CI `53219492811` is running.
+- Local follow-up adds an accessible responsive donut chart for actual filtered device/source analytics, alongside existing chart and table views. Browser coverage includes keyboard operation and table disclosure. Local lint, typecheck, 99 unit tests, and optimized production build pass; CI is pending after push.
+- No production operations were performed. Geography remains intentionally disabled because no authenticated trusted-proxy boundary or local geo database is configured.
+
 - Current pushed source entering this batch was `e573f6e` (`main`). CI `53213505342` failed on a stale overflow-alert selector that matched the Next route announcer; the browser test now scopes to `.card-studio-controls .form-error`.
 - Current unpushed reader analytics identity work adds one nullable `AnalyticsVisitor.readerId` relation with delete cascade, an explicit same-origin reader action, consent-withdrawal unlinking, account-page disclosure/control, and admin-only linked profile display. No automatic identity link or location/IP collection is introduced. Local schema/lint/type/unit/build checks pass; migration and browser tests await CI after push.
 - CI production-image smoke now checks Tiptap, PDFKit, Sharp, and JSZip resolution plus executes the safe rich-content parser inside the read-only runtime container; CI validation is pending.
