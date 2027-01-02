@@ -132,6 +132,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] CI `53230597349` failed because the campaign attribution browser test navigated to the absolute configured production `PUBLIC_BASE_URL`; it then waited for a consent prompt outside the isolated localhost application. The test now rebases only the generated path/query onto the current Playwright origin. The same follow-up adds visitor sort coverage; rerun CI on this source before treating either as tested.
 - [IN PROGRESS] CI `53231619931` confirmed visitor sorting and the local campaign route reached consent and ingestion. Its remaining assertion failure was test sequencing: the page-view response listener was attached after accepting consent, then a reload generated a second event while the test expected one. The follow-up attaches the listener first and removes the extra reload.
 - [IN PROGRESS] The comparison screen has isolated unit and E2E coverage; it is in the next pending source batch. No database migration or production activity is involved.
+- [IN PROGRESS] Appearance settings now expose additional self-hosted literary reading fonts and interface families, and the light/dark preview uses the chosen reading, heading, and interface typefaces before save. Unit and browser round-trip coverage are added; CI validation remains pending.
 - [BLOCKED] Production verification awaits one owner-run deployment after the source release is fully tested.
 
 ## Change log for this assignment

@@ -12,10 +12,10 @@ export const appearanceSchema = z.object({
   dark: palette,
   readingWidth: z.coerce.number().int().min(560).max(1100),
   siteWidth: z.coerce.number().int().min(900).max(1600),
-  readingFont: z.enum(["Georgia", "Lora", "Cormorant Garamond", "EB Garamond", "system-serif"]),
+  readingFont: z.enum(["Georgia", "Lora", "Merriweather", "Cormorant Garamond", "EB Garamond", "Libre Baskerville", "Playfair Display", "system-serif"]),
   headingFont: z.enum(["Georgia", "Lora", "Cormorant Garamond", "EB Garamond", "Libre Baskerville", "Playfair Display"]).default("Cormorant Garamond"),
   readingLineHeight: z.coerce.number().min(1.5).max(2.4).default(1.85),
-  bodyFont: z.enum(["system", "Arial", "Verdana"]),
+  bodyFont: z.enum(["system", "Inter", "Roboto", "Montserrat", "Poppins", "Arial", "Verdana"]),
   defaultTheme: z.enum(["system", "light", "dark"]),
 });
 export type SiteAppearance = z.infer<typeof appearanceSchema>;

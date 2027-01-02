@@ -27,6 +27,15 @@ test("older saved appearance records receive safe typography defaults", () => {
   }
 });
 
+test("appearance settings allow self-hosted literary and interface typefaces", () => {
+  const parsed = parseAppearance({ ...defaultAppearance, readingFont: "Merriweather", bodyFont: "Inter" });
+  assert.equal(parsed.success, true);
+  if (parsed.success) {
+    assert.match(appearanceStyles(parsed.data), /--reading-font:"Merriweather",Georgia,serif/);
+    assert.match(appearanceStyles(parsed.data), /--site-font:"Inter",sans-serif/);
+  }
+});
+
 test("appearance input rejects CSS injection, unsupported font names, and out-of-range widths", () => {
   assert.equal(parseAppearance({ ...defaultAppearance, light: { ...defaultAppearance.light, paper: "red;url(https://example.invalid)" } }).success, false);
   assert.equal(parseAppearance({ ...defaultAppearance, readingFont: "url(javascript:alert(1))" }).success, false);
