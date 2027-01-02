@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   if (!await allowReaderAuthAttempt("login", email, 8)) return NextResponse.json({ error: "request_rate_limited" }, { status: 429, headers });
   const reader = await db.reader.findUnique({ where: { email } });
   let valid = false;
-  if (reader) {
+  if (reader?.passwordHash) {
     try { valid = await argon2.verify(reader.passwordHash, parsed.data.password); } catch { valid = false; }
   }
   if (!reader || !valid || !reader.verifiedAt || reader.disabledAt) return NextResponse.json({ error: "invalid_credentials" }, { status: 401, headers });

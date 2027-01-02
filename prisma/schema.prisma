@@ -103,7 +103,8 @@ model Reader {
   id                String             @id @default(cuid())
   email             String             @unique @db.VarChar(254)
   displayName       String             @db.VarChar(80)
-  passwordHash      String
+  passwordHash      String?
+  googleSubject     String?            @unique @db.VarChar(255)
   verifiedAt        DateTime?          @db.Timestamptz(3)
   disabledAt        DateTime?          @db.Timestamptz(3)
   createdAt         DateTime           @default(now()) @db.Timestamptz(3)

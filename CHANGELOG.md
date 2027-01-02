@@ -6,6 +6,7 @@
 - Added an admin poem-comparison view for selected poems with actual retained and archived opens, active reading totals, measured engagement, normalized per-open figures, and accessible charts/tables.
 - Expanded appearance settings with self-hosted literary reading and interface font choices and accurate live theme previews.
 - Reduced homepage query payload to recent public metadata while retaining an accurate database count of all published pieces.
+- Added optional Google reader OAuth with state and PKCE protections, verified-email-only account creation, and no automatic email-based linking.
 - Visitor analytics now has allowlisted server-side sort keys with stable pagination, preserved filters and sort order, sortable desktop headers, and touch-friendly sort links for mobile visitor cards.
 - The writing studio now supports custom bounded font sizes, preset application, selection-preserving one-point increase/decrease, and reset-to-default controls; invalid and out-of-range values are rejected.
 - Saved campaign reports now compare retained consented sessions with the immediately preceding equal-length period where the selected date range allows a complete detailed comparison. All-time or oversized periods state that comparison is unavailable; archived source-only aggregates are not misrepresented as campaign detail.

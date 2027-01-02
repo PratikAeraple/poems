@@ -67,6 +67,10 @@ No GitHub Actions job has server credentials or production deployment access. CI
 
 Cloudflare Access protects the administrative hostname/path with the existing One-time PIN configuration. Preserve that existing boundary and Tunnel route during app-only updates. Verify current Access policy and the route in Cloudflare before infrastructure changes; never create a replacement Tunnel.
 
+## Optional reader Google sign-in
+
+To enable the optional reader sign-in button, create a Google OAuth **Web application** client and add the exact authorized redirect URI `https://poems.brutehack.com/api/readers/google/callback`. Put `POEMS_GOOGLE_CLIENT_ID` and `POEMS_GOOGLE_CLIENT_SECRET` only in the protected app runtime environment at `/opt/poems/config/app.env`, then perform the normal owner-run release. Do not put these values in the repository, command line, or a browser-visible variable. With either value absent or the public origin invalid, the button stays hidden and OAuth start returns unavailable. The callback uses one-time state plus PKCE S256, HTTPS-only Google endpoints, bounded response parsing/timeouts, and requires Google's verified email. It refuses to automatically link a Google identity to an existing password account by email; the reader uses the existing password sign-in for that account. No SMTP is needed for Google-verified new accounts.
+
 ## Single owner-run release command
 
 From the clean, pushed `main` checkout on BruteHost, run this as `pratikaeraple`:

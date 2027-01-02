@@ -19,11 +19,14 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   expect(anonymousProfile.status()).toBe(401);
   const anonymousLink = await page.request.patch("/api/readers/analytics-link", { headers: { origin }, data: { linked: true } });
   expect(anonymousLink.status()).toBe(401);
+  const disabledGoogleStart = await page.request.get("/api/readers/google/start", { maxRedirects: 0 });
+  expect(disabledGoogleStart.status()).toBe(404);
   const reset = await page.request.post("/api/readers/reset", { headers: { origin }, data: { email: "reader-test@example.invalid" } });
   expect(reset.status()).toBe(202);
   expect(await reset.json()).toMatchObject({ submitted: true });
 
   await page.goto("/account/login");
+  await expect(page.getByRole("link", { name: "Continue with Google" })).toHaveCount(0);
   await page.getByLabel("Email address").fill("reader-test@example.invalid");
   await page.getByLabel("Password").fill("test-reader-password-123!");
   await page.getByRole("button", { name: "Sign in" }).click();
