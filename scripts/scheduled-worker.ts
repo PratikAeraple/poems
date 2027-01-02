@@ -106,6 +106,7 @@ async function sendQueuedAdminNotificationEmails() {
       return notice;
     });
     if (!attempt) break;
+    const attemptedAt = new Date();
     try {
       const configuredBase = process.env.PUBLIC_BASE_URL ?? "https://poems.brutehack.com";
       const base = new URL(configuredBase);
@@ -116,6 +117,7 @@ async function sendQueuedAdminNotificationEmails() {
       sent += 1;
     } catch (error) {
       await db.adminNotification.update({ where: { id: attempt.id }, data: { emailErrorType: errorClass(error) } }).catch(() => undefined);
+      await recordRun("admin_notification_email", attemptedAt, "failed", null, errorClass(error));
     }
   }
   return sent;
