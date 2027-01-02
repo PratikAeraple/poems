@@ -125,6 +125,17 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   });
 
   useEffect(() => {
+    if (!editor) return;
+    const rememberCurrentSelection = () => {
+      const { from, to } = editor.state.selection;
+      toolbarSelection.current = { from, to };
+    };
+    editor.on("selectionUpdate", rememberCurrentSelection);
+    rememberCurrentSelection();
+    return () => { editor.off("selectionUpdate", rememberCurrentSelection); };
+  }, [editor]);
+
+  useEffect(() => {
     const toolbar = toolbarRef.current;
     if (!toolbar) return;
     const closeOtherMenus = (event: Event) => {
