@@ -200,6 +200,7 @@
 
 
 ### Added
+- Added private, non-destructive media derivatives with centered framing presets, bounded resize options, metadata-stripping processing, and audit records.
 - Added a per-day deduplicated, content-free admin notification when scheduled publishing or maintenance jobs fail.
 - Added an explicit accessible close control to the scoped public copyright warning while retaining share and timed dismissal.
 - Added an aggregate internal navigation flow chart and route table to page analytics, based only on adjacent consented page views in the selected period.

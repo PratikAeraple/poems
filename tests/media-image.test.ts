@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp, { type Sharp } from "sharp";
-import { normalizeMediaImage } from "../src/lib/media-image";
+import { normalizeMediaImage, transformMediaImage } from "../src/lib/media-image";
 
 async function pngWithMetadata() {
   return sharp({ create: { width: 3, height: 2, channels: 3, background: { r: 18, g: 52, b: 86 } } }).png().withMetadata({ orientation: 6 }).toBuffer();
@@ -22,6 +22,19 @@ test("media normalization keeps the supported format and strips metadata", async
 test("media normalization rejects content whose decoder format disagrees with its signature", async () => {
   const input = await pngWithMetadata();
   await assert.rejects(() => normalizeMediaImage(input, { mime: "image/jpeg", ext: "jpg" }), /does not match/);
+});
+
+test("media transformations make an oriented center-cropped derivative without enlarging it", async () => {
+  const input = await pngWithMetadata();
+  const output = await transformMediaImage(input, { mime: "image/png", ext: "png" }, "square", 1200);
+  const sourceMetadata = await sharp(input).metadata();
+  const outputMetadata = await sharp(output).metadata();
+  assert.equal(sourceMetadata.width, 3);
+  assert.equal(sourceMetadata.height, 2);
+  assert.equal(outputMetadata.width, 2);
+  assert.equal(outputMetadata.height, 2);
+  assert.equal(outputMetadata.exif, undefined);
+  await assert.rejects(() => transformMediaImage(input, { mime: "image/jpeg", ext: "jpg" }, "square", null), /does not match/);
 });
 
 test("media normalization bounds oversized dimensions and preserves supported encoding", async () => {

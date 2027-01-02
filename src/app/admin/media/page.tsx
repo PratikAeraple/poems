@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Prisma } from "@prisma/client";
 import { AdminShell } from "@/components/admin-shell";
 import { MediaUploadForm } from "@/components/media-upload-form";
+import { MediaTransformForm } from "@/components/media-transform-form";
 import { deleteMediaAssetAction, updateMediaAssetAction } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -70,6 +71,7 @@ export default async function MediaLibraryPage({ searchParams }: { searchParams:
         return <article className="panel media-card" key={asset.id}>
           <Image src={`/api/media/${asset.id}`} alt={asset.altText || ""} width={420} height={300} unoptimized />
           <div><h3>{asset.originalName}</h3><p>{asset.mimeType} · {(asset.sizeBytes / 1024).toFixed(0)} KiB · {asset.isPublic ? "Public" : "Private"}</p><p>Added {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" }).format(asset.createdAt)}</p><p className="media-reference-count">Current writing: {refs.poems} · saved revisions: {refs.revisions} · book snapshots: {refs.books}</p><code>/api/media/{asset.id}</code></div>
+          <MediaTransformForm id={asset.id} />
           <form className="form-stack" action={updateMediaAssetAction}><input type="hidden" name="id" value={asset.id} /><label>Alternative text<input name="altText" maxLength={300} defaultValue={asset.altText} /></label><label>Caption<input name="caption" maxLength={500} defaultValue={asset.caption} /></label><label>Access<select name="isPublic" defaultValue={String(asset.isPublic)}><option value="false">Private · administrator only</option><option value="true">Public · accessible by direct URL</option></select></label><button className="button secondary" type="submit">Save media details</button></form>
           {refs.poems === 0 && refs.revisions === 0 && refs.books === 0 ? <ConfirmForm className="media-delete-form" action={deleteMediaAssetAction} message={`Permanently delete “${asset.originalName}”? This cannot be undone.`}><input type="hidden" name="id" value={asset.id} /><button className="button danger-outline" type="submit">Delete unused image</button></ConfirmForm> : <p className="field-hint">Deletion is disabled while this image appears in writing, saved revisions, or book snapshots.</p>}
         </article>;
