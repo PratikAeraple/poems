@@ -413,6 +413,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: [0-9]+`) })).toBeVisible();
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("page views");
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("average active session");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: [0-9]+`) })).toBeVisible();
+  const campaignWidths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, page: document.documentElement.scrollWidth }));
+  expect(campaignWidths.page).toBeLessThanOrEqual(campaignWidths.viewport);
+  await mkdir("artifacts/visual", { recursive: true });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-analytics-campaign-390.png`, fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/admin/analytics/devices");
   const deviceShare = page.locator(".analytics-donut-panel");
   const deviceShareChart = deviceShare.getByRole("group", { name: /Device share/ });
