@@ -6,6 +6,7 @@ import { analyticsAggregateDayRange } from "@/lib/analytics-aggregate-dates";
 import { analyticsCsv } from "@/lib/analytics-csv";
 import { analyticsPdf, analyticsXlsx } from "@/lib/analytics-exports";
 import { percentChange, previousPeriodWindow } from "@/lib/analytics-comparison";
+import { analyticsDetailRetentionDays } from "@/lib/analytics-retention";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -92,10 +93,31 @@ export async function GET(request: Request) {
   const previous = previousPeriodWindow(range.from, range.to);
   if (previous) {
     const previousWhere = { gte: previous.from, lt: previous.to };
+    const configuredRetention = dataset === "engagement"
+      ? analyticsDetailRetentionDays((await db.analyticsSetting.findUnique({ where: { key: "detail_retention_days" }, select: { value: true } }))?.value)
+      : 0;
+    const previousDetailAvailable = dataset === "engagement" && previous.from >= new Date(Date.now() - configuredRetention * 24 * 60 * 60_000);
     let currentTotal = 0;
     let previousTotal = 0;
-    if (["countries", "devices", "engagement", "heatmap"].includes(dataset)) {
+    if (["countries", "devices", "heatmap"].includes(dataset)) {
       rows.push(["Period comparison", `Unavailable: ${dataset} history is not retained in comparable aggregate dimensions`, ...Array(Math.max(0, rows[0].length - 2)).fill("")]);
+    } else if (dataset === "engagement") {
+      if (!previousDetailAvailable) {
+        rows.push(["Period comparison", "Unavailable: previous engagement detail is outside configured retention", ...Array(Math.max(0, rows[0].length - 2)).fill("")]);
+      } else {
+        const [currentEvents, previousEvents, currentLikes, previousLikes, currentComments, previousComments] = await Promise.all([
+          db.analyticsEvent.groupBy({ by: ["type"], where: { occurredAt: where }, _count: { _all: true } }),
+          db.analyticsEvent.groupBy({ by: ["type"], where: { occurredAt: previousWhere }, _count: { _all: true } }),
+          db.poemLike.count({ where: { createdAt: where, poem: { status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: range.to } } } }),
+          db.poemLike.count({ where: { createdAt: previousWhere, poem: { status: "PUBLISHED", visibility: "PUBLIC", publishedAt: { lte: previous.to } } } }),
+          db.poemComment.count({ where: { status: "APPROVED", createdAt: where } }),
+          db.poemComment.count({ where: { status: "APPROVED", createdAt: previousWhere } }),
+        ]);
+        const previousByType = new Map(previousEvents.map((item) => [item.type, item._count._all]));
+        const compared = [...currentEvents.map((item) => ({ label: item.type, current: item._count._all, previous: previousByType.get(item.type) ?? 0 })), { label: "poem_likes", current: currentLikes, previous: previousLikes }, { label: "approved_comments", current: currentComments, previous: previousComments }];
+        rows.push(["Period comparison · engagement actions", "Current / previous equal-length period / change", "Retained-detail comparison"]);
+        for (const item of compared) rows.push([item.label, `${item.current} / ${item.previous} / ${percentChange(item.current, item.previous)}`, "Recorded metric; see collection note above"]);
+      }
     } else {
       const kind = dataset === "pages" ? "page" : dataset === "sources" ? "source" : "poem";
       const countCurrent = dataset === "pages"

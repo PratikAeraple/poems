@@ -441,6 +441,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
     expect(pdfReport.status(), `${dataset} aggregate PDF`).toBe(200);
     expect(pdfReport.headers()["content-type"]).toContain("application/pdf");
   }
+  const engagementReport = await page.request.get("/api/admin/analytics/export?dataset=engagement&format=csv&range=30d");
+  expect(engagementReport.status()).toBe(200);
+  const engagementCsv = await engagementReport.text();
+  expect(engagementCsv).toContain("Period comparison · engagement actions");
+  expect(engagementCsv).toContain("Previous equal-length period");
   const pdf = await page.request.get("/api/admin/analytics/export?dataset=poems&format=pdf&range=30d");
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
