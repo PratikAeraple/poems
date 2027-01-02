@@ -143,6 +143,12 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IMPLEMENTED — CI PENDING] Public poem readers can choose follow-site, warm-paper, or night reading themes, adjust font size and line spacing, and enter a distraction-free focused view or browser fullscreen. Preferences are bounded and stored only in browser-local storage; no analytics identifier or event is created. Mobile controls retain touch-sized targets. Cross-browser E2E covers theme colors, persistence after reload, spacing, focus entry/exit, and saves a 390px night-mode screenshot artifact for review.
 - [TESTED LOCALLY] Reader controls pass ESLint, TypeScript, 117/117 unit tests, optimized production build, and `git diff --check`. No migration or production action.
 - Latest pushed revision: `88f8eb5`. OAuth CI `53233710951` passed. Homepage collection CI `53234082907` and reader-control CI `53234616085` are running. Production remains owner-operated.
+
+## Source follow-up — mobile comparison and homepage settings
+
+- CI `53234616085` failed at the 390px poem-comparison overflow assertion (the wide ten-column metrics table expanded the document to 451px). The captured screenshot showed the narrow viewport and the oversized table's intended content; the page now renders readable stacked metric cards at phone widths and retains the full sortable-width table on larger screens.
+- [IMPLEMENTED — CI PENDING] Website appearance settings now persist a validated homepage section order (`editorial`, `collections-first`, `recent-first`) within the existing JSON setting. Legacy settings default to the original order; no migration is required. Browser coverage changes the order and asserts the public section sequence, and the isolated fixture marks one synthetic poem featured to make the workflow deterministic.
+- Local validation for this follow-up: lint/typecheck, 118/118 unit tests, optimized build, and diff checks pass. CI `53234746827` is running for the prior reader theme controls; this batch will trigger a new full CI run after commit. Production remains untouched.
 - Production deployment remains owner-run and is not part of this source goal.
 
 ## Change log for this assignment

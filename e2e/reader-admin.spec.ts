@@ -550,6 +550,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Poetry typeface").selectOption("Lora");
     await page.getByLabel("Interface typeface").selectOption("Inter");
     await page.getByLabel("Default poem line spacing").selectOption("2");
+    await page.getByLabel("Homepage section order").selectOption("recent-first");
     await expect(page.locator(".appearance-preview-grid section").first().locator("h3")).toHaveCSS("font-family", /Playfair Display/);
     await expect(page.locator(".appearance-preview-grid section").first().locator("p")).toHaveCSS("font-family", /Lora/);
     await expect(page.locator(".appearance-preview-grid section").first()).toHaveCSS("font-family", /Inter/);
@@ -568,8 +569,13 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.getByLabel("Editorial heading typeface")).toHaveValue("Playfair Display");
     await expect(page.getByLabel("Poetry typeface")).toHaveValue("Lora");
     await expect(page.getByLabel("Interface typeface")).toHaveValue("Inter");
+    await expect(page.getByLabel("Homepage section order")).toHaveValue("recent-first");
     await expect(page.locator("body")).toHaveCSS("--heading-font", /Playfair Display/);
     await expect(page.locator("body")).toHaveCSS("--reading-line-height", "2");
+    await page.goto("/");
+    const homeSectionNames = await page.locator(".section-head h2").allTextContents();
+    expect(homeSectionNames.slice(0, 3)).toEqual(["Recent writing", "Selected collections", "Featured writing"]);
+    await page.goto("/admin/settings");
   }
   const navIconWidths = await page.locator(".admin-sidebar .side-nav svg").evaluateAll((nodes) => nodes.map((node) => (node as SVGElement).getBoundingClientRect().width));
   expect(navIconWidths.every((width) => width <= 24)).toBe(true);

@@ -17,12 +17,13 @@ export const appearanceSchema = z.object({
   readingLineHeight: z.coerce.number().min(1.5).max(2.4).default(1.85),
   bodyFont: z.enum(["system", "Inter", "Roboto", "Montserrat", "Poppins", "Arial", "Verdana"]),
   defaultTheme: z.enum(["system", "light", "dark"]),
+  homepageLayout: z.enum(["editorial", "collections-first", "recent-first"]).default("editorial"),
 });
 export type SiteAppearance = z.infer<typeof appearanceSchema>;
 export const defaultAppearance: SiteAppearance = {
   light: { paper: "#f8f5ef", surface: "#fcfaf6", ink: "#262421", muted: "#766f67", line: "#e8dfd1", accent: "#733d46", accentSoft: "#efe3e1" },
   dark: { paper: "#151514", surface: "#1c1b19", ink: "#f0ebe3", muted: "#aaa39a", line: "#34312c", accent: "#d8a5a9", accentSoft: "#302426" },
-  readingWidth: 750, siteWidth: 1120, readingFont: "Georgia", headingFont: "Cormorant Garamond", readingLineHeight: 1.85, bodyFont: "system", defaultTheme: "system",
+  readingWidth: 750, siteWidth: 1120, readingFont: "Georgia", headingFont: "Cormorant Garamond", readingLineHeight: 1.85, bodyFont: "system", defaultTheme: "system", homepageLayout: "editorial",
 };
 
 export function parseAppearance(value: unknown) { return appearanceSchema.safeParse(value); }

@@ -24,7 +24,15 @@ test("older saved appearance records receive safe typography defaults", () => {
   if (parsed.success) {
     assert.equal(parsed.data.headingFont, "Cormorant Garamond");
     assert.equal(parsed.data.readingLineHeight, 1.85);
+    assert.equal(parsed.data.homepageLayout, "editorial");
   }
+});
+
+test("homepage section ordering is allowlisted and defaults for legacy settings", () => {
+  const parsed = parseAppearance({ ...defaultAppearance, homepageLayout: "recent-first" });
+  assert.equal(parsed.success, true);
+  if (parsed.success) assert.equal(parsed.data.homepageLayout, "recent-first");
+  assert.equal(parseAppearance({ ...defaultAppearance, homepageLayout: "arbitrary" }).success, false);
 });
 
 test("appearance settings allow self-hosted literary and interface typefaces", () => {
