@@ -51,7 +51,6 @@ test("administrator can snapshot, chapter, order and export a private book proje
   expect(beforeDrag).toHaveLength(2);
   const movedEntry = chapterTwo.locator(`li[data-book-entry-id="${beforeDrag[1]}"]`);
   await movedEntry.getByRole("button", { name: "Move A Synthetic Test Poem up" }).click();
-  await expect(page).toHaveURL(/order=saved/);
   await expect.poll(() => chapterTwo.locator("li[data-book-entry-id]").evaluateAll((items) => items.map((item) => item.getAttribute("data-book-entry-id")))).toEqual([beforeDrag[1], beforeDrag[0]]);
   await chapterOne.getByLabel("Add a poem snapshot").selectOption(poemId!);
   await chapterOne.getByRole("button", { name: "Add snapshot" }).click();

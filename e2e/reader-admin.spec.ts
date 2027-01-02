@@ -802,6 +802,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Special characters", { exact: true }).click();
   await page.getByRole("button", { name: "Insert Em dash" }).click();
   await expect(editor).toContainText("—");
+  await page.getByText("Special characters", { exact: true }).click();
   await page.getByText("Emoji", { exact: true }).click();
   await page.getByRole("button", { name: "Insert Moon emoji" }).click();
   await expect(editor).toContainText("🌙");

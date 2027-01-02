@@ -17,6 +17,10 @@ A public access/correction/deletion request workflow and private administrator r
 
 # Poems project status
 
+## Final UI/UX release gate — 2027-01-02
+
+The current user request authorizes production deployment and supersedes historical source-only/owner-run notes below. CI `53272923376` passed all non-browser checks; its two browser findings were corrected locally: the reorder action returns the canonical book URL (the E2E now asserts changed order), and the special-character disclosure is closed before opening the overlapping Emoji disclosure. Push and verify green CI for this exact revision before using the authorized release workflow. Production is not yet verified at the latest source revision.
+
 ## Current UI and taxonomy cleanup — 2027-01-02
 
 - Replaced category/tag editing taxonomy with Collections for new and edited poems. The additive migration copies category metadata and poem links into matching/new collections, retains all historical category records and links, preserves existing destination titles/order on slug collisions, and makes a merged destination hidden if either source was hidden. A guarded synthetic `poems_test` migration test covers collision and new-slug paths; CI runs it after migrations.
