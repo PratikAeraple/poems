@@ -383,12 +383,12 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       <div className="writing-tools-group" aria-label="Formatting">
         {button("Copy formatting", false, copyFormatting)}
         <button className="writing-tool" type="button" title="Apply format" aria-label="Apply format" disabled={!formatSnapshot} onMouseDown={(event) => event.preventDefault()} onClick={applyFormatting}>Apply format</button>
-        {button("Bold", editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), "Ctrl/⌘ B")}
-        {button("Italic", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "Ctrl/⌘ I")}
-        {button("Underline", editor.isActive("underline"), () => editor.chain().focus().toggleUnderline().run(), "Ctrl/⌘ U")}
-        {button("Strike", editor.isActive("strike"), () => editor.chain().focus().toggleStrike().run())}
-        {button("Superscript", editor.isActive("superscript"), () => editor.chain().focus().toggleSuperscript().run())}
-        {button("Subscript", editor.isActive("subscript"), () => editor.chain().focus().toggleSubscript().run())}
+        {button("Bold", editor.isActive("bold"), () => selectedEditorChain()?.toggleBold().run(), "Ctrl/⌘ B")}
+        {button("Italic", editor.isActive("italic"), () => selectedEditorChain()?.toggleItalic().run(), "Ctrl/⌘ I")}
+        {button("Underline", editor.isActive("underline"), () => selectedEditorChain()?.toggleUnderline().run(), "Ctrl/⌘ U")}
+        {button("Strike", editor.isActive("strike"), () => selectedEditorChain()?.toggleStrike().run())}
+        {button("Superscript", editor.isActive("superscript"), () => selectedEditorChain()?.toggleSuperscript().run())}
+        {button("Subscript", editor.isActive("subscript"), () => selectedEditorChain()?.toggleSubscript().run())}
         {button("Highlight", editor.isActive("highlight"), () => editor.chain().focus().toggleHighlight().run())}
         <label className="writing-color" title="Text colour">Text colour<input aria-label="Text colour" type="color" value={editor.getAttributes("textStyle").color ?? "#262421"} onChange={(event) => editor.chain().focus().setColor(event.target.value).run()} /></label>
         <label className="writing-color" title="Highlight colour">Highlight colour<input aria-label="Highlight colour" type="color" value={editor.getAttributes("highlight").color ?? "#f5d76e"} onChange={(event) => editor.chain().focus().setHighlight({ color: event.target.value }).run()} /></label>
