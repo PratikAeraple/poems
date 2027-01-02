@@ -74,7 +74,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.goto(`/admin/publishing/books/${copiedProjectId}/preview`);
   await expect(page.getByRole("heading", { level: 2, name: `${title} revised (copy)` })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Contents" })).toBeVisible();
-  await expect(page.locator(".poem-text")).toContainText("A synthetic stanza for book exports.");
+  await expect(page.locator(".poem-text")).toContainText("Only a fixture");
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: "Print preview" })).toBeHidden();
   await page.emulateMedia({ media: "screen" });
