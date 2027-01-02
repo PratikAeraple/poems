@@ -25,6 +25,8 @@ test("aggregate internal flows count only adjacent same-session page opens and b
     { sessionId: "s2", path: "/", arrivedAt: new Date("2027-01-01T00:00:00Z") },
     { sessionId: "s2", path: "/poems/a", arrivedAt: new Date("2027-01-01T00:03:00Z") },
     { sessionId: "s2", path: "https://outside.example/", arrivedAt: new Date("2027-01-01T00:04:00Z") },
+    { sessionId: "s3", path: "/", arrivedAt: new Date("2027-01-01T00:00:00Z") },
+    { sessionId: "s3", path: "//outside.example/", arrivedAt: new Date("2027-01-01T00:01:00Z") },
   ];
   assert.deepEqual(buildInternalFlows(records), [
     { fromPath: "/", toPath: "/poems/a", visits: 2 },

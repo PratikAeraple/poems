@@ -103,7 +103,7 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
       )
       SELECT path AS "fromPath", next_path AS "toPath", COUNT(*)::bigint AS visits
       FROM ordered_pages
-      WHERE next_path IS NOT NULL AND path LIKE '/%' AND next_path LIKE '/%'
+      WHERE next_path IS NOT NULL AND path LIKE '/%' AND path NOT LIKE '//%' AND next_path LIKE '/%' AND next_path NOT LIKE '//%'
       GROUP BY path, next_path
       ORDER BY visits DESC, path ASC, next_path ASC
       LIMIT 20`,

@@ -27,7 +27,7 @@ export function buildInternalFlows(records: readonly { sessionId: string; path: 
     for (let index = 1; index < pages.length; index += 1) {
       const fromPath = pages[index - 1].path;
       const toPath = pages[index].path;
-      if (!fromPath.startsWith("/") || !toPath.startsWith("/")) continue;
+      if (!fromPath.startsWith("/") || fromPath.startsWith("//") || fromPath.includes("\\") || !toPath.startsWith("/") || toPath.startsWith("//") || toPath.includes("\\")) continue;
       const key = JSON.stringify([fromPath, toPath]);
       const edge = counts.get(key);
       if (edge) edge.visits += 1;

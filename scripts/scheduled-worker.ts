@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../src/lib/db";
 import { analyticsDetailRetentionDays, analyticsInactivityCutoff, analyticsRetentionCutoff } from "../src/lib/analytics-retention";
 import { archiveExpiredAnalytics } from "../src/lib/analytics-aggregates";
+import { schedulerFailureNotice } from "../src/lib/scheduler-notice";
 
 const heartbeatPath = process.env.POEMS_SCHEDULER_HEARTBEAT ?? "/tmp/poems-scheduler-heartbeat";
 const intervalMs = 30_000;
@@ -73,6 +74,13 @@ function errorClass(error: unknown) {
 async function recordRun(task: string, startedAt: Date, outcome: "success" | "failed", affectedCount: number | null, errorType: string | null = null) {
   try {
     await db.schedulerRun.create({ data: { task, startedAt, outcome, affectedCount, errorType } });
+    if (outcome === "failed") {
+      const notice = schedulerFailureNotice(task, startedAt);
+      if (notice) {
+        const admins = await db.admin.findMany({ where: { isActive: true }, select: { id: true } });
+        if (admins.length) await db.adminNotification.createMany({ data: admins.map(({ id }) => ({ adminId: id, ...notice })), skipDuplicates: true });
+      }
+    }
   } catch (error) {
     console.error(`Scheduler run status could not be recorded task=${task} error_type=${errorClass(error)}`);
   }
