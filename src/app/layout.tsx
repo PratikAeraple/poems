@@ -33,6 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
   title: { default: `${branding.siteName} — ${branding.tagline}`, template: `%s · ${branding.siteName}` },
   description: branding.introduction,
   robots: { index: true, follow: true },
+  applicationName: branding.siteName,
+  appleWebApp: { capable: true, title: branding.siteName, statusBarStyle: "default" },
   icons: {
     icon: [
       { url: "/poems-mark.svg", type: "image/svg+xml", sizes: "any" },

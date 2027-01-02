@@ -24,3 +24,12 @@ test("install metadata and local raster icons are available", async ({ request }
   expect(appleDimensions.width).toBe(180);
   expect(appleDimensions.height).toBe(180);
 });
+
+test("Apple home-screen metadata uses the editable site name", async ({ request }) => {
+  const response = await request.get("/");
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('name="apple-mobile-web-app-capable" content="yes"');
+  expect(html).toContain('name="apple-mobile-web-app-title" content="Words by Simran"');
+  expect(html).toContain('name="application-name" content="Words by Simran"');
+});

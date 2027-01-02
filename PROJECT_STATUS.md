@@ -19,7 +19,7 @@ A public access/correction/deletion request workflow and private administrator r
 
 ## Current source checkpoint — 2027-01-02
 
-Completed PWA icon metadata for the public site: the web manifest and page metadata reference generated 192px/512px PNG icons and a 180px Apple touch icon derived from the local SVG mark. Added an icon regeneration script and E2E coverage for manifest fields, MIME types, and raster dimensions. Local lint, typecheck, 132 unit tests, production build, high-severity audit, shell syntax, and `git diff --check` pass. Exact CI is pending; production deployment remains owner-run.
+Completed PWA icon and home-screen metadata for the public site: the web manifest and page metadata reference generated 192px/512px PNG icons and a 180px Apple touch icon derived from the local SVG mark, plus an editable application name and Apple capable/title tags. Added an icon regeneration script and E2E coverage for metadata, MIME types, and raster dimensions. Local lint, typecheck, 132 unit tests, production build, high-severity audit, shell syntax, and `git diff --check` pass for the icon batch; exact CI is pending. Production deployment remains owner-run.
 
 ## Current source checkpoint — 2027-01-02
 
