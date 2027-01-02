@@ -2,6 +2,7 @@
 
 ## Unreleased — 2027-01-01
 
+- The writing studio now supports custom bounded font sizes, preset application, selection-preserving one-point increase/decrease, and reset-to-default controls; invalid and out-of-range values are rejected.
 - Device and traffic-source analytics now offer an accessible responsive donut share view with keyboard interaction and a table alternative, using only selected-period measured consented records.
 - Per-poem watermark settings now update their author-facing preview as text, opacity, angle, enabled, and repeated controls change.
 - Watermark appearance now includes validated colour and font-size settings globally and per poem, with backward-compatible defaults and matching public rendering.

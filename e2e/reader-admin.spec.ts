@@ -621,6 +621,16 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await finalVerse.evaluate((element) => { const range = document.createRange(); range.selectNodeContents(element); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); });
   await page.getByLabel("Font family").selectOption("Lora");
   await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-family:\s*Lora/);
+  await page.getByLabel("Font size preset").selectOption("24px");
+  await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-size:\s*24px/);
+  await page.getByLabel("Custom font size").fill("31");
+  await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-size:\s*31px/);
+  await page.getByRole("button", { name: "Increase font size" }).click();
+  await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-size:\s*32px/);
+  await page.getByRole("button", { name: "Decrease font size" }).click();
+  await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-size:\s*31px/);
+  await page.getByRole("button", { name: "Reset font size" }).click();
+  await expect(editor.locator("p span").last()).not.toHaveAttribute("style", /font-size:/);
   await page.getByRole("button", { name: "Copy formatting" }).click();
   const firstVerse = editor.locator("p").first();
   await firstVerse.evaluate((element) => { const range = document.createRange(); range.selectNodeContents(element); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); });

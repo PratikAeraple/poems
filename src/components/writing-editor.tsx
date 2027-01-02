@@ -19,6 +19,7 @@ import { normalizeLiteraryLink } from "@/lib/literary-link";
 import { formatWritingDuration, writingStats } from "@/lib/writing-stats";
 import { findEditorTextRanges, transformTextCase, type EditorTextSegment, type TextCase } from "@/lib/editor-find";
 import { parseWritingRecovery, serializeWritingRecovery, type WritingRecovery } from "@/lib/writing-recovery";
+import { adjustEditorFontSize, parseEditorFontSize } from "@/lib/editor-font-size";
 
 const fonts = ["Arial", "Times New Roman", "Georgia", "Garamond", "Courier New", "Verdana", "Inter", "Roboto", "Lora", "Merriweather", "Playfair Display", "Cormorant Garamond", "EB Garamond", "Libre Baskerville", "Montserrat", "Poppins", "Dancing Script", "Caveat", "Great Vibes", "Noto Sans Devanagari", "Noto Serif Devanagari", "Noto Sans Gurmukhi", "Noto Serif Gurmukhi", "Noto Nastaliq Urdu"];
 const fontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 56, 64, 72, 96];
@@ -299,7 +300,13 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       <div className="writing-tools-group" aria-label="Text style">
         <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (chain) chain.setFontFamily(event.target.value).run(); }}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
         <select aria-label="Paragraph style" value={[1, 2, 3, 4, 5, 6].find((level) => editor.isActive("heading", { level }))?.toString() ?? "p"} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (chain) (event.target.value === "p" ? chain.setParagraph() : chain.toggleHeading({ level: Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 })).run(); }}><option value="p">Paragraph</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={String(level)}>{level === 1 ? "Title · H1" : `Heading ${level}`}</option>)}</select>
-        <select aria-label="Font size" value={editor.getAttributes("textStyle").fontSize ?? ""} onChange={(event) => event.target.value ? editor.chain().focus().setMark("textStyle", { fontSize: event.target.value }).run() : editor.chain().focus().setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run()}><option value="">Default size</option>{fontSizes.map((size) => <option key={size} value={`${size}px`}>{size} px</option>)}</select>
+        <select aria-label="Font size preset" value={editor.getAttributes("textStyle").fontSize ?? ""} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (!chain) return; if (event.target.value) chain.setMark("textStyle", { fontSize: event.target.value }).run(); else chain.setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run(); }}><option value="">Default size</option>{fontSizes.map((size) => <option key={size} value={`${size}px`}>{size} px</option>)}</select>
+        <label className="writing-font-size-control">Custom size
+          <input aria-label="Custom font size" type="number" inputMode="numeric" min={8} max={96} step={1} value={parseEditorFontSize(editor.getAttributes("textStyle").fontSize) ?? 19} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const size = Number(event.target.value); if (!Number.isInteger(size) || size < 8 || size > 96) return; const chain = selectedEditorChain(); chain?.setMark("textStyle", { fontSize: `${size}px` }).run(); }} />
+        </label>
+        {button("Decrease font size", false, () => { const size = adjustEditorFontSize(editor.getAttributes("textStyle").fontSize, -1); selectedEditorChain()?.setMark("textStyle", { fontSize: `${size}px` }).run(); })}
+        {button("Increase font size", false, () => { const size = adjustEditorFontSize(editor.getAttributes("textStyle").fontSize, 1); selectedEditorChain()?.setMark("textStyle", { fontSize: `${size}px` }).run(); })}
+        {button("Reset font size", false, () => { selectedEditorChain()?.setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run(); })}
       </div>
       <div className="writing-tools-group" aria-label="Formatting">
         {button("Copy formatting", false, copyFormatting)}
