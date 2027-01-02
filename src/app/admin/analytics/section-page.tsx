@@ -13,6 +13,7 @@ import { analyticsWindow } from "@/lib/analytics-report";
 import { boundedAnalyticsInteger } from "@/lib/analytics-filters";
 import { ANALYTICS_DETAIL_RETENTION_DAYS, analyticsDetailRetentionDays, cohortReturnRates } from "@/lib/analytics-retention";
 import { geoDatabaseStatus } from "@/lib/geoip";
+import { campaignSessionTrend } from "@/lib/campaign-comparison";
 
 const sections: Record<string, { title: string; description: string }> = {
   live: { title: "Live visitors", description: "Consented visitors with activity in the last five minutes. Presence is approximate and expires automatically." },
@@ -78,7 +79,7 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
   let engagementRows: Array<{ type: string; count: number }> = [];
   let protectionEvents: Array<{ id: string; type: string; title: string; slug: string | null; occurredAt: Date }> = [];
   let journeyFlows: Array<{ fromPath: string; toPath: string; visits: bigint }> = [];
-  let savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; pages: number; activeSeconds: number; createdAt: string }> = [];
+  let savedCampaigns: Array<{ id: string; name: string; url: string; visits: number; previousVisits: number | null; comparison: string; pages: number; activeSeconds: number; createdAt: string }> = [];
   if (section === "visitors") {
     const [list, total] = await Promise.all([
       db.analyticsVisitor.findMany({ where: visitorWhere, orderBy: { lastSeenAt: "desc" }, take: 50, skip: (visitorPage - 1) * 50, select: { id: true, reference: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, deviceType: true, browser: true, operatingSystem: true, reader: { select: { displayName: true } } } }),
@@ -132,9 +133,16 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
       db.analyticsSession.groupBy({ by: ["source"], where: { startedAt: { gte: from, lt: window.to } }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: 8 }),
       db.analyticsCampaign.findMany({ orderBy: { createdAt: "desc" }, take: 100, select: { id: true, name: true, source: true, medium: true, campaign: true, targetPath: true, createdAt: true } }),
     ]);
-    const campaignStats = campaigns.length ? await db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to }, OR: campaigns.map((item) => ({ source: item.source, medium: item.medium, campaign: item.campaign })) }, _count: { _all: true }, _sum: { pageViews: true, activeSeconds: true }, orderBy: { _count: { source: "desc" } }, take: campaigns.length }) : [];
+    const campaignWhere = campaigns.length ? { OR: campaigns.map((item) => ({ source: item.source, medium: item.medium, campaign: item.campaign })) } : null;
+    const duration = window.from ? window.to.getTime() - window.from.getTime() : 0;
+    const previousFrom = window.from && duration > 0 && duration <= 366 * 24 * 60 * 60_000 ? new Date(window.from.getTime() - duration) : null;
+    const [campaignStats, previousCampaignStats] = campaignWhere ? await Promise.all([
+      db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: from, lt: window.to }, ...campaignWhere }, _count: { _all: true }, _sum: { pageViews: true, activeSeconds: true }, orderBy: { _count: { source: "desc" } }, take: campaigns.length }),
+      previousFrom ? db.analyticsSession.groupBy({ by: ["source", "medium", "campaign"], where: { startedAt: { gte: previousFrom, lt: window.from! }, ...campaignWhere }, _count: { _all: true }, orderBy: { _count: { source: "desc" } }, take: campaigns.length }) : Promise.resolve([]),
+    ]) : [[], []];
     const campaignKey = (source: string, medium: string | null, campaign: string | null) => JSON.stringify([source, medium ?? "", campaign ?? ""]);
     const stats = new Map(campaignStats.map((item) => [campaignKey(item.source, item.medium, item.campaign), { visits: item._count._all, pages: item._sum.pageViews ?? 0, activeSeconds: item._sum.activeSeconds ?? 0 }]));
+    const previousStats = new Map(previousCampaignStats.map((item) => [campaignKey(item.source, item.medium, item.campaign), item._count._all]));
     const baseUrl = process.env.PUBLIC_BASE_URL ?? "https://poems.brutehack.com";
     savedCampaigns = campaigns.map((item) => {
       const url = new URL(item.targetPath, baseUrl);
@@ -142,7 +150,8 @@ export async function AnalyticsSectionPage({ section, searchParams }: { section:
       url.searchParams.set("utm_medium", item.medium);
       url.searchParams.set("utm_campaign", item.campaign);
       const performance = stats.get(campaignKey(item.source, item.medium, item.campaign)) ?? { visits: 0, pages: 0, activeSeconds: 0 };
-      return { id: item.id, name: item.name, url: url.toString(), ...performance, createdAt: fmt(item.createdAt) };
+      const previousVisits = previousFrom ? previousStats.get(campaignKey(item.source, item.medium, item.campaign)) ?? 0 : null;
+      return { id: item.id, name: item.name, url: url.toString(), ...performance, previousVisits, comparison: campaignSessionTrend(performance.visits, previousVisits), createdAt: fmt(item.createdAt) };
     });
     headers = ["Source", "Medium", "Campaign", "Sessions"];
     rows = sources.map((item, index) => ({ key: `${item.source}:${item.medium}:${item.campaign}:${index}`, cells: [item.source, item.medium ?? "Unknown", item.campaign ?? "—", String(item._count._all)] }));

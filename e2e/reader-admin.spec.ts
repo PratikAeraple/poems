@@ -416,6 +416,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(savedCampaignRow).toBeVisible();
   await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: [0-9]+`) })).toBeVisible();
   await expect(savedCampaignRow).toContainText("page views");
+  await expect(savedCampaignRow).toContainText("previous-period sessions");
+  await expect(savedCampaignRow).toContainText("No activity in either period");
   await expect(savedCampaignRow).toContainText("average active session");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
