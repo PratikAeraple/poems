@@ -5,7 +5,7 @@ import { PrismaClient } from "@prisma/client";
 
 test("heatmap offers historical publication timing only with a measured session sample", async ({ page }) => {
   const db = new PrismaClient();
-  const visitorId = `heatmap-${randomBytes(10).toString("hex")}`;
+  const visitorId = randomBytes(6).toString("hex").toUpperCase();
   const stamp = new Date(Date.now() - 5_000);
   try {
     const visitor = await db.analyticsVisitor.create({ data: { reference: visitorId, consentedAt: stamp, firstSeenAt: stamp, lastSeenAt: stamp, deviceType: "desktop" } });

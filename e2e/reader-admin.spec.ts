@@ -738,7 +738,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Copy formatting" }).click();
   const firstVerse = editor.locator("p").first();
   await firstVerse.evaluate((element) => { const range = document.createRange(); range.selectNodeContents(element); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); });
-  await page.getByRole("button", { name: "Apply copied formatting" }).click();
+  await page.getByRole("button", { name: "Apply format" }).click();
   await expect(firstVerse.locator("span")).toHaveAttribute("style", /font-family:\s*Lora/);
   const formattedVerse = editor.locator("p").last();
   await formattedVerse.evaluate((element) => { const range = document.createRange(); range.selectNodeContents(element); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); });

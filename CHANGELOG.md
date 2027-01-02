@@ -6,6 +6,8 @@
 - Fix configurable-homepage browser coverage and WCAG issues in reading controls, admin navigation labels, and poem tag links.
 - Add a sample-qualified historical reading-window note to analytics heatmaps, using observed active session time and avoiding unsupported recommendations for sparse periods.
 - Extend aggregate analytics reports with device, consented engagement, and Toronto activity heatmap datasets in CSV, XLSX, and PDF formats.
+- Add a high-confidence tracked-file secret scan to CI and owner release preflight, with tests confirming placeholders pass, detected values stay out of output, and real environment files cannot be tracked.
+- Fix three isolated-browser regressions: use a schema-valid 12-character analytics visitor reference, navigate back to the authenticated account after consenting before testing account linking, and target the editor's visible “Apply format” label.
 
 ## Unreleased — 2027-01-01
 

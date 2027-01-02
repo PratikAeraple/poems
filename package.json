@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "tsx --test tests/*.test.ts",
     "test:shell": "for script in scripts/*.sh; do bash -n \"$script\"; done",
+    "security:scan": "node scripts/secret-scan.mjs",
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
     "admin:init": "tsx scripts/admin-cli.ts init",

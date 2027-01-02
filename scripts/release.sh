@@ -16,6 +16,8 @@ branch=$(git branch --show-current)
 [[ "$branch" == main ]] || { echo "Refusing release from branch '$branch'; check out main first." >&2; exit 2; }
 [[ -z "$(git status --porcelain)" ]] || { echo 'Refusing a dirty checkout; commit or safely move the source changes first.' >&2; exit 2; }
 git diff --check
+echo 'Scanning tracked repository files for high-confidence secret patterns.'
+npm run security:scan
 git fetch --quiet origin main
 revision=$(git rev-parse HEAD)
 remote_revision=$(git rev-parse origin/main)

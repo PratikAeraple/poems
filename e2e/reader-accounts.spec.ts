@@ -56,7 +56,7 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   expect(consentRequired.status()).toBe(409);
   const analyticsChoice = await page.request.post("/api/analytics/consent", { headers: { origin }, data: { choice: "accepted" } });
   expect(analyticsChoice.status()).toBe(204);
-  await page.reload();
+  await page.goto("/account");
   await page.getByRole("button", { name: "Link this browser" }).click();
   await expect(page.getByText("This browser is linked to your reader profile.")).toBeVisible();
   const crossOriginLink = await page.request.patch("/api/readers/analytics-link", { headers: { origin: "https://attacker.invalid" }, data: { linked: false } });
