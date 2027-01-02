@@ -36,6 +36,8 @@ test("public contact submits privately and an administrator can triage the inbox
   await expect(item).toBeVisible();
   await expect(item).toContainText("reader@example.invalid");
   await expect(item).toContainText(body);
+  await expect(item.getByText("Email replies are unavailable until protected SMTP settings are configured.")).toBeVisible();
+  await expect(item.getByRole("button", { name: "Send email reply" })).toHaveCount(0);
   await item.getByRole("button", { name: "Mark read" }).click();
   await expect(page).toHaveURL(/status=READ&updated=1/);
   const readItem = page.locator(".private-message-card").filter({ hasText: subject });

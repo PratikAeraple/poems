@@ -19,6 +19,7 @@ import { parseAppearance } from "@/lib/appearance";
 import { parseContentProtection, parsePoemProtectionOverride } from "@/lib/content-protection";
 import { parseRichDocument, plainTextFromRich, richMediaIds, type RichDocument } from "@/lib/rich-content";
 import { duplicateBookProjectTitle } from "@/lib/book-project-title";
+import { sendReaderEmail } from "@/lib/reader-mail";
 import { cookies, headers } from "next/headers";
 
 const loginSchema = z.object({ email: z.email().max(254), password: z.string().min(1).max(1024), code: z.string().regex(/^\d{6}$/) });
@@ -1029,6 +1030,27 @@ export async function setPrivateMessageStatusAction(formData: FormData) {
   ]);
   revalidatePath("/admin/messages");
   redirect(`/admin/messages?status=${status.data}&updated=1`);
+}
+
+export async function sendPrivateMessageReplyAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  const reply = z.string().trim().min(1).max(20_000).refine((value) => !/[\u0000]/u.test(value)).safeParse(formData.get("reply"));
+  if (!id.success || !reply.success) redirect("/admin/messages?error=reply");
+  const message = await db.privateMessage.findUnique({ where: { id: id.data }, select: { id: true, email: true, subject: true } });
+  if (!message) redirect("/admin/messages?error=missing");
+  try {
+    const branding = await getSiteBranding();
+    const subject = `Re: ${message.subject.replace(/[\r\n]+/gu, " ").slice(0, 180)}`;
+    await sendReaderEmail(message.email, subject, `${reply.data}\n\n— ${branding.authorName}\n${branding.siteName}\nhttps://poems.brutehack.com`);
+  } catch {
+    await db.auditEvent.create({ data: { adminId: admin.id, action: "private_message.reply_failed", resource: "private_message", resourceId: message.id } });
+    redirect("/admin/messages?error=delivery");
+  }
+  await db.auditEvent.create({ data: { adminId: admin.id, action: "private_message.reply_sent", resource: "private_message", resourceId: message.id } });
+  revalidatePath("/admin/messages");
+  redirect("/admin/messages?status=ALL&replySent=1");
 }
 
 export async function deletePrivateMessageAction(formData: FormData) {
