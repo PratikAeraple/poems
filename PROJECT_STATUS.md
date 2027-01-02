@@ -19,7 +19,7 @@ A public access/correction/deletion request workflow and private administrator r
 
 ## Final UI/UX release gate — 2027-01-02
 
-The current user request authorizes production deployment and supersedes historical source-only/owner-run notes below. CI `53272923376` passed all non-browser checks. CI `53273927067` passed book reorder and 18 other Chromium cases, then showed the writer E2E needed to close its Link disclosure after checking unsafe URL rejection before opening Details. The writer toolbar now dismisses disclosures on outside pointer and Escape. CI revealed the mobile popover can cover the outside target, so the browser regression now exercises Escape and confirms all open nested menus close before Details is activated. Verify green CI for the exact revision before using the authorized release workflow. Production is not verified at the latest source revision.
+The current user request authorizes production deployment and supersedes historical source-only/owner-run notes below. CI `53272923376` passed all non-browser checks. CI `53273927067` passed book reorder and 18 other Chromium cases, then showed the writer E2E needed to close its Link disclosure after checking unsafe URL rejection before opening Details. The writer toolbar now dismisses disclosures on outside pointer and Escape. CI showed the close-handler effect ran before the Tiptap toolbar ref existed, so it never attached listeners. Its dependency now retries after the editor mounts; the browser regression confirms Escape closes all nested menus before Details is activated. Verify green CI for the exact revision before using the authorized release workflow. Production is not verified at the latest source revision.
 
 ## Final UI/UX release gate — 2027-01-02
 

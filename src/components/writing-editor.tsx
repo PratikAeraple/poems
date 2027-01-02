@@ -153,7 +153,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       document.removeEventListener("pointerdown", closeMenusOutsideToolbar);
       document.removeEventListener("keydown", closeMenusOnEscape);
     };
-  }, []);
+  }, [editor]);
   const closeOtherToolbarMenus = (event: MouseEvent<HTMLElement>) => {
     const selected = event.currentTarget.closest("details");
     toolbarRef.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((menu) => {
