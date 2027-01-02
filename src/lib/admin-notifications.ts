@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 export type AdminNotificationInput = {
-  kind: "private_message" | "pending_comment" | "pending_guestbook";
+  kind: "private_message" | "pending_comment" | "pending_guestbook" | "privacy_request";
   resourceId: string;
   title: string;
   href: string;

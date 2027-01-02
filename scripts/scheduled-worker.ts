@@ -4,6 +4,7 @@ import { db } from "../src/lib/db";
 import { analyticsDetailRetentionDays, analyticsInactivityCutoff, analyticsRetentionCutoff } from "../src/lib/analytics-retention";
 import { archiveExpiredAnalytics } from "../src/lib/analytics-aggregates";
 import { schedulerFailureNotice } from "../src/lib/scheduler-notice";
+import { closedPrivacyRequestCutoff } from "../src/lib/privacy-request-retention";
 
 const heartbeatPath = process.env.POEMS_SCHEDULER_HEARTBEAT ?? "/tmp/poems-scheduler-heartbeat";
 const intervalMs = 30_000;
@@ -25,6 +26,7 @@ async function publishDue() {
 
 let lastAnalyticsRetentionPolicy = "";
 let lastReaderCleanupDay = "";
+let lastPrivacyRequestCleanupDay = "";
 async function maintainReaderAccountArtifacts() {
   const now = new Date();
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
@@ -67,6 +69,17 @@ async function maintainAnalyticsRetention() {
   return true;
 }
 
+async function maintainClosedPrivacyRequests() {
+  const now = new Date();
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  if (day === lastPrivacyRequestCleanupDay) return false;
+  const removed = await db.privacyRequest.deleteMany({
+    where: { status: { in: ["COMPLETED", "DECLINED"] }, updatedAt: { lt: closedPrivacyRequestCutoff(now) } },
+  });
+  lastPrivacyRequestCleanupDay = day;
+  return removed.count > 0;
+}
+
 function errorClass(error: unknown) {
   return error instanceof Error ? error.name.replace(/[^A-Za-z0-9]/g, "").slice(0, 40) || "Error" : "Unknown";
 }
@@ -107,6 +120,7 @@ async function main() {
       await runTracked("scheduled_publish", publishDue, false);
       await runTracked("analytics_retention", maintainAnalyticsRetention, false);
       await runTracked("reader_cleanup", maintainReaderAccountArtifacts, false);
+      await runTracked("privacy_request_cleanup", maintainClosedPrivacyRequests, false);
       if (once) break;
       await new Promise<void>((resolve) => setTimeout(resolve, intervalMs));
     } while (running);

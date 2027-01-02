@@ -22,6 +22,7 @@ import { parseRichDocument, plainTextFromRich, richMediaIds, type RichDocument }
 import { duplicateBookProjectTitle } from "@/lib/book-project-title";
 import { sendReaderEmail } from "@/lib/reader-mail";
 import { cookies, headers } from "next/headers";
+import { privacyRequestTransitionAllowed } from "@/lib/privacy-request-status";
 
 const loginSchema = z.object({ email: z.email().max(254), password: z.string().min(1).max(1024), code: z.string().regex(/^\d{6}$/) });
 
@@ -570,6 +571,26 @@ export async function updateContentProtectionAction(formData: FormData) {
   revalidatePath("/admin/settings/content-protection");
   revalidatePath("/poems", "layout");
   redirect("/admin/settings/content-protection?saved=1");
+}
+
+export async function setPrivacyRequestStatusAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = z.enum(["IDENTITY_CHECK", "IDENTITY_VERIFIED", "COMPLETED", "DECLINED"]).safeParse(formData.get("status"));
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !status.success) redirect("/admin/privacy-requests?error=invalid");
+
+  const result = await db.$transaction(async (tx) => {
+    const request = await tx.privacyRequest.findUnique({ where: { id }, select: { id: true, status: true } });
+    if (!request) return "missing" as const;
+    if (!privacyRequestTransitionAllowed(request.status, status.data)) return request.status === "COMPLETED" || request.status === "DECLINED" ? "closed" as const : status.data === "COMPLETED" || status.data === "IDENTITY_VERIFIED" ? "verify-first" as const : "invalid-transition" as const;
+    await tx.privacyRequest.update({ where: { id }, data: { status: status.data } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: `privacy_request.${status.data.toLowerCase()}`, resource: "privacy_request", resourceId: id } });
+    return "updated" as const;
+  });
+  if (result !== "updated") redirect(`/admin/privacy-requests?error=${result}`);
+  revalidatePath("/admin/privacy-requests");
+  redirect("/admin/privacy-requests?updated=1");
 }
 
 export async function updatePoemProtectionOverrideAction(formData: FormData) {

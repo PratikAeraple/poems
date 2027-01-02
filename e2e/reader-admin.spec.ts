@@ -537,7 +537,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/admin/analytics/devices");
   await expect(page.getByRole("heading", { name: "Previous-period comparison" })).toBeVisible();
-  await expect(page.getByText(/historical session snapshots are not stored/i)).toBeVisible();
+  await expect(page.getByText(/not as historical session snapshots/i)).toBeVisible();
   const deviceShare = page.locator(".analytics-donut-panel");
   const deviceShareChart = deviceShare.getByRole("group", { name: /Device share/ });
   await expect(deviceShareChart).toBeVisible();

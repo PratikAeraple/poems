@@ -41,6 +41,20 @@ enum PrivateMessageStatus {
   SPAM
 }
 
+enum PrivacyRequestKind {
+  ACCESS
+  CORRECTION
+  DELETION
+}
+
+enum PrivacyRequestStatus {
+  RECEIVED
+  IDENTITY_CHECK
+  IDENTITY_VERIFIED
+  COMPLETED
+  DECLINED
+}
+
 enum AdminRole {
   OWNER
   DEVELOPER
@@ -344,6 +358,21 @@ model PrivateMessage {
   updatedAt     DateTime             @updatedAt @db.Timestamptz(3)
   readAt        DateTime?            @db.Timestamptz(3)
   archivedAt    DateTime?            @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([submitterHash, createdAt])
+}
+
+model PrivacyRequest {
+  id            String               @id @default(cuid())
+  displayName   String               @db.VarChar(80)
+  email         String               @db.VarChar(254)
+  kind          PrivacyRequestKind
+  details       String               @db.VarChar(1000)
+  status        PrivacyRequestStatus @default(RECEIVED)
+  submitterHash String               @db.Char(64)
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime             @updatedAt @db.Timestamptz(3)
 
   @@index([status, createdAt])
   @@index([submitterHash, createdAt])

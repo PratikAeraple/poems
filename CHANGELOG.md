@@ -2,6 +2,7 @@
 
 ## Unreleased — 2027-01-02
 
+- Add private access/correction/deletion request intake and an audited administrator review queue; require identity verification before completion and expire closed request records after 180 days.
 - Add a bounded, authenticated reader JSON export for account metadata, currently public saved poems, and explicitly linked consented analytics; exclude authentication secrets and refuse oversized exports instead of truncating.
 - Add retained-window previous-period comparisons to traffic-source and engagement analytics, including aggregate engagement exports; comparisons outside configured detail retention are unavailable, and device/browser comparisons are withheld because historical session snapshots are not stored.
 - Add verified reader email changes with an additive schema update; the new address is activated only after one-use confirmation and all reader sessions are revoked. SMTP-off requests fail closed.
