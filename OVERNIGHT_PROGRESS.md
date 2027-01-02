@@ -2,7 +2,7 @@
 
 ## Active checkpoint — 2027-01-02 (source-only)
 
-- Added equal-duration previous-period comparisons to device/browser, traffic-source, and engagement pages. Comparisons query only retained detailed records and are withheld when the prior window starts before configured retention; archive-only totals are not presented as dimension-level history. Existing consent labels remain explicit, and likes/comments remain separately counted from consented events.
+- Added equal-duration previous-period comparisons to traffic-source and engagement pages. Comparisons query only retained detailed records and are withheld when the prior window starts before configured retention; archive-only totals are not presented as dimension-level history. Device/browser history remains explicitly unavailable because these dimensions are stored on the visitor's current profile, not as historical session snapshots. Existing consent labels remain explicit, and likes/comments remain separately counted from consented events.
 - Browser regression assertions cover the comparison panels and measured rows in the analytics E2E journey. Local lint, typecheck, 129 unit tests, optimized build, secret scan, and `git diff --check` pass. This batch still needs exact-revision GitHub Actions validation.
 - CI `53249597871` for `52dbfc1` was in browser-project validation at last inspection; it does not include this comparison batch. Production remains untouched and owner-deployed.
 

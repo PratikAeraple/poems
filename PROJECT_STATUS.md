@@ -2,7 +2,7 @@
 
 ## Current source checkpoint — 2027-01-02
 
-Analytics device/browser, traffic-source, and engagement views now show equal-length previous-period comparisons when both periods remain inside the configured detail-retention window. They state why comparison is unavailable beyond retention and do not attribute archived aggregate totals to dimensions the archive does not retain. E2E assertions cover all three pages. Local lint, typecheck, 129 unit tests, optimized Next build, repository secret scan, and diff check pass. GitHub Actions validation for this new batch is pending; no production deployment was attempted.
+Analytics traffic-source and engagement views now show equal-length previous-period comparisons when both periods remain inside the configured detail-retention window. Device/browser comparison is explicitly unavailable because historical session snapshots for those fields are not stored; the UI avoids comparing a visitor's current profile against old periods. Comparison views do not attribute archived aggregate totals to dimensions the archive does not retain. E2E assertions cover all three pages. Local lint, typecheck, 129 unit tests, optimized Next build, repository secret scan, and diff check pass. GitHub Actions validation for this new batch is pending; no production deployment was attempted.
 
 ## Current source checkpoint — 2027-01-02
 
