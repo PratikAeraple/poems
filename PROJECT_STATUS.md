@@ -23,6 +23,8 @@ Completed PWA icon and home-screen metadata for the public site: the web manifes
 
 CI `53256318883` passed the full browser, migration, Docker Compose, and production-image smoke workflow for the raster icon batch. Run `53257086886` verified the added Apple metadata output and found a Toronto-hour-boundary sensitivity in the existing analytics heatmap fixture; both assertions are corrected and queued for exact-revision CI.
 
+The local unit suite also checks each generated raster icon’s PNG format and exact dimensions, so a missing or malformed asset fails without requiring the browser matrix.
+
 ## Current source checkpoint — 2027-01-02
 
 Readers now have an authenticated no-store JSON account export for account metadata, currently public saved poems, and only explicitly linked consented analytics. It omits password/session/token secrets and unrelated visitors, and returns an explicit over-limit response rather than silently truncating. A separate public privacy-request form now enters an admin-only, audited access/correction/deletion review queue; the server requires identity review and verification before marking completion, and completed/declined requests are removed after 180 days. Account export and request browser tests include a duplicate-submission throttle check. An initial CI browser failure revealed the review status redirect reset to the default tab; this is corrected, and exact CI is pending.
