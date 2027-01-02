@@ -49,6 +49,7 @@ enum AdminRole {
 enum ReaderTokenKind {
   VERIFY_EMAIL
   RESET_PASSWORD
+  CHANGE_EMAIL
 }
 
 model Admin {
@@ -102,6 +103,7 @@ model SchedulerRun {
 model Reader {
   id                String             @id @default(cuid())
   email             String             @unique @db.VarChar(254)
+  pendingEmail      String?            @unique @db.VarChar(254)
   displayName       String             @db.VarChar(80)
   passwordHash      String?
   googleSubject     String?            @unique @db.VarChar(255)

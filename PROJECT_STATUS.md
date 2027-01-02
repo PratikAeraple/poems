@@ -1,5 +1,9 @@
 # Poems project status
 
+## Current source checkpoint — 2027-01-02
+
+Source work adds a verified reader email-change flow using a separate pending email and one-time hashed token. The active address remains unchanged until the new mailbox confirms; completion revokes reader sessions. Same-origin checks, active reader authentication, per-account throttling, a generic response for unavailable/occupied destinations, and fail-closed SMTP handling are implemented. An additive Prisma migration adds `pendingEmail` and the `CHANGE_EMAIL` token kind. Tests cover unauthorized/cross-origin requests and SMTP-off no-change behavior. Also corrected an E2E selector for the configurable homepage order and fixed axe findings for reading-control labels, admin navigation labels, and poem tag link target size. Local lint/typecheck, 118 unit tests, and production build pass; exact-revision Actions are pending. No production work was performed.
+
 Updated: 2027-01-01 (America/Toronto)
 
 ## Latest source checkpoint

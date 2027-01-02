@@ -70,9 +70,9 @@ export function ReadingExperience({ children }: { children: ReactNode }) {
     <div className="reading-tools" aria-label="Reading preferences">
       <span>Reading</span>
       <div className="reading-tool-group" aria-label="Text size">
-        <button type="button" aria-label="Decrease text size" onClick={() => updateSize(fontSize - 2)} disabled={fontSize <= 16}>A−</button>
+        <button type="button" aria-label="A− decrease text size" onClick={() => updateSize(fontSize - 2)} disabled={fontSize <= 16}>A−</button>
         <output aria-live="polite">{fontSize}px</output>
-        <button type="button" aria-label="Increase text size" onClick={() => updateSize(fontSize + 2)} disabled={fontSize >= 34}>A+</button>
+        <button type="button" aria-label="A+ increase text size" onClick={() => updateSize(fontSize + 2)} disabled={fontSize >= 34}>A+</button>
       </div>
       <label>Line spacing<select aria-label="Line spacing" value={lineHeight} onChange={(event) => updateSpacing(Number(event.target.value))}><option value="1.6">Compact</option><option value="1.85">Comfortable</option><option value="2.1">Relaxed</option></select></label>
       <label>Reading theme<select aria-label="Reading theme" value={theme} onChange={(event) => updateTheme(event.target.value as typeof theme)}><option value="site">Follow website</option><option value="paper">Warm paper</option><option value="night">Night reading</option></select></label>

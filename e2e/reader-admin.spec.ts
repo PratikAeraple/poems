@@ -36,7 +36,8 @@ test("public reading and owner dashboard remain legible across viewport classes"
   expect(await homeResponse?.headerValue("content-security-policy")).not.toContain("upgrade-insecure-requests");
   await expect(page.getByRole("heading", { name: /some things are easier to write than to say/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
-  await expect(page.locator(".section-head").last().locator("p")).toHaveText(/^\d+ published pieces?$/);
+  const recentSection = page.locator("section.section").filter({ has: page.getByRole("heading", { name: "Recent writing" }) });
+  await expect(recentSection.locator(".section-head p")).toHaveText(/^\d+ published pieces?$/);
   await expect(page.getByRole("heading", { name: "Selected collections" })).toBeVisible();
   await expect(page.getByRole("link", { name: "A Synthetic Test Collection" })).toHaveAttribute("href", "/collections/synthetic-test-collection");
   const libraryYear = new Date().getFullYear();

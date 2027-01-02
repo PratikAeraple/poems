@@ -1,5 +1,13 @@
 # Overnight development progress — Words by Simran
 
+## Active checkpoint — 2027-01-02
+
+- Repository tip before this checkpoint: `468098e` on `main`; local work adds an additive `Reader.pendingEmail` field and `CHANGE_EMAIL` token kind. Reader email changes remain pending until a 30-minute one-use hashed token is confirmed; confirmation revokes reader sessions. The request is same-origin/session protected, rate limited, and returns unavailable without SMTP without modifying the account. Browser coverage checks anonymous/cross-origin denial and SMTP-off fail-closed behavior.
+- Corrected cross-browser regression coverage to locate the Recent writing section by its heading after homepage section order became configurable.
+- CI `53236527798` failed on genuine WCAG checks: reading-control accessible-name mismatch, undersized poem-tag target, and sidebar accessible-name mismatch. Source corrections now align accessible names to visible content and give tag links a 24px target. CI `53236330255` also failed on the same stale homepage assertion. Both failures are being fixed in this checkpoint; fresh exact-revision CI is required.
+- Local lint, TypeScript, 118/118 unit tests, optimized production build, and diff checks pass for the current source batch. Production has not been accessed or changed.
+- Next: verify migration + E2E and accessibility in exact-revision GitHub Actions, fix any reported issue, then continue the remaining Phase 3–10 backlog. Owner-run deployment remains separate.
+
 ## Current live checkpoint — 2027-01-01
 
 - Source-only writing-studio checkpoint: added a bounded 8–96px custom font-size control, selection-preserving preset and custom sizing, one-pixel increase/decrease, and reset-to-default actions. Unit coverage verifies bounds and malformed-size rejection; CI `53229524496` passed the custom editor browser assertions across the configured browser suite after stale chart selectors were corrected. Local lint, typecheck, 108/108 unit tests, optimized production build, shell syntax, and high-severity dependency audit pass. Production remains untouched.
@@ -89,10 +97,10 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [TESTED] Existing public literary site, dynamic Simran branding settings, responsive admin shell and public poem/collection/search routes.
 - [IMPLEMENTED] Administrator shell now has a global keyboard-search launcher for poems/collections, using a server-authorized bounded/no-store endpoint and real records; collection search accepts the launcher target. Mobile Find and Replace closes the expanded sticky toolbar so its controls are reachable. Browser regression added; CI pending.
-- [TODO] Broader reading controls, reading progress, richer public page polish, complete appearance controls/live preview.
+- [IN PROGRESS] Reading font/line-height, page progress, reader-local paper/night/site themes, focus mode, and browser fullscreen are implemented and covered in current browser tests. Homepage ordering is configurable without a migration; the last missing automated check is current cross-browser CI. Broader public-page visual polish and further appearance fields remain outstanding.
 - [IN PROGRESS] Dashboard widgets now support hide/show, reorder, reset, and per-administrator browser-local persistence while every value remains sourced from server database queries. Preference parsing filters unknown/duplicate IDs and appends newly added widgets. Unit and E2E coverage is local; full CI pending.
 - [IN PROGRESS] Public poetry library now supports server-side title/excerpt/content search, visible collection, language, writing type, Toronto publication year, stable title/date sorting, and 20-item pagination. Filters are derived only from visible published work and invalid query values are discarded. The year boundary uses Toronto local midnight. No category/tag models exist, so those controls remain unavailable instead of being simulated. Local build passes; E2E and CI verification are pending.
-- [IN PROGRESS] Public reading controls now provide bounded, in-page font-size and line-spacing preferences plus an accessible page-progress bar. Local test/build checks pass; cross-browser verification is pending.
+- [IMPLEMENTED — CI PENDING] Public reading controls provide bounded, persisted font-size and line-spacing preferences, page progress, paper/night/site themes, focused mode, and fullscreen. E2E checks reload persistence, theme colors, focus entry/exit, Chromium fullscreen/Escape, and captures the 390px night view.
 - [IN PROGRESS] Writing blocks support allowlisted line spacing and up to six logical indent levels, with matching safe public rendering and validation tests. Browser tests assert the stored editor styles; CI is pending.
 - [IN PROGRESS] CI captures responsive campaign, mobile navigation, and reader/admin screenshots across Chromium, Firefox, and WebKit; additional recent-screen visual coverage remains. Physical devices are unavailable, so emulated viewport tests are not claimed as device testing.
 - [IMPLEMENTED] Public saved-poem list is browser-local and stores only validated public slugs, titles, and save timestamps; no account or server tracking is introduced. Unit and E2E paths are added.

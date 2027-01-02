@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import argon2 from "argon2";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
+import { hashToken } from "@/lib/crypto";
 
 test("reader account login, saved favourites, logout, and email-disabled signup stay private", async ({ page }) => {
   await page.goto("/");
@@ -17,6 +18,8 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   expect(crossOriginProfile.status()).toBe(403);
   const anonymousProfile = await page.request.patch("/api/readers/me", { headers: { origin }, data: { displayName: "No account" } });
   expect(anonymousProfile.status()).toBe(401);
+  expect((await page.request.post("/api/readers/email-change", { headers: { origin }, data: { email: "new-reader@example.invalid" } })).status()).toBe(401);
+  expect((await page.request.post("/api/readers/email-change", { headers: { origin: "https://attacker.invalid" }, data: { email: "new-reader@example.invalid" } })).status()).toBe(403);
   const anonymousLink = await page.request.patch("/api/readers/analytics-link", { headers: { origin }, data: { linked: true } });
   expect(anonymousLink.status()).toBe(401);
   const disabledGoogleStart = await page.request.get("/api/readers/google/start", { maxRedirects: 0 });
@@ -34,6 +37,21 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   // Browser projects share one isolated CI database; an earlier project may
   // already have exercised the persistent display-name update.
   await expect(page.getByRole("heading", { name: /^Hello, .+\.$/ })).toBeVisible();
+  const currentEmail = "reader-test@example.invalid";
+  const unavailableChange = await page.request.post("/api/readers/email-change", { headers: { origin }, data: { email: `changed-${Date.now()}@example.invalid` } });
+  expect(unavailableChange.status()).toBe(503);
+  expect(await unavailableChange.json()).toEqual({ error: "email_delivery_unavailable" });
+  const inspection = new PrismaClient();
+  try {
+    const unchangedReader = await inspection.reader.findUnique({ where: { email: currentEmail }, select: { email: true, pendingEmail: true } });
+    expect(unchangedReader).toEqual({ email: currentEmail, pendingEmail: null });
+  } finally { await inspection.$disconnect(); }
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: "Email address" })).toBeVisible();
+  await page.getByLabel("New email address").fill(`change-form-${Date.now()}@example.invalid`);
+  await page.getByRole("button", { name: "Send confirmation link" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Email delivery is not configured" })).toBeVisible();
+  await page.goto("/");
   const unlinkedStatus = await page.request.get("/api/readers/analytics-link");
   expect(unlinkedStatus.status()).toBe(200);
   expect(await unlinkedStatus.json()).toEqual({ eligible: false, linked: false });
@@ -106,6 +124,37 @@ test("reader can permanently delete their account and saved list", async ({ page
     expect(await db.readerFavourite.count({ where: { readerId } })).toBe(0);
   } finally {
     if (readerId) await db.reader.deleteMany({ where: { id: readerId } });
+    await db.$disconnect();
+  }
+});
+
+test("verified email change consumes one token and revokes reader sessions", async ({ page }) => {
+  const db = new PrismaClient();
+  const suffix = randomUUID();
+  const oldEmail = `email-change-old-${suffix}@example.invalid`;
+  const newEmail = `email-change-new-${suffix}@example.invalid`;
+  const token = randomBytes(32).toString("base64url");
+  let readerId: string | undefined;
+  try {
+    const reader = await db.reader.create({ data: { email: oldEmail, displayName: "Email Change Reader", verifiedAt: new Date(), pendingEmail: newEmail } });
+    readerId = reader.id;
+    await db.readerSession.create({ data: { readerId, tokenHash: hashToken(randomBytes(32).toString("base64url")), expiresAt: new Date(Date.now() + 60_000) } });
+    await db.readerToken.create({ data: { readerId, tokenHash: hashToken(token), kind: "CHANGE_EMAIL", expiresAt: new Date(Date.now() + 60_000) } });
+    await page.goto("/");
+    const origin = new URL(page.url()).origin;
+    const confirmed = await page.request.post("/api/readers/email-change/complete", { headers: { origin }, data: { token } });
+    expect(confirmed.status()).toBe(200);
+    expect(await confirmed.json()).toEqual({ changed: true });
+    const readerAfter = await db.reader.findUnique({ where: { id: readerId }, select: { email: true, pendingEmail: true } });
+    const tokenAfter = await db.readerToken.findUnique({ where: { tokenHash: hashToken(token) }, select: { usedAt: true } });
+    const sessionsAfter = await db.readerSession.findMany({ where: { readerId }, select: { revokedAt: true } });
+    expect(readerAfter).toEqual({ email: newEmail, pendingEmail: null });
+    expect(tokenAfter?.usedAt).not.toBeNull();
+    expect(sessionsAfter.length).toBe(1);
+    expect(sessionsAfter[0].revokedAt).not.toBeNull();
+    expect((await page.request.post("/api/readers/email-change/complete", { headers: { origin }, data: { token } })).status()).toBe(400);
+  } finally {
+    if (readerId) await db.reader.delete({ where: { id: readerId } }).catch(() => undefined);
     await db.$disconnect();
   }
 });

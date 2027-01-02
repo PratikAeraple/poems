@@ -26,7 +26,7 @@ export function readerSessionCookieOptions(expiresAt: Date, nodeEnv?: string, te
   return { httpOnly: true, secure: sessionCookieSecure(nodeEnv, testMode, host), sameSite: "lax" as const, path: "/", expires: expiresAt };
 }
 
-export async function allowReaderAuthAttempt(action: "register" | "login" | "verify" | "reset" | "reset-complete", subject: string, limit = 5) {
+export async function allowReaderAuthAttempt(action: "register" | "login" | "verify" | "reset" | "reset-complete" | "change-email", subject: string, limit = 5) {
   const keyHash = hashToken(`reader-auth-v1\0${action}\0${subject.toLowerCase()}`);
   const rows = await db.$queryRaw<Array<{ attempts: number }>>`
     INSERT INTO "ReaderAuthAttempt" ("keyHash", "action", "windowStartedAt", "attempts", "updatedAt")

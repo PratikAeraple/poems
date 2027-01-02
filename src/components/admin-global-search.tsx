@@ -55,7 +55,7 @@ export function AdminGlobalSearch() {
   }
 
   return <>
-    <button ref={closeButton} className="admin-search-trigger" type="button" onClick={() => setOpen(true)} aria-label="Search poems and collections"><Search aria-hidden /><span>Search poems and collections</span><kbd>⌘ K</kbd></button>
+    <button ref={closeButton} className="admin-search-trigger" type="button" onClick={() => setOpen(true)} aria-label="Search poems and collections ⌘ K"><Search aria-hidden /><span>Search poems and collections</span><kbd>⌘ K</kbd></button>
     {open ? <div className="admin-search-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
       <section className="admin-search-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-search-title" onKeyDown={(event) => {
         if (event.key !== "Tab") return;

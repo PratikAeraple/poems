@@ -91,6 +91,46 @@ export function ReaderProfileForm({ initialDisplayName }: { initialDisplayName: 
   return <form className="account-form" onSubmit={save}><label htmlFor="readerDisplayName">Display name<input id="readerDisplayName" name="displayName" autoComplete="nickname" maxLength={80} required value={displayName} onChange={(event) => { setDisplayName(event.target.value); setMessage(""); }} /></label><button className="button secondary" type="submit" disabled={busy || displayName.trim() === initialDisplayName}>{busy ? "Saving…" : "Save display name"}</button><p role="status">{message}</p></form>;
 }
 
+export function ReaderEmailChangeForm({ currentEmail }: { currentEmail: string }) {
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(true); setMessage("");
+    const email = String(new FormData(form).get("email") ?? "");
+    try {
+      const response = await fetch("/api/readers/email-change", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+      const body = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) {
+        setMessage(body.error === "email_delivery_unavailable" ? "Email delivery is not configured. Your address has not changed." : body.error === "request_rate_limited" ? "Please wait before trying again." : "We could not start that change. Please sign in again and retry.");
+        return;
+      }
+      setMessage("If that address can be used, a confirmation link has been sent. Your current address remains active until you confirm.");
+      form.reset();
+    } catch { setMessage("The request could not reach the site. Please try again."); }
+    finally { setBusy(false); }
+  }
+  return <form className="account-form" onSubmit={submit}><p>Current address: <strong>{currentEmail}</strong></p><label htmlFor="readerNewEmail">New email address<input id="readerNewEmail" type="email" name="email" autoComplete="email" maxLength={254} required /></label><p className="account-help">We send a one-time confirmation link to the new address. Your sign-in sessions are ended after confirmation.</p><button className="button secondary" type="submit" disabled={busy}>{busy ? "Sending…" : "Send confirmation link"}</button><p role="status">{message}</p></form>;
+}
+
+export function CompleteEmailChange() {
+  const router = useRouter();
+  const started = useRef(false);
+  const [message, setMessage] = useState("Checking confirmation link…");
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const token = new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
+    window.history.replaceState(null, "", window.location.pathname);
+    if (!token) { queueMicrotask(() => setMessage("This confirmation link is missing or incomplete.")); return; }
+    void fetch("/api/readers/email-change/complete", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
+      .then(async (response) => { if (!response.ok) throw new Error("invalid"); setMessage("Email changed. Please sign in again."); router.push("/account/login"); })
+      .catch(() => setMessage("This link is invalid, expired, already used, or the address is no longer available."));
+  }, [router]);
+  return <p role="status">{message}</p>;
+}
+
 export function DeleteReaderAccount() {
   const router = useRouter();
   const [error, setError] = useState("");
