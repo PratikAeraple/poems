@@ -346,12 +346,16 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const sourceBar = sourceChart.getByRole("button").first();
   await expect(sourceBar).toBeVisible();
   await sourceBar.focus();
-  await expect(page.locator(".analytics-trend-readout")).toContainText(/recorded sessions/);
+  await expect(page.locator(".analytics-breakdown .analytics-trend-readout")).toContainText(/recorded sessions/);
   await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*[1-9][0-9]*/);
   await expect(page.locator(".analytics-breakdown-chart title")).toHaveCount(0);
   const sourceShare = page.getByRole("group", { name: /Traffic source share/ });
   await expect(sourceShare).toBeVisible();
-  await expect(sourceShare.getByRole("button").first()).toHaveAttribute("aria-label", /direct.*sessions/);
+  const sourceSegment = sourceShare.getByRole("button").first();
+  await expect(sourceSegment).toHaveAttribute("aria-label", /direct.*sessions/);
+  await sourceSegment.focus();
+  await expect(sourceSegment).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".analytics-donut-panel .analytics-trend-readout")).toContainText(/direct.*sessions/);
   await sourceShare.getByText("View values as a table").click();
   await expect(sourceShare.getByRole("table")).toContainText("direct");
   const campaignName = `CI campaign ${projectName}`;
