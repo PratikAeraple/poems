@@ -11,6 +11,7 @@
 - Make the release scanner ignore symlinks without following them outside the repository; extend the isolated scanner test suite to four cases.
 - Make the heatmap browser assertion account for other measured CI sessions in the same Toronto hour/day cell, and scope the reader-profile status assertion to its section.
 - Add a safe “Duplicate project” action for private book manuscripts, preserving snapshot contents and chapter order with source locking, media-reference checks, and audit attribution.
+- Bound copied manuscript titles to the database limit without splitting Unicode characters.
 
 ## Unreleased — 2027-01-01
 

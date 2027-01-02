@@ -135,6 +135,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] Snapshot-based book projects, chapter/poem ordering, page-break settings, and EPUB/DOCX/PDF/Markdown/TXT exports are implemented with unit coverage. CI `53170358897` found a stale title-field E2E locator; corrected, and the next run must validate migration and exports.
 - [IMPLEMENTED] Local source now includes an additive persisted manuscript workspace with poem snapshots, chapters, section/entry ordering, page-break selection and private EPUB, Word, print-PDF, Markdown and text export. Unit coverage passed locally; CI migration, route authorization and end-to-end workflows are pending.
 - [IMPLEMENTED — LOCAL] Book projects can now be duplicated as a new private project with title/settings, chapter ordering, poem content and structured snapshots preserved. The transaction locks the source, validates media references and size limits, records a content-free audit event, and does not modify the original. Browser coverage asserts copied sections and snapshots; full CI is pending.
+- [IMPLEMENTED — LOCAL] Duplicate manuscript titles now stay within the 180-character database bound and truncate by Unicode code point, so a copied title cannot fail on the column limit or split a supplementary character. Unit tests cover the maximum-length and Unicode boundary.
 
 ## Phase 9 — security, operations, and quality
 

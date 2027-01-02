@@ -18,6 +18,7 @@ import { getSiteBranding } from "@/lib/branding";
 import { parseAppearance } from "@/lib/appearance";
 import { parseContentProtection, parsePoemProtectionOverride } from "@/lib/content-protection";
 import { parseRichDocument, plainTextFromRich, richMediaIds, type RichDocument } from "@/lib/rich-content";
+import { duplicateBookProjectTitle } from "@/lib/book-project-title";
 import { cookies, headers } from "next/headers";
 
 const loginSchema = z.object({ email: z.email().max(254), password: z.string().min(1).max(1024), code: z.string().regex(/^\d{6}$/) });
@@ -732,7 +733,7 @@ export async function duplicateBookProjectAction(formData: FormData) {
     const imageIds = entries.flatMap((entry) => { const document = parseRichDocument(entry.contentJson); return document ? richMediaIds(document) : []; });
     if (!await lockAndCheckMediaIds(tx, imageIds, false)) return null;
     const created = await tx.bookProject.create({ data: {
-      title: `${source.title.slice(0, 174)} (copy)`, subtitle: source.subtitle, authorName: source.authorName,
+      title: duplicateBookProjectTitle(source.title), subtitle: source.subtitle, authorName: source.authorName,
       trimSize: source.trimSize, dedication: source.dedication, biography: source.biography,
       sections: { create: source.sections.map((section) => ({
         title: section.title, sortOrder: section.sortOrder,
