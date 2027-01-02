@@ -389,8 +389,10 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         {button("Title case selection", false, () => transformSelection("title"))}
         <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => { setFindOpen((open) => !open); setMobileToolsOpen(false); }}>Find and replace</button>
       </div>
+      <div className="writing-tools-group" aria-label="Insert">
+        <button className="writing-tool" type="button" title="Insert a two-column table with a header row" aria-label="Insert table" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run()}>Insert table</button>
+      </div>
       <div className="writing-tools-group" aria-label="Table tools" hidden={!activeTableRows}>
-        <button className="writing-tool" type="button" title="Insert a two-column table with a header row" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run()}>Insert table</button>
         <button className="writing-tool" type="button" disabled={!activeTableRows || activeTableRows >= 30} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().addRowAfter().run()}>Add table row</button>
         <button className="writing-tool" type="button" disabled={!activeTableColumns || activeTableColumns >= 8} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().addColumnAfter().run()}>Add table column</button>
         <button className="writing-tool" type="button" disabled={!activeTableRows} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().toggleHeaderRow().run()}>Toggle header row</button>

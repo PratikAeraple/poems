@@ -361,4 +361,4 @@ Added optional session-reference watermarks for consented readers. The feature i
 Media library source now adds Unicode-safe folders, an indexed folder filter, and transformed-copy folder inheritance; the additive migration is `20270102080000_media_asset_folders`. This source batch has unit and browser coverage in progress and is not production-applied.
 ## UI/UX release gate — 2027-01-02
 
-CI `53270245418` passed all checks through build and 18 Chromium tests, then identified mobile toolbar visibility and reachability defects. The mobile panel starts closed, and its toggle now stays in a separate sticky row above the panel during long writing sessions. E2E targets the sticky primary save/publish actions. Exact-revision CI is rerunning; production remains unchanged.
+CI `53271913395` passed all non-browser checks and verified the mobile toolbar no longer blocks its toggle. It uncovered a hidden table insertion control and one flaky pointer-drag assertion. Insertion is now a normal Insert tool, contextual controls remain for an existing table, and cross-browser E2E uses the accessible reorder control. Exact-revision CI is pending; production remains unchanged.
