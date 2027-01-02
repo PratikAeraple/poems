@@ -408,6 +408,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.goto("/admin/analytics/reports");
   await expect(page.getByRole("link", { name: "Poem report · XLSX" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Poem report · PDF" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Engagement report · CSV" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Devices and browsers · XLSX" })).toBeVisible();
   const xlsx = await page.request.get("/api/admin/analytics/export?dataset=poems&format=xlsx&range=30d");
   expect(xlsx.status()).toBe(200);
   expect(xlsx.headers()["content-type"]).toContain("spreadsheetml.sheet");
@@ -417,6 +419,17 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const csvText = await csv.text();
   expect(csvText).toContain("Period comparison · poem views");
   expect(csvText).toContain("Previous equal-length period");
+  for (const [dataset, header] of [["countries", "Approximate country code"], ["devices", "Device category"], ["engagement", "Measured action"], ["heatmap", "Toronto weekday number"]]) {
+    const report = await page.request.get(`/api/admin/analytics/export?dataset=${dataset}&format=csv&range=30d`);
+    expect(report.status(), `${dataset} aggregate CSV`).toBe(200);
+    expect(await report.text()).toContain(header);
+    const spreadsheet = await page.request.get(`/api/admin/analytics/export?dataset=${dataset}&format=xlsx&range=30d`);
+    expect(spreadsheet.status(), `${dataset} aggregate XLSX`).toBe(200);
+    expect(spreadsheet.headers()["content-type"]).toContain("spreadsheetml.sheet");
+    const pdfReport = await page.request.get(`/api/admin/analytics/export?dataset=${dataset}&format=pdf&range=30d`);
+    expect(pdfReport.status(), `${dataset} aggregate PDF`).toBe(200);
+    expect(pdfReport.headers()["content-type"]).toContain("application/pdf");
+  }
   const pdf = await page.request.get("/api/admin/analytics/export?dataset=poems&format=pdf&range=30d");
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");

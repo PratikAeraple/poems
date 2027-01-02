@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   if (!admin) return NextResponse.json({ error: "authentication_required" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   const url = new URL(request.url);
   const dataset = url.searchParams.get("dataset") ?? "pages";
-  if (!["pages", "sources", "poems", "countries"].includes(dataset)) return NextResponse.json({ error: "unsupported_report" }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
+  if (!["pages", "sources", "poems", "countries", "devices", "engagement", "heatmap"].includes(dataset)) return NextResponse.json({ error: "unsupported_report" }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
   const format = url.searchParams.get("format") ?? "csv";
   if (!["csv", "xlsx", "pdf"].includes(format)) return NextResponse.json({ error: "unsupported_format" }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
   const range = analyticsWindow(url.searchParams.get("range") ?? undefined, new Date(), url.searchParams.get("from") ?? undefined, url.searchParams.get("to") ?? undefined);
@@ -50,6 +50,19 @@ export async function GET(request: Request) {
   } else if (dataset === "countries") {
     const result = await db.analyticsVisitor.groupBy({ by: ["countryCode"], where: { withdrawnAt: null, lastSeenAt: where, countryCode: { not: null } }, _count: { _all: true }, orderBy: { _count: { countryCode: "desc" } }, take: 5000 });
     rows = [["Approximate country code", "Visitor records"], ...result.map((item) => [item.countryCode ?? "Unknown", item._count._all])];
+  } else if (dataset === "devices") {
+    const result = await db.analyticsVisitor.groupBy({ by: ["deviceType", "browser", "operatingSystem"], where: { withdrawnAt: null, lastSeenAt: where }, _count: { _all: true }, orderBy: { _count: { deviceType: "desc" } }, take: 5000 });
+    rows = [["Device category", "Browser", "Operating system", "Visitor records"], ...result.map((item) => [item.deviceType ?? "Unknown", item.browser ?? "Unknown", item.operatingSystem ?? "Unknown", item._count._all])];
+  } else if (dataset === "engagement") {
+    const [events, likes, comments] = await Promise.all([
+      db.analyticsEvent.groupBy({ by: ["type"], where: { occurredAt: where }, _count: { _all: true }, orderBy: { _count: { type: "desc" } }, take: 100 }),
+      db.poemLike.count({ where: { createdAt: where } }),
+      db.poemComment.count({ where: { status: "APPROVED", createdAt: where } }),
+    ]);
+    rows = [["Measured action", "Count", "Collection note"], ...events.map((item) => [item.type, item._count._all, "Only consented analytics events"]), ["Poem likes", likes, "Separate site action; does not require analytics consent"], ["Approved comments", comments, "Public approved records only"]];
+  } else if (dataset === "heatmap") {
+    const result = await db.$queryRaw<Array<{ weekday: number; hour: number; sessions: bigint; activeSeconds: bigint }>>`SELECT EXTRACT(ISODOW FROM (session."startedAt" AT TIME ZONE 'America/Toronto'))::int AS weekday, EXTRACT(HOUR FROM (session."startedAt" AT TIME ZONE 'America/Toronto'))::int AS hour, COUNT(*) AS sessions, COALESCE(SUM(session."activeSeconds"), 0) AS "activeSeconds" FROM "AnalyticsSession" AS session INNER JOIN "AnalyticsVisitor" AS visitor ON visitor.id = session."visitorId" WHERE visitor."withdrawnAt" IS NULL AND session."startedAt" >= ${where.gte} AND session."startedAt" < ${where.lt} GROUP BY 1, 2 ORDER BY 1, 2`;
+    rows = [["Toronto weekday number · Monday=1", "Toronto hour", "Consented session starts", "Measured active seconds"], ...result.map((item) => [item.weekday, item.hour, Number(item.sessions), Number(item.activeSeconds)])];
   } else {
     const [result, archived, currentCompletions, archiveCompletions] = await Promise.all([
       db.analyticsPageView.groupBy({ by: ["poemId"], where: { category: "poem", poemId: { not: null }, arrivedAt: where }, _count: { _all: true }, _sum: { activeSeconds: true }, _avg: { maxScrollPercent: true }, orderBy: { _count: { poemId: "desc" } }, take: 5000 }),
@@ -81,9 +94,8 @@ export async function GET(request: Request) {
     const previousWhere = { gte: previous.from, lt: previous.to };
     let currentTotal = 0;
     let previousTotal = 0;
-    if (dataset === "countries") {
-      currentTotal = await db.analyticsVisitor.count({ where: { withdrawnAt: null, lastSeenAt: where } });
-      rows.push(["Period comparison", "Unavailable: country history is not retained in aggregates", ...Array(Math.max(0, rows[0].length - 2)).fill("")]);
+    if (["countries", "devices", "engagement", "heatmap"].includes(dataset)) {
+      rows.push(["Period comparison", `Unavailable: ${dataset} history is not retained in comparable aggregate dimensions`, ...Array(Math.max(0, rows[0].length - 2)).fill("")]);
     } else {
       const kind = dataset === "pages" ? "page" : dataset === "sources" ? "source" : "poem";
       const countCurrent = dataset === "pages"
@@ -113,7 +125,7 @@ export async function GET(request: Request) {
       rows.push([`Period comparison · ${label}`, `Change · ${percentChange(currentTotal, previousTotal)}`, ...Array(width).fill("")]);
     }
   }
-  const reportName = ({ pages: "Page activity", sources: "Traffic sources", poems: "Poem performance", countries: "Approximate countries" } as const)[dataset as "pages" | "sources" | "poems" | "countries"];
+  const reportName = ({ pages: "Page activity", sources: "Traffic sources", poems: "Poem performance", countries: "Approximate countries", devices: "Devices and browsers", engagement: "Reader engagement", heatmap: "Reading activity heatmap" } as const)[dataset as "pages" | "sources" | "poems" | "countries" | "devices" | "engagement" | "heatmap"];
   const generatedAt = new Intl.DateTimeFormat("en-CA", { dateStyle: "full", timeStyle: "long", timeZone: "America/Toronto" }).format(new Date());
   if (format === "xlsx") {
     const body = await analyticsXlsx(rows, reportName, range.label, generatedAt);
