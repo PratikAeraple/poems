@@ -370,7 +370,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const comparisonWidths = await page.evaluate(() => {
     const viewport = document.documentElement.clientWidth;
     const scroll = document.documentElement.scrollWidth;
-    const nested = Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) => element.scrollWidth > element.clientWidth + 2).slice(0, 12).map((element) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 50)} ${element.clientWidth}/${element.scrollWidth}`);
+    const nested = Array.from(document.querySelectorAll<HTMLElement>("body *")).filter((element) => element.scrollWidth > element.clientWidth + 2).slice(0, 12).map((element) => `${element.tagName.toLowerCase()}#${element.id}.${String(element.className).slice(0, 40)}[${element.getAttribute("name") ?? element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 24) ?? ""}] ${element.clientWidth}/${element.scrollWidth}`);
     return { viewport, scroll, nested };
   });
   expect(comparisonWidths.scroll, `poem comparison overflows at 390px: ${comparisonWidths.nested.join("; ")}`).toBeLessThanOrEqual(comparisonWidths.viewport + 1);
@@ -629,7 +629,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
       const scroll = document.documentElement.scrollWidth;
       const elements = Array.from(document.querySelectorAll<HTMLElement>("body *"));
       const offenders = elements.map((element) => ({ element, rect: element.getBoundingClientRect() })).filter(({ rect }) => rect.right > viewport + 1 || rect.left < -1).slice(0, 10).map(({ element, rect }) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 60)} [${Math.round(rect.left)},${Math.round(rect.right)}]`);
-      const nested = elements.filter((element) => element.scrollWidth > element.clientWidth + 2).slice(0, 12).map((element) => `${element.tagName.toLowerCase()}.${String(element.className).slice(0, 50)} ${element.clientWidth}/${element.scrollWidth}`);
+      const nested = elements.filter((element) => element.scrollWidth > element.clientWidth + 2).slice(0, 12).map((element) => `${element.tagName.toLowerCase()}#${element.id}.${String(element.className).slice(0, 40)}[${element.getAttribute("name") ?? element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 24) ?? ""}] ${element.clientWidth}/${element.scrollWidth}`);
       return { viewport, scroll, offenders, nested };
     });
     expect(size.scroll, `admin horizontal overflow at ${width}px: ${size.offenders.join("; ")} internal scroll: ${size.nested.join("; ")}`).toBeLessThanOrEqual(size.viewport + 1);
