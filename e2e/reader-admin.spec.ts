@@ -858,9 +858,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.locator(".writing-actionbar").getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/poems\/[a-z0-9]{20,30}$/);
   await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
+  const savedDraftId = page.url().split("/").at(-1) ?? "";
   await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
   await page.getByRole("link", { name: "Edit" }).click();
-  await page.goBack();
+  await page.goto(`/admin/poems/${savedDraftId}`);
   await expect(page.locator(".admin-page-title .eyebrow")).toContainText("draft");
   const draftUrl = page.url();
   const poemId = draftUrl.split("/").at(-1);
