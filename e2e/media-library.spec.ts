@@ -30,7 +30,9 @@ test("admin image uploads are validated and private media stays private", async 
   await card.getByRole("button", { name: "Create transformed copy" }).click();
   await expect(card.getByRole("status")).toContainText("source image is unchanged");
   const editedName = name.replace(/\.png$/, "-edited.png");
-  const editedCard = page.locator(".media-card").filter({ hasText: editedName });
+  const editedCard = page.locator(".media-card").filter({
+    has: page.getByRole("heading", { name: editedName, exact: true }),
+  });
   await expect(editedCard).toBeVisible();
   const editedUrl = await editedCard.locator("code").textContent();
   expect(editedUrl).toMatch(/^\/api\/media\/[-a-z0-9]+$/);

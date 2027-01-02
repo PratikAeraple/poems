@@ -539,13 +539,18 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("status").getByText("Tag details saved.")).toBeVisible();
   await page.goto("/admin/categories");
   const seededCategory = page.getByRole("heading", { name: "Synthetic Test Category" }).locator("xpath=../..");
+  if (await seededCategory.getByRole("button", { name: "Show" }).isVisible().catch(() => false)) {
+    await seededCategory.getByRole("button", { name: "Show" }).click();
+    await expect(seededCategory.getByRole("button", { name: "Hide" })).toBeVisible();
+  }
   await seededCategory.getByRole("button", { name: "Hide" }).click();
+  await expect(seededCategory.getByRole("button", { name: "Show" })).toBeVisible();
   const hiddenCategoryResponse = await page.request.get("/categories/synthetic-test-category");
   const hiddenCategoryBody = await hiddenCategoryResponse.text();
   expect(hiddenCategoryBody).not.toContain("Synthetic Test Category");
   expect(hiddenCategoryBody).toContain("That page is not here.");
-  await page.goto("/admin/categories");
-  await page.getByRole("heading", { name: "Synthetic Test Category" }).locator("xpath=../..").getByRole("button", { name: "Show" }).click();
+  await seededCategory.getByRole("button", { name: "Show" }).click();
+  await expect(seededCategory.getByRole("button", { name: "Hide" })).toBeVisible();
   await page.goto("/admin/poems/new");
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1440.png`, fullPage: true });
