@@ -478,8 +478,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page).toHaveURL(/sort=browser&direction=asc/);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/admin/analytics/sources");
-  await expect(page.getByRole("heading", { name: "Previous-period comparison" })).toBeVisible();
-  await expect(page.getByRole("table").filter({ hasText: "direct" })).toBeVisible();
+  const sourceComparison = page.locator(".analytics-panel").filter({ has: page.getByRole("heading", { name: "Previous-period comparison" }) });
+  await expect(sourceComparison.getByRole("table")).toContainText("direct");
   const sourceChart = page.getByRole("group", { name: /Recorded traffic sessions/ });
   await expect(sourceChart).toBeVisible();
   const sourceBar = sourceChart.getByRole("button").first();
