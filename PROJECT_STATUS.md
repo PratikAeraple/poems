@@ -5,6 +5,8 @@ Updated: 2027-01-01 (America/Toronto)
 ## Active source-only goal checkpoint — 2027-01-01
 
 - This goal covers source development only; production deployment is intentionally owner-run and is not a development blocker.
+- Latest pushed revision: `f150262` (`main`); CI `53226214106` is running after two isolated E2E synchronization/selector corrections. Local follow-up adds 7-day and 30-day retention-rate charts from mature opt-in cohorts only; 103/103 unit tests and lint/typecheck pass, with the chart E2E and full CI pending. No production operations were performed.
+- Geography remains disabled: this app has no authenticated per-project origin boundary on shared Tunnel ingress. IP/location values are not collected or inferred from request headers.
 - CI `53222603624` isolated a test locator issue in the repeated watermark preview (six expected spans). The E2E assertion now targets the first sample. The focused local browser server timed out before `/api/healthz`; the corrected full CI run will provide the isolated browser/runtime check.
 - Local working tree also updates content-protection documentation to describe color, size, spacing, live previews and consent-gated pseudonymous references accurately.
 

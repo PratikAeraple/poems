@@ -346,6 +346,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByText("1 matching sessions")).toBeVisible();
   await page.goto("/admin/analytics/retention");
   await expect(page.getByRole("heading", { name: "Weekly return cohorts" })).toBeVisible();
+  await expect(page.getByRole("group", { name: /Returned within 7 days.*2026-.*: 100/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Returned within 30 days" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "1 (100%)" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Not mature" }).last()).toBeVisible();
   await page.goto("/admin/analytics/reports");
