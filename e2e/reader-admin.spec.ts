@@ -763,7 +763,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const formattedVerse = editor.locator("p").filter({ hasText: "ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ" }).last();
   // Select the exact stanza text. On mobile, clicking a wrapped ProseMirror
   // paragraph and using Home/End can select the visual line or a stale prior
-  // range, depending on the emulated browser's caret placement.
+  // range, depending on the emulated browser's caret placement. Collapse the
+  // sticky toolbar first so it does not cover the selection target.
+  await page.getByRole("button", { name: /formatting tools/i }).click();
   await formattedVerse.evaluate((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);
