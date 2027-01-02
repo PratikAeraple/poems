@@ -349,9 +349,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".analytics-breakdown .analytics-trend-readout")).toContainText(/recorded sessions/);
   await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*[1-9][0-9]*/);
   await expect(page.locator(".analytics-breakdown-chart title")).toHaveCount(0);
-  const sourceShare = page.getByRole("group", { name: /Traffic source share/ });
-  await expect(sourceShare).toBeVisible();
-  const sourceSegment = sourceShare.getByRole("button").first();
+  const sourceShare = page.locator(".analytics-donut-panel");
+  const sourceShareChart = sourceShare.getByRole("group", { name: /Traffic source share/ });
+  await expect(sourceShareChart).toBeVisible();
+  const sourceSegment = sourceShareChart.getByRole("button").first();
   await expect(sourceSegment).toHaveAttribute("aria-label", /direct.*sessions/);
   await sourceSegment.focus();
   await expect(sourceSegment).toHaveAttribute("aria-pressed", "true");
@@ -368,9 +369,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("page views");
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("average active session");
   await page.goto("/admin/analytics/devices");
-  const deviceShare = page.getByRole("group", { name: /Device share/ });
-  await expect(deviceShare).toBeVisible();
-  await expect(deviceShare.getByRole("button").first()).toBeVisible();
+  const deviceShare = page.locator(".analytics-donut-panel");
+  const deviceShareChart = deviceShare.getByRole("group", { name: /Device share/ });
+  await expect(deviceShareChart).toBeVisible();
+  await expect(deviceShareChart.getByRole("button").first()).toBeVisible();
   await deviceShare.getByText("View values as a table").click();
   await expect(deviceShare.getByRole("table")).toContainText(/mobile|desktop|tablet/i);
   await page.goto("/admin/analytics/settings");
