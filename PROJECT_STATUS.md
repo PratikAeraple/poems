@@ -1,7 +1,7 @@
 
 ## Current source checkpoint — 2027-01-02
 
-Reader account settings now provide an authenticated password change for accounts with a local password: verify the current Argon2id credential, rate-limit attempts, update via compare-and-set, and revoke all sessions. Password login rechecks the credential hash under a row lock so a stale concurrent login cannot survive that revocation. Google-only accounts without a password fail with a clear unavailable state. E2E coverage is in the next exact-revision CI; production is unchanged.
+Reader account settings now provide an authenticated password change for accounts with a local password: verify the current Argon2id credential, rate-limit attempts, update via compare-and-set, and revoke all sessions. Password login rechecks the current email and credential hash under a row lock so stale concurrent logins cannot survive password or email changes. Google-only accounts without a password fail with a clear unavailable state. E2E coverage is in the next exact-revision CI; production is unchanged.
 
 ## Current source checkpoint — 2027-01-02
 

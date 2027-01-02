@@ -31,9 +31,9 @@ export async function POST(request: Request) {
   const rawToken = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60_000);
   const signedIn = await db.$transaction(async (tx) => {
-    const current = await tx.$queryRaw<Array<{ id: string; displayName: string; passwordHash: string | null; verifiedAt: Date | null; disabledAt: Date | null }>>`SELECT "id", "displayName", "passwordHash", "verifiedAt", "disabledAt" FROM "Reader" WHERE "id" = ${reader.id} FOR UPDATE`;
+    const current = await tx.$queryRaw<Array<{ id: string; email: string; displayName: string; passwordHash: string | null; verifiedAt: Date | null; disabledAt: Date | null }>>`SELECT "id", "email", "displayName", "passwordHash", "verifiedAt", "disabledAt" FROM "Reader" WHERE "id" = ${reader.id} FOR UPDATE`;
     const locked = current[0];
-    if (!locked || locked.passwordHash !== reader.passwordHash || !locked.verifiedAt || locked.disabledAt) return null;
+    if (!locked || locked.email !== email || locked.passwordHash !== reader.passwordHash || !locked.verifiedAt || locked.disabledAt) return null;
     await tx.readerSession.create({ data: { readerId: reader.id, tokenHash: hashToken(rawToken), expiresAt } });
     return { displayName: locked.displayName };
   });
