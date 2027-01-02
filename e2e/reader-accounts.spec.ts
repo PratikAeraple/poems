@@ -78,7 +78,7 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   const updatedName = `Reader ${randomUUID().slice(0, 8)}`;
   await page.getByLabel("Display name").fill(updatedName);
   await page.getByRole("button", { name: "Save display name" }).click();
-  await expect(page.locator(".account-profile [role=status]")).toContainText("display name was updated");
+  await expect(page.locator(".account-profile").first().getByRole("status")).toContainText("display name was updated");
   await expect(page.getByRole("heading", { name: `Hello, ${updatedName}.` })).toBeVisible();
   await page.goto("/poems/test-poem-synthetic");
   const favouriteButton = page.locator(".reader-favourite-control button");

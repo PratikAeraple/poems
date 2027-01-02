@@ -9,6 +9,7 @@
 - Add a high-confidence tracked-file secret scan to CI and owner release preflight, with tests confirming placeholders pass, detected values stay out of output, and real environment files cannot be tracked.
 - Fix three isolated-browser regressions: use a schema-valid 12-character analytics visitor reference, navigate back to the authenticated account after consenting before testing account linking, and target the editor's visible “Apply format” label.
 - Make the release scanner ignore symlinks without following them outside the repository; extend the isolated scanner test suite to four cases.
+- Make the heatmap browser assertion account for other measured CI sessions in the same Toronto hour/day cell, and scope the reader-profile status assertion to its section.
 
 ## Unreleased — 2027-01-01
 

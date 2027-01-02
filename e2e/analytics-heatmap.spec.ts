@@ -30,7 +30,10 @@ test("heatmap offers historical publication timing only with a measured session 
     await page.goto("/admin/analytics/heatmap?range=30d");
     await expect(page.getByRole("heading", { name: "Sessions by Toronto weekday and hour" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Historical reading window" })).toBeVisible();
-    await expect(page.getByText(/4 minutes from 20 sessions/)).toBeVisible();
+    const readingWindow = page.getByRole("heading", { name: "Historical reading window" }).locator("..", { hasText: "Toronto time" });
+    await expect(readingWindow).toContainText(/\d+ minutes from \d+ sessions/);
+    const recordedSessionCount = Number((await readingWindow.textContent())?.match(/from (\d+) sessions/)?.[1]);
+    expect(recordedSessionCount).toBeGreaterThanOrEqual(20);
     await expect(page.getByText(/historical, not a forecast/)).toBeVisible();
   } finally {
     await db.analyticsVisitor.deleteMany({ where: { reference: visitorId } });
