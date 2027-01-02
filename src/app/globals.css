@@ -127,7 +127,7 @@ html,body{max-width:100%;overflow-x:clip}
 .admin-sidebar{overflow:hidden;padding:18px 12px 12px}
 .side-nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
 .side-nav a,.side-nav button{min-height:40px;border-radius:8px;transition:background-color .15s ease,color .15s ease}
-.side-nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:650;box-shadow:inset 2px 0 var(--accent)}
+.side-nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink);font-weight:650;box-shadow:inset 2px 0 var(--accent)}
 .mobile-admin-nav a[aria-current="page"]{color:var(--accent);font-weight:700}
 .admin-content{width:min(1480px,100%);padding-top:clamp(22px,3vw,38px)}
 .admin-header{padding-inline:clamp(18px,3.2vw,48px)}
