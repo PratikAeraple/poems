@@ -408,16 +408,30 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(sourceShare.getByRole("table")).toContainText("direct");
   const campaignName = `CI campaign ${projectName}`;
   await page.getByLabel("Campaign name").fill(campaignName);
-  await page.getByLabel("Internal destination").fill("/poems/test-poem-synthetic");
+  await page.getByLabel("Internal destination").fill("/");
   await page.getByRole("button", { name: "Save campaign" }).click();
   await expect(page.getByRole("status")).toContainText("Campaign saved");
   await page.reload();
   const savedCampaignRow = page.locator(".campaign-saved-row").filter({ hasText: campaignName });
   await expect(savedCampaignRow).toBeVisible();
-  await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: [0-9]+`) })).toBeVisible();
-  await expect(savedCampaignRow).toContainText("page views");
+  const campaignUrl = await savedCampaignRow.getByRole("link").getAttribute("href");
+  expect(campaignUrl).toBeTruthy();
+  const anonymousContext = await page.context().browser()!.newContext();
+  const anonymousPage = await anonymousContext.newPage();
+  await anonymousPage.goto(campaignUrl!);
+  await anonymousPage.getByRole("button", { name: "Accept analytics" }).click();
+  const attributedVisit = anonymousPage.waitForResponse((response) => {
+    if (!response.url().endsWith("/api/analytics/events") || response.request().method() !== "POST") return false;
+    try { return (JSON.parse(response.request().postData() ?? "{}") as { kind?: string }).kind === "pageview"; } catch { return false; }
+  });
+  await anonymousPage.reload();
+  expect((await attributedVisit).status()).toBe(204);
+  await anonymousContext.close();
+  await page.reload();
+  await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: 1`) })).toBeVisible();
+  await expect(savedCampaignRow).toContainText("1 page view");
   await expect(savedCampaignRow).toContainText("previous-period sessions");
-  await expect(savedCampaignRow).toContainText("No activity in either period");
+  await expect(savedCampaignRow).toContainText("0 previous-period sessions · New activity this period");
   await expect(savedCampaignRow).toContainText("average active session");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
