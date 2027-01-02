@@ -718,6 +718,39 @@ export async function createBookProjectAction(formData: FormData) {
   redirect(`/admin/publishing/books/${project.id}?created=1`);
 }
 
+export async function duplicateBookProjectAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const id = z.string().min(1).max(32).safeParse(formData.get("id"));
+  if (!id.success) redirect("/admin/publishing/books?error=invalid");
+  const copy = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${id.data} FOR UPDATE`;
+    const source = await tx.bookProject.findUnique({ where: { id: id.data }, include: { sections: { orderBy: { sortOrder: "asc" }, include: { entries: { orderBy: { sortOrder: "asc" } } } } } });
+    if (!source) return null;
+    const entries = source.sections.flatMap((section) => section.entries);
+    if (source.sections.length > 50 || entries.length > 500 || entries.reduce((sum, entry) => sum + entry.content.length, 0) > 2_000_000) return null;
+    const imageIds = entries.flatMap((entry) => { const document = parseRichDocument(entry.contentJson); return document ? richMediaIds(document) : []; });
+    if (!await lockAndCheckMediaIds(tx, imageIds, false)) return null;
+    const created = await tx.bookProject.create({ data: {
+      title: `${source.title.slice(0, 174)} (copy)`, subtitle: source.subtitle, authorName: source.authorName,
+      trimSize: source.trimSize, dedication: source.dedication, biography: source.biography,
+      sections: { create: source.sections.map((section) => ({
+        title: section.title, sortOrder: section.sortOrder,
+        entries: { create: section.entries.map((entry) => ({
+          sourcePoemId: entry.sourcePoemId, title: entry.title, content: entry.content,
+          contentJson: entry.contentJson ?? Prisma.DbNull, language: entry.language,
+          sortOrder: entry.sortOrder, startOnNewPage: entry.startOnNewPage,
+        })) },
+      })) },
+    } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.duplicate", resource: "book_project", resourceId: created.id, details: { sourceProjectId: source.id, sections: source.sections.length, entries: entries.length } } });
+    return created;
+  });
+  if (!copy) redirect(`/admin/publishing/books?error=duplicate`);
+  revalidatePath("/admin/publishing/books");
+  redirect(`/admin/publishing/books/${copy.id}?duplicated=1`);
+}
+
 export async function updateBookProjectAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();

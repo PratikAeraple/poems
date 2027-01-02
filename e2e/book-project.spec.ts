@@ -63,6 +63,14 @@ test("administrator can snapshot, chapter, order and export a private book proje
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
 
+  await page.goto("/admin/publishing/books");
+  const originalProject = page.locator(".book-project-card").filter({ hasText: `${title} revised` });
+  await originalProject.getByRole("button", { name: "Duplicate project" }).click();
+  await expect(page).toHaveURL(/\?duplicated=1$/);
+  await expect(page.locator(".admin-page-title h2")).toHaveText(`${title} revised (copy)`);
+  await expect(page.locator(".book-section")).toHaveCount(2);
+  await expect(page.locator(".book-section").filter({ hasText: "Letters to remember" }).locator(".book-entry-list strong")).toContainText("A Synthetic Test Poem");
+
   await page.goto("/admin/publishing/exports");
   await page.getByLabel("Search title").fill("A Synthetic Test Poem");
   await page.getByLabel("Status", { exact: true }).selectOption("PUBLISHED");

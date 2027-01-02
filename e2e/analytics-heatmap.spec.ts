@@ -34,7 +34,7 @@ test("heatmap offers historical publication timing only with a measured session 
     await expect(readingWindow).toContainText(/\d+ minutes from \d+ sessions/);
     const recordedSessionCount = Number((await readingWindow.textContent())?.match(/from (\d+) sessions/)?.[1]);
     expect(recordedSessionCount).toBeGreaterThanOrEqual(20);
-    await expect(page.getByText(/historical, not a forecast/)).toBeVisible();
+    await expect(page.getByText(/past observed activity, not a forecast/)).toBeVisible();
   } finally {
     await db.analyticsVisitor.deleteMany({ where: { reference: visitorId } });
     await db.$disconnect();
