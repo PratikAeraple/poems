@@ -9,10 +9,12 @@ test("heatmap offers historical publication timing only with a measured session 
   const stamp = new Date(Date.now() - 5_000);
   try {
     const visitor = await db.analyticsVisitor.create({ data: { reference: visitorId, consentedAt: stamp, firstSeenAt: stamp, lastSeenAt: stamp, deviceType: "desktop" } });
-    await db.analyticsSession.createMany({ data: Array.from({ length: 20 }, (_, index) => ({
+    await db.analyticsSession.createMany({ data: Array.from({ length: 20 }, () => ({
       visitorId: visitor.id,
       reference: randomBytes(6).toString("hex").toUpperCase(),
-      startedAt: new Date(stamp.getTime() - index * 1_000),
+      // Keep every fixture in one Toronto hour bucket even when CI runs near
+      // an hour boundary; the test is about thresholding, not time bucketing.
+      startedAt: stamp,
       lastActiveAt: stamp,
       entryPath: "/",
       exitPath: "/poems/test-poem-synthetic",
