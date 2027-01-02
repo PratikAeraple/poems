@@ -354,6 +354,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await mkdir("artifacts/visual", { recursive: true });
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-poem-compare-1440.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".poem-comparison-cards")).toBeVisible();
+  await expect(page.locator(".poem-comparison-wide")).toBeHidden();
   const comparisonWidths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(comparisonWidths.scroll, `poem comparison overflows at 390px`).toBeLessThanOrEqual(comparisonWidths.viewport + 1);
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-poem-compare-390.png`, fullPage: true });
