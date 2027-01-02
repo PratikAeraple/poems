@@ -392,7 +392,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   const sourceBar = sourceChart.getByRole("button").first();
   await expect(sourceBar).toBeVisible();
   await sourceBar.focus();
-  await expect(page.locator(".analytics-breakdown .analytics-trend-readout")).toContainText(/recorded sessions/);
+  const sourceChartPanel = page.locator(".analytics-breakdown").filter({ has: sourceChart });
+  await expect(sourceChartPanel.locator(".analytics-trend-readout")).toContainText(/recorded sessions/);
   await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*[1-9][0-9]*/);
   await expect(page.locator(".analytics-breakdown-chart title")).toHaveCount(0);
   const sourceShare = page.locator(".analytics-donut-panel");
@@ -411,10 +412,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByRole("button", { name: "Save campaign" }).click();
   await expect(page.getByRole("status")).toContainText("Campaign saved");
   await page.reload();
-  await expect(page.getByText(campaignName, { exact: true })).toBeVisible();
+  const savedCampaignRow = page.locator(".campaign-saved-row").filter({ hasText: campaignName });
+  await expect(savedCampaignRow).toBeVisible();
   await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: [0-9]+`) })).toBeVisible();
-  await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("page views");
-  await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("average active session");
+  await expect(savedCampaignRow).toContainText("page views");
+  await expect(savedCampaignRow).toContainText("average active session");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: [0-9]+`) })).toBeVisible();

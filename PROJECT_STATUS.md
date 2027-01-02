@@ -5,7 +5,7 @@ Updated: 2027-01-01 (America/Toronto)
 ## Active source-only goal checkpoint — 2027-01-01
 
 - This goal covers source development only; production deployment is intentionally owner-run and is not a development blocker.
-- Latest pushed revision: `30051ba` (`main`); CI `53227195691` is running. The campaign-session chart and 390px no-overflow screenshot/assertion are pushed; earlier source batch passes 103 unit tests, lint, typecheck, optimized build, audit, and shell checks. CI `53226214106` passed the category/media E2E corrections; cohort and campaign browser verification remains pending. Production is unchanged.
+- Latest pushed revision: `97f1794` (`main`); GeoLite package/status/explicit lookup gate and inactive owner-managed update service are pushed. CI found strict-mode E2E selectors that became ambiguous after the campaign chart; scoped selector corrections are local and ready for the next run. Local source checks include 105/105 units, lint, typecheck, build, shell syntax, audit, Compose config, and systemd unit validation. Production is unchanged.
 - Local geography preparation now has MaxMind City/ASN lookup support that refuses an unverified origin, status and stale-file reporting, read-only Compose mounts, and a restricted optional updater/timer. Analytics ingestion still does not call the lookup. Lint, typecheck, shell checks, and 105/105 unit tests pass locally; production Docker is not run.
 - Optimized build, `npm audit --audit-level=high` (0 vulnerabilities), and Compose config validation pass; Compose was validated with `POEMS_APP_ENV_FILE=/dev/null` so no protected host environment file was read.
 - New updater shell and systemd service/timer validation pass; no timer has been installed or enabled.
