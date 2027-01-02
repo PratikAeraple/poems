@@ -98,6 +98,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [formatSnapshot, setFormatSnapshot] = useState<FormatSnapshot | null>(null);
   const [recovery, setRecovery] = useState<WritingRecovery | null>(null);
   const [focusMode, setFocusMode] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("Ready to write");
   const restoring = useRef(false);
   const lastEditAt = useRef(0);
   const toolbarSelection = useRef<{ from: number; to: number } | null>(null);
@@ -185,6 +186,17 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       });
     };
   }, [editor, storageKey]);
+
+  useEffect(() => {
+    const form = editor?.view.dom.closest<HTMLFormElement>("form");
+    if (!form) return;
+    const announceSubmission = (event: SubmitEvent) => {
+      const submitter = event.submitter;
+      setSaveStatus(submitter instanceof HTMLButtonElement && submitter.value === "publish" ? "Publishing…" : submitter instanceof HTMLButtonElement && submitter.value === "schedule" ? "Scheduling…" : "Saving draft…");
+    };
+    form.addEventListener("submit", announceSubmission);
+    return () => form.removeEventListener("submit", announceSubmission);
+  }, [editor]);
 
   useEffect(() => {
     if (recoveryKey !== "new") return;
@@ -322,9 +334,9 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   };
 
   const toolSymbols: Record<string, string> = { Bold: "B", Italic: "I", Underline: "U", Strike: "S̶", Superscript: "x²", Subscript: "x₂", "Align left": "≡", Centre: "≡", "Align right": "≡", Justify: "☷", Undo: "↶", Redo: "↷", "Decrease font size": "A−", "Increase font size": "A+", "Reset font size": "A", "Indent less": "⇤", "Indent more": "⇥", Quote: "❞", Bullets: "•", "Numbered list": "1.", Highlight: "▰" };
-  const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}><span aria-hidden="true">{toolSymbols[label] ?? label}</span></button>;
+  const button = (label: string, active: boolean, action: () => void, shortcut?: string) => { const symbol = toolSymbols[label] ?? label; return <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={`${symbol} ${label}`} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}><span aria-hidden="true">{symbol}</span></button>; };
   return <div className={`field writing-studio${focusMode ? " is-focus-mode" : ""}`}><label id="writing-label" className="sr-only">Writing</label>
-    <div className="writing-actionbar"><Link className="writing-back" href="/admin/poems" aria-label="Back to poems">← <span>Back</span></Link><span className="writing-save-state" role="status">{recovery ? "Recovery available" : "Draft recovery on"}</span><span className="writing-action-spacer" /><a className="button secondary writing-action writing-action-preview" href="#writing-preview-controls">Preview</a><button className="button secondary writing-action writing-action-focus" type="button" aria-pressed={focusMode} onClick={() => { const next = !focusMode; setFocusMode(next); if (next && document.documentElement.requestFullscreen) void document.documentElement.requestFullscreen().catch(() => undefined); else if (!next && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); }}>{focusMode ? "Exit focus" : "Focus mode"}</button><button className="button secondary writing-action writing-action-draft" type="submit" form={formId} name="intent" value="draft">Save draft</button><button className="button writing-action writing-action-publish" type="submit" form={formId} name="intent" value="publish">Publish</button></div>
+    <div className="writing-actionbar"><Link className="writing-back" href="/admin/poems" aria-label="Back to poems">← <span>Back</span></Link><span className="writing-save-state" role="status" aria-live="polite">{recovery ? "Recovery available" : saveStatus}</span><span className="writing-action-spacer" /><a className="button secondary writing-action writing-action-preview" href="#writing-preview-controls">Preview</a><button className="button secondary writing-action writing-action-focus" type="button" aria-pressed={focusMode} onClick={() => { const next = !focusMode; setFocusMode(next); if (next && document.documentElement.requestFullscreen) void document.documentElement.requestFullscreen().catch(() => undefined); else if (!next && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); }}>{focusMode ? "Exit focus" : "Focus mode"}</button><button className="button secondary writing-action writing-action-draft" type="submit" form={formId} name="intent" value="draft">Save draft</button><button className="button writing-action writing-action-publish" type="submit" form={formId} name="intent" value="publish">Publish</button></div>
     {recovery ? <section className="writing-recovery" role="group" aria-label="Local writing recovery"><div><strong>Unsubmitted writing is available in this tab.</strong><span>Saved locally in this browser tab {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(recovery.savedAt))}. It has not been sent to the server.</span></div><button className="button secondary" type="button" onClick={restoreLocalWriting}>Restore writing</button><button className="text-link" type="button" onClick={() => { try { sessionStorage.removeItem(storageKey); } catch { /* No-op. */ } setRecovery(null); }}>Discard recovery</button></section> : <p className="writing-recovery-hint">Unsubmitted writing is recovered from this browser tab for up to seven days.</p>}
     <button className="writing-mobile-toolbar-toggle" type="button" aria-controls="writing-toolbar" aria-expanded={mobileToolsOpen} onClick={() => setMobileToolsOpen((open) => !open)}>{mobileToolsOpen ? "Close formatting tools" : "Formatting tools"}<span aria-hidden="true">{mobileToolsOpen ? "−" : "+"}</span></button>
     <div ref={toolbarRef} id="writing-toolbar" className={`writing-toolbar${mobileToolsOpen ? " is-open" : ""}`} role="toolbar" aria-label="Writing format">

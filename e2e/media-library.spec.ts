@@ -79,7 +79,9 @@ test("admin image uploads are validated and private media stays private", async 
   await page.goto("/admin/poems/new");
   const writingSuffix = Date.now();
   await page.getByLabel("Title", { exact: true }).fill("E2E media writing " + writingSuffix);
+  await page.getByText("Details", { exact: true }).click();
   await page.getByLabel("Web address").fill("e2e-media-writing-" + writingSuffix);
+  await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByLabel("Image from media library").selectOption({ label: name + " · public" });
   await page.getByRole("button", { name: "Insert image" }).click();
   await expect(page.locator(".writing-studio-content figure[data-poem-image]")).toBeVisible();

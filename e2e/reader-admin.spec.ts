@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { mkdir } from "node:fs/promises";
 import * as OTPAuth from "otpauth";
 import { parseRichDocument } from "@/lib/rich-content";
@@ -273,6 +274,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.getByRole("status")).toContainText("saved");
   }
   const overrideSlug = `test-poem-protection-${test.info().project.name}`;
+  const testDb = new PrismaClient();
+  await testDb.poem.update({ where: { slug: overrideSlug }, data: { protectionOverride: Prisma.DbNull } });
+  await testDb.$disconnect();
   await page.goto("/admin/poems");
   await page.getByRole("link", { name: `Synthetic protection fixture ${test.info().project.name}` }).click();
   await page.getByRole("link", { name: "Edit" }).click();
@@ -303,7 +307,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.getByRole("img", { name: "Watermark preview: disabled" })).toBeVisible();
     await page.getByLabel("Show the site watermark").check();
     await page.getByRole("button", { name: "Save poem protection" }).click();
-    await expect(page.getByRole("status")).toContainText("saved");
+    await expect(page.locator(".notice[role=status]")).toContainText("Poem protection settings saved");
     await page.goto(`/poems/${overrideSlug}`);
     await expect(page.locator(".watermark-tile")).toContainText("© Simran · one poem");
     await expect(page.locator(".watermark-tile")).toHaveAttribute("style", /opacity:\s*0\.11/);
@@ -320,7 +324,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByRole("link", { name: "Edit" }).click();
     await page.getByLabel("Enable protection").uncheck();
     await page.getByRole("button", { name: "Save poem protection" }).click();
-    await expect(page.getByRole("status")).toContainText("saved");
+    await expect(page.locator(".notice[role=status]")).toContainText("Poem protection settings saved");
     await page.goto(`/poems/${overrideSlug}`);
     await expect(page.locator(".protected-writing")).not.toHaveClass(/is-unselectable/);
     await expect(page.locator(".is-print-restricted")).toHaveCount(0);
@@ -330,7 +334,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.getByLabel("Poem protection")).toHaveValue("custom");
     await page.getByLabel("Poem protection").selectOption("inherit");
     await page.getByRole("button", { name: "Save poem protection" }).click();
-    await expect(page.getByRole("status")).toContainText("saved");
+    await expect(page.locator(".notice[role=status]")).toContainText("Poem protection settings saved");
   } else {
     await expect(page.getByLabel("Enable protection")).toBeChecked();
   }

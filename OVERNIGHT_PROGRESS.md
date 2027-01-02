@@ -13,6 +13,8 @@
 | Isolated migration/browser/runtime tests | TODO | Local database and Docker API unavailable; CI owns these gates |
 | Push, exact CI, production release | TODO | Source review/commit/push pending; production is unchanged until successful CI and owner-run release |
 
+CI `53268615375` passed install, migration and duplicate-slug merge tests, lint/typecheck/unit/audit/build, then caught three UI/E2E issues: visible font glyphs were omitted from accessible names; new/edit Details and Insert panels are collapsed; and the protection test reused its prior custom fixture after a retry. Fixed visible-name inclusion, updated the test to open both panels and reset only its synthetic row, and targeted the protection success notice. Fresh exact-revision CI is pending.
+
 ## Active checkpoint — 2027-01-02 (source-only)
 
 - [TESTED — LOCAL] Added saved manuscript preface, acknowledgements, and custom copyright notice across an additive `BookProject` migration, create/edit/duplicate forms, private preview, and plain text/Markdown/EPUB/DOCX/PDF exports. Export tests cover Unicode, XHTML escaping, and front-matter presence. Local lint, typecheck, 132 unit tests, Prisma validate/generate, optimized build, dependency audit, shell syntax, and repository secret scan pass. Exact GitHub Actions migration/browser/runtime-image verification is pending.
