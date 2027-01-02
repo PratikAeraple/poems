@@ -6,7 +6,7 @@ A public access/correction/deletion request workflow and private administrator r
 
 ## Current source checkpoint — 2027-01-02
 
-Readers now have an authenticated no-store JSON account export for account metadata, currently public saved poems, and only explicitly linked consented analytics. It omits password/session/token secrets and unrelated visitors, and returns an explicit over-limit response rather than silently truncating. A separate public privacy-request form now enters an admin-only, audited access/correction/deletion review queue; the server requires identity review and verification before marking completion, and completed/declined requests are removed after 180 days. Account export and request browser tests are in the current source suite; exact CI is pending.
+Readers now have an authenticated no-store JSON account export for account metadata, currently public saved poems, and only explicitly linked consented analytics. It omits password/session/token secrets and unrelated visitors, and returns an explicit over-limit response rather than silently truncating. A separate public privacy-request form now enters an admin-only, audited access/correction/deletion review queue; the server requires identity review and verification before marking completion, and completed/declined requests are removed after 180 days. Account export and request browser tests include a duplicate-submission throttle check; exact CI is pending.
 
 ## Current source checkpoint — 2027-01-02
 

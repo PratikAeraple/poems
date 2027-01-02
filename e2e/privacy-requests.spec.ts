@@ -13,6 +13,11 @@ test("privacy requests stay private and cannot be completed before identity veri
   await page.getByLabel("What should we review?").fill(details);
   await page.getByRole("button", { name: "Submit privacy request" }).click();
   await expect(page.getByRole("status")).toContainText("submitted for private review");
+  const duplicateStatus = await page.evaluate(async (requestDetails) => {
+    const response = await fetch("/api/privacy-requests", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ name: "Synthetic reader", email: "reader@example.invalid", kind: "ACCESS", details: requestDetails }) });
+    return response.status;
+  }, details);
+  expect(duplicateStatus).toBe(429);
 
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("test-owner@example.invalid");

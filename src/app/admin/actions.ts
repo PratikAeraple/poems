@@ -581,6 +581,7 @@ export async function setPrivacyRequestStatusAction(formData: FormData) {
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !status.success) redirect("/admin/privacy-requests?error=invalid");
 
   const result = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "PrivacyRequest" WHERE "id" = ${id} FOR UPDATE`;
     const request = await tx.privacyRequest.findUnique({ where: { id }, select: { id: true, status: true } });
     if (!request) return "missing" as const;
     if (!privacyRequestTransitionAllowed(request.status, status.data)) return request.status === "COMPLETED" || request.status === "DECLINED" ? "closed" as const : status.data === "COMPLETED" || status.data === "IDENTITY_VERIFIED" ? "verify-first" as const : "invalid-transition" as const;
