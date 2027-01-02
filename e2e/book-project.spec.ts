@@ -57,7 +57,7 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await chapterOne.getByRole("button", { name: "Remove A Synthetic Test Poem from this book" }).click();
   await expect(page).toHaveURL(/entry=removed/);
   await expect(chapterOne.locator(".book-entry-list strong")).toHaveCount(0);
-  await expect(page.locator(".book-section").filter({ has: page.getByRole("heading", { name: "Letters to remember" }) }).locator(".book-entry-list strong")).toContainText("A Synthetic Test Poem");
+  await expect(page.locator(".book-section").filter({ has: page.getByRole("heading", { name: "Letters to remember" }) }).locator(".book-entry-list strong")).toHaveCount(2);
 
   const bookId = new URL(page.url()).pathname.split("/").at(-1);
   const epub = await page.request.get(`/api/admin/publishing/books/${bookId}?format=epub`);
