@@ -31,8 +31,10 @@ async function main() {
     });
   }
   const category = await db.category.upsert({ where: { slug: "synthetic-test-category" }, update: { isVisible: true }, create: { title: "Synthetic Test Category", slug: "synthetic-test-category", description: "An isolated browser fixture." } });
+  const categoryCollection = await db.collection.upsert({ where: { slug: category.slug }, update: { isVisible: category.isVisible }, create: { title: category.title, slug: category.slug, description: category.description, isVisible: category.isVisible, sortOrder: 20 } });
   const tag = await db.tag.upsert({ where: { slug: "synthetic-test-tag" }, update: {}, create: { title: "Synthetic Test Tag", slug: "synthetic-test-tag" } });
   await db.poemCategory.upsert({ where: { poemId_categoryId: { poemId: poem.id, categoryId: category.id } }, update: {}, create: { poemId: poem.id, categoryId: category.id } });
+  await db.poemCollection.upsert({ where: { poemId_collectionId: { poemId: poem.id, collectionId: categoryCollection.id } }, update: {}, create: { poemId: poem.id, collectionId: categoryCollection.id, sortOrder: 1 } });
   await db.poemTag.upsert({ where: { poemId_tagId: { poemId: poem.id, tagId: tag.id } }, update: {}, create: { poemId: poem.id, tagId: tag.id } });
   const collection = await db.collection.upsert({ where: { slug: "synthetic-test-collection" }, update: { isVisible: true, description: "A collection for isolated browser checks." }, create: { title: "A Synthetic Test Collection", slug: "synthetic-test-collection", description: "A collection for isolated browser checks.", isVisible: true } });
   await db.poemCollection.upsert({ where: { poemId_collectionId: { poemId: poem.id, collectionId: collection.id } }, update: { sortOrder: 0 }, create: { poemId: poem.id, collectionId: collection.id, sortOrder: 0 } });

@@ -19,24 +19,10 @@ test("reader comments require review and an administrator can approve one", asyn
   await expect(page.locator(".comment-success")).toContainText("waiting for review");
   await expect(page.locator(".poem-comment-list")).not.toContainText(body);
 
-  const publicNote = `Public guestbook note ${suffix}`;
-  const privateNote = `Private guestbook note ${suffix}`;
   await page.goto("/guestbook");
-  await page.getByLabel("Display name").fill(name);
-  await page.getByLabel("Favourite poem (optional)").fill("A synthetic poem");
-  await page.getByLabel("Message").fill(publicNote);
-  await page.getByRole("button", { name: "Sign the guestbook" }).click();
-  await expect(page.locator(".comment-success")).toContainText("waiting for review");
-  await expect(page.locator(".guestbook-entries")).not.toContainText(publicNote);
-
-  await page.context().clearCookies({ name: "poems-guestbook-browser" });
-  await page.getByLabel("Display name").fill(name);
-  await page.getByLabel("Favourite poem (optional)").fill("");
-  await page.getByLabel("Message").fill(privateNote);
-  await page.getByLabel("Who can read this?").selectOption("PRIVATE");
-  await page.getByRole("button", { name: "Sign the guestbook" }).click();
-  await expect(page.locator(".comment-success")).toContainText("waiting for review");
-  await expect(page.locator(".guestbook-entries")).not.toContainText(privateNote);
+  await expect(page).toHaveURL(/\/about$/);
+  const removedGuestbookApi = await page.request.post("/api/guestbook", { data: { name: "Synthetic", body: "not retained" } });
+  expect(removedGuestbookApi.status()).toBe(404);
 
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill("test-owner@example.invalid");
@@ -104,20 +90,5 @@ test("reader comments require review and an administrator can approve one", asyn
   await expect(page.locator(".poem-comment-list")).not.toContainText(body);
   await expect(page.locator(".poem-comment-list")).not.toContainText(reply);
   await page.goto("/admin/guestbook?status=PENDING");
-  const publicItem = page.locator(".comment-moderation-item").filter({ hasText: publicNote });
-  await expect(publicItem).toBeVisible();
-  await expect(publicItem).toContainText("public");
-  await publicItem.getByRole("button", { name: "Approve" }).click();
-  await expect(page).toHaveURL(/updated=1/);
-  await page.goto("/guestbook");
-  await expect(page.locator(".guestbook-entries")).toContainText(publicNote);
-  await expect(page.locator(".guestbook-entries")).toContainText("A synthetic poem");
-  await page.goto("/admin/guestbook?status=PENDING");
-  const privateItem = page.locator(".comment-moderation-item").filter({ hasText: privateNote });
-  await expect(privateItem).toBeVisible();
-  await expect(privateItem).toContainText("private");
-  await privateItem.getByRole("button", { name: "Approve" }).click();
-  await expect(page).toHaveURL(/updated=1/);
-  await page.goto("/guestbook");
-  await expect(page.locator(".guestbook-entries")).not.toContainText(privateNote);
+  await expect(page).toHaveURL(/\/admin\/messages$/);
 });

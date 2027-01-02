@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import Link from "next/link";
 import { Extension, Node, type Editor } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -79,13 +80,15 @@ function ActiveWritingDuration({ lastEditAt }: { lastEditAt: { current: number }
   return <span>Active writing this session · {formatWritingDuration(seconds)}</span>;
 }
 
-export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran", recoveryKey = "new", mediaAssets = [] }: { initialText?: string; initialDocument?: unknown; authorName?: string; recoveryKey?: string; mediaAssets?: WritingMediaChoice[] }) {
+export function WritingEditor({ initialText = "", initialDocument, authorName = "Simran", recoveryKey = "new", mediaAssets = [], formId = "poem-writing-form" }: { initialText?: string; initialDocument?: unknown; authorName?: string; recoveryKey?: string; mediaAssets?: WritingMediaChoice[]; formId?: string }) {
   const initial = useMemo(() => parseRichDocument(initialDocument) ?? legacyTextToRich(initialText), [initialDocument, initialText]);
   const initialStats = writingStats(plainTextFromRich(initial));
   const [stats, setStats] = useState(initialStats);
   const [findOpen, setFindOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [selectedMediaId, setSelectedMediaId] = useState("");
+  const [fontQuery, setFontQuery] = useState("Georgia");
+  const [fontPickerOpen, setFontPickerOpen] = useState(false);
   const [linkHref, setLinkHref] = useState("");
   const [linkMessage, setLinkMessage] = useState("");
   const [previewMode, setPreviewMode] = useState<"off" | "desktop" | "phone">("off");
@@ -94,6 +97,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const [previewLanguage, setPreviewLanguage] = useState("en");
   const [formatSnapshot, setFormatSnapshot] = useState<FormatSnapshot | null>(null);
   const [recovery, setRecovery] = useState<WritingRecovery | null>(null);
+  const [focusMode, setFocusMode] = useState(false);
   const restoring = useRef(false);
   const lastEditAt = useRef(0);
   const toolbarSelection = useRef<{ from: number; to: number } | null>(null);
@@ -126,7 +130,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       const opened = event.target;
       if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
       toolbar.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((menu) => {
-        if (menu !== opened) menu.open = false;
+        if (menu !== opened && !(menu instanceof HTMLElement && opened instanceof HTMLElement && menu.contains(opened))) menu.open = false;
       });
     };
     toolbar.addEventListener("toggle", closeOtherMenus, true);
@@ -135,7 +139,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
   const closeOtherToolbarMenus = (event: MouseEvent<HTMLElement>) => {
     const selected = event.currentTarget.closest("details");
     toolbarRef.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((menu) => {
-      if (menu !== selected) menu.open = false;
+      if (menu !== selected && !(selected instanceof HTMLElement && menu.contains(selected))) menu.open = false;
     });
   };
 
@@ -181,6 +185,31 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       });
     };
   }, [editor, storageKey]);
+
+  useEffect(() => {
+    if (recoveryKey !== "new") return;
+    const form = editor?.view.dom.closest("form");
+    const title = form?.querySelector<HTMLInputElement>('input[name="title"]');
+    const slug = form?.querySelector<HTMLInputElement>('input[name="slug"]');
+    if (!title || !slug) return;
+    let previousAutomatic = "";
+    const updateSlug = () => {
+      const generated = title.value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120).replace(/-$/g, "");
+      if (generated && (!slug.value || slug.value === previousAutomatic)) {
+        slug.value = generated;
+        previousAutomatic = generated;
+        slug.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+    title.addEventListener("input", updateSlug);
+    return () => title.removeEventListener("input", updateSlug);
+  }, [editor, recoveryKey]);
+
+  useEffect(() => {
+    const syncFocusMode = () => { if (!document.fullscreenElement) setFocusMode(false); };
+    document.addEventListener("fullscreenchange", syncFocusMode);
+    return () => document.removeEventListener("fullscreenchange", syncFocusMode);
+  }, []);
 
   const toggle = (action: (() => void) | undefined) => { if (action) { action(); editor?.view.focus(); } };
   const rememberToolbarSelection = () => { if (editor) toolbarSelection.current = { from: editor.state.selection.from, to: editor.state.selection.to }; };
@@ -292,13 +321,15 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
     restoring.current = false;
   };
 
-  const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}>{label}</button>;
-  return <div className="field writing-studio"><label id="writing-label">Writing</label>
+  const toolSymbols: Record<string, string> = { Bold: "B", Italic: "I", Underline: "U", Strike: "S̶", Superscript: "x²", Subscript: "x₂", "Align left": "≡", Centre: "≡", "Align right": "≡", Justify: "☷", Undo: "↶", Redo: "↷", "Decrease font size": "A−", "Increase font size": "A+", "Reset font size": "A", "Indent less": "⇤", "Indent more": "⇥", Quote: "❞", Bullets: "•", "Numbered list": "1.", Highlight: "▰" };
+  const button = (label: string, active: boolean, action: () => void, shortcut?: string) => <button className={`writing-tool${active ? " is-active" : ""}`} type="button" title={`${label}${shortcut ? ` (${shortcut})` : ""}`} aria-label={label} aria-pressed={active} onMouseDown={(event) => event.preventDefault()} onClick={() => toggle(action)}><span aria-hidden="true">{toolSymbols[label] ?? label}</span></button>;
+  return <div className={`field writing-studio${focusMode ? " is-focus-mode" : ""}`}><label id="writing-label" className="sr-only">Writing</label>
+    <div className="writing-actionbar"><Link className="writing-back" href="/admin/poems" aria-label="Back to poems">← <span>Back</span></Link><span className="writing-save-state" role="status">{recovery ? "Recovery available" : "Draft recovery on"}</span><span className="writing-action-spacer" /><a className="button secondary writing-action writing-action-preview" href="#writing-preview-controls">Preview</a><button className="button secondary writing-action writing-action-focus" type="button" aria-pressed={focusMode} onClick={() => { const next = !focusMode; setFocusMode(next); if (next && document.documentElement.requestFullscreen) void document.documentElement.requestFullscreen().catch(() => undefined); else if (!next && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); }}>{focusMode ? "Exit focus" : "Focus mode"}</button><button className="button secondary writing-action writing-action-draft" type="submit" form={formId} name="intent" value="draft">Save draft</button><button className="button writing-action writing-action-publish" type="submit" form={formId} name="intent" value="publish">Publish</button></div>
     {recovery ? <section className="writing-recovery" role="group" aria-label="Local writing recovery"><div><strong>Unsubmitted writing is available in this tab.</strong><span>Saved locally in this browser tab {new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(recovery.savedAt))}. It has not been sent to the server.</span></div><button className="button secondary" type="button" onClick={restoreLocalWriting}>Restore writing</button><button className="text-link" type="button" onClick={() => { try { sessionStorage.removeItem(storageKey); } catch { /* No-op. */ } setRecovery(null); }}>Discard recovery</button></section> : <p className="writing-recovery-hint">Unsubmitted writing is recovered from this browser tab for up to seven days.</p>}
     <button className="writing-mobile-toolbar-toggle" type="button" aria-controls="writing-toolbar" aria-expanded={mobileToolsOpen} onClick={() => setMobileToolsOpen((open) => !open)}>{mobileToolsOpen ? "Close formatting tools" : "Formatting tools"}<span aria-hidden="true">{mobileToolsOpen ? "−" : "+"}</span></button>
     <div ref={toolbarRef} id="writing-toolbar" className={`writing-toolbar${mobileToolsOpen ? " is-open" : ""}`} role="toolbar" aria-label="Writing format">
       <div className="writing-tools-group" aria-label="Text style">
-        <select aria-label="Font family" value={editor.getAttributes("textStyle").fontFamily ?? "Georgia"} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (chain) chain.setFontFamily(event.target.value).run(); }}>{fonts.map((font) => <option key={font} value={font} style={{ fontFamily: `${font}, serif` }}>{font}</option>)}</select>
+        <div className="writing-font-picker-wrap"><input className="writing-font-picker" aria-label="Search fonts" role="combobox" aria-expanded={fontPickerOpen} aria-controls="writing-font-options" autoComplete="off" value={fontQuery} onFocus={() => { rememberToolbarSelection(); setFontPickerOpen(true); }} onMouseDown={rememberToolbarSelection} onChange={(event) => { setFontQuery(event.target.value); setFontPickerOpen(true); }} onKeyDown={(event) => { if (event.key === "Escape") setFontPickerOpen(false); if (event.key === "Enter" && fonts.includes(fontQuery)) { event.preventDefault(); selectedEditorChain()?.setFontFamily(fontQuery).run(); setFontPickerOpen(false); } }} /><button className="writing-font-picker-caret" type="button" aria-label="Show font choices" aria-expanded={fontPickerOpen} onMouseDown={(event) => event.preventDefault()} onClick={() => setFontPickerOpen((open) => !open)}>⌄</button>{fontPickerOpen ? <div className="writing-font-picker-menu" id="writing-font-options" role="listbox" aria-label="Available fonts">{fonts.filter((font) => font.toLowerCase().includes(fontQuery.toLowerCase())).map((font) => <button type="button" role="option" aria-selected={font === (editor.getAttributes("textStyle").fontFamily ?? "Georgia")} key={font} style={{ fontFamily: `${font}, Georgia, serif` }} onMouseDown={(event) => { event.preventDefault(); rememberToolbarSelection(); }} onClick={() => { selectedEditorChain()?.setFontFamily(font).run(); setFontQuery(font); setFontPickerOpen(false); }}>{font}</button>)}{!fonts.some((font) => font.toLowerCase().includes(fontQuery.toLowerCase())) ? <p>No matching fonts.</p> : null}</div> : null}</div>
         <select aria-label="Paragraph style" value={[1, 2, 3, 4, 5, 6].find((level) => editor.isActive("heading", { level }))?.toString() ?? "p"} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (chain) (event.target.value === "p" ? chain.setParagraph() : chain.toggleHeading({ level: Number(event.target.value) as 1 | 2 | 3 | 4 | 5 | 6 })).run(); }}><option value="p">Paragraph</option>{[1, 2, 3, 4, 5, 6].map((level) => <option key={level} value={String(level)}>{level === 1 ? "Title · H1" : `Heading ${level}`}</option>)}</select>
         <select aria-label="Font size preset" value={editor.getAttributes("textStyle").fontSize ?? ""} onFocus={rememberToolbarSelection} onMouseDown={rememberToolbarSelection} onChange={(event) => { const chain = selectedEditorChain(); if (!chain) return; if (event.target.value) chain.setMark("textStyle", { fontSize: event.target.value }).run(); else chain.setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run(); }}><option value="">Default size</option>{fontSizes.map((size) => <option key={size} value={`${size}px`}>{size} px</option>)}</select>
         <label className="writing-font-size-control">Custom size
@@ -308,6 +339,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         {button("Increase font size", false, () => { const size = adjustEditorFontSize(editor.getAttributes("textStyle").fontSize, 1); selectedEditorChain()?.setMark("textStyle", { fontSize: `${size}px` }).run(); })}
         {button("Reset font size", false, () => { selectedEditorChain()?.setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run(); })}
       </div>
+      <details className="writing-advanced-tools"><summary>Format · Insert · More</summary><div className="writing-advanced-body">
       <div className="writing-tools-group" aria-label="Formatting">
         {button("Copy formatting", false, copyFormatting)}
         <button className="writing-tool" type="button" title="Apply format" aria-label="Apply format" disabled={!formatSnapshot} onMouseDown={(event) => event.preventDefault()} onClick={applyFormatting}>Apply format</button>
@@ -345,7 +377,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         {button("Title case selection", false, () => transformSelection("title"))}
         <button className="writing-tool" type="button" aria-expanded={findOpen} onClick={() => { setFindOpen((open) => !open); setMobileToolsOpen(false); }}>Find and replace</button>
       </div>
-      <div className="writing-tools-group" aria-label="Table tools">
+      <div className="writing-tools-group" aria-label="Table tools" hidden={!activeTableRows}>
         <button className="writing-tool" type="button" title="Insert a two-column table with a header row" onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run()}>Insert table</button>
         <button className="writing-tool" type="button" disabled={!activeTableRows || activeTableRows >= 30} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().addRowAfter().run()}>Add table row</button>
         <button className="writing-tool" type="button" disabled={!activeTableColumns || activeTableColumns >= 8} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().addColumnAfter().run()}>Add table column</button>
@@ -357,12 +389,13 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       <details className="writing-tools-group writing-insert-menu"><summary onClick={closeOtherToolbarMenus}>Special characters</summary><div role="group" aria-label="Insert special character">{specialCharacters.map((item) => <button className="writing-tool writing-symbol" type="button" key={item.name} aria-label={`Insert ${item.name}`} title={item.name} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertContent(item.value).run()}>{item.value}</button>)}</div></details>
       <details className="writing-tools-group writing-insert-menu"><summary onClick={closeOtherToolbarMenus}>Emoji</summary><div role="group" aria-label="Insert writing emoji">{writingEmoji.map((item) => <button className="writing-tool writing-symbol" type="button" key={item.name} aria-label={`Insert ${item.name} emoji`} title={`Insert ${item.name}`} onMouseDown={(event) => event.preventDefault()} onClick={() => editor.chain().focus().insertContent(item.value).run()}>{item.value}</button>)}</div></details>
       {mediaAssets.length ? <div className="writing-tools-group writing-media-group" aria-label="Insert image"><label className="sr-only" htmlFor="writing-media-choice">Image from media library</label><select id="writing-media-choice" aria-label="Image from media library" value={selectedMediaId} onChange={(event) => setSelectedMediaId(event.target.value)}><option value="">Choose a media image</option>{mediaAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}{asset.isPublic ? " · public" : " · private"}</option>)}</select><button className="writing-tool" type="button" disabled={!selectedMediaId} onClick={() => { const asset = mediaAssets.find((item) => item.id === selectedMediaId); if (!asset) return; editor.chain().focus().insertContent({ type: "poemImage", attrs: { src: `/api/media/${asset.id}`, alt: asset.altText, caption: asset.caption } }).run(); }}>Insert image</button></div> : null}
+      </div></details>
     </div>
     {findOpen ? <section className="writing-find-panel" aria-label="Find and replace in writing"><label>Find exact text<input aria-label="Find in writing" value={findText} maxLength={500} onChange={(event) => { setFindText(event.target.value); setFindMessage(""); }} /></label><label>Replace with<input aria-label="Replace writing text" value={replacementText} maxLength={500} onChange={(event) => setReplacementText(event.target.value)} /></label><div><button className="button secondary" type="button" onClick={findNext}>Find next</button><button className="button secondary" type="button" onClick={replaceCurrent}>Replace</button><button className="button secondary" type="button" onClick={replaceAll}>Replace all</button><button className="text-link" type="button" onClick={() => setFindOpen(false)}>Close</button></div><p aria-live="polite">{findMessage || "Searches exact text within each formatted text run."}</p></section> : null}
     <input type="hidden" name="contentJson" value={JSON.stringify(editor.getJSON())} readOnly />
     <textarea id="content" name="content" defaultValue={plainTextFromRich(initial)} maxLength={60_000} dir="auto" tabIndex={-1} aria-hidden="true" className="writing-plain-value" />
     <div id="writing-content" aria-labelledby="writing-label"><EditorContent editor={editor} /></div>
-    <div className="writing-preview-controls"><strong>Publishing preview</strong><div><button className="button secondary" type="button" aria-pressed={previewMode === "desktop"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "desktop" ? "off" : "desktop"); }}>Desktop</button><button className="button secondary" type="button" aria-pressed={previewMode === "phone"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "phone" ? "off" : "phone"); }}>Phone</button><button className="button secondary" type="button" aria-pressed={previewDark} onClick={() => setPreviewDark((dark) => !dark)}>{previewDark ? "Light preview" : "Dark preview"}</button></div></div>
+    <div className="writing-preview-controls" id="writing-preview-controls"><strong>Publishing preview</strong><div><button className="button secondary" type="button" aria-pressed={previewMode === "desktop"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "desktop" ? "off" : "desktop"); }}>Desktop</button><button className="button secondary" type="button" aria-pressed={previewMode === "phone"} onClick={() => { const form = editor.view.dom.closest("form"); setPreviewTitle(form?.querySelector<HTMLInputElement>('input[name="title"]')?.value || "Untitled writing"); setPreviewLanguage(form?.querySelector<HTMLSelectElement>('select[name="language"]')?.value || "en"); setPreviewMode(previewMode === "phone" ? "off" : "phone"); }}>Phone</button><button className="button secondary" type="button" aria-pressed={previewDark} onClick={() => setPreviewDark((dark) => !dark)}>{previewDark ? "Light preview" : "Dark preview"}</button></div></div>
     {previewMode !== "off" ? <section className={`writing-preview-frame${previewMode === "phone" ? " is-phone" : ""}${previewDark ? " is-dark" : ""}`} aria-label={`${previewMode} publishing preview`}><article className="writing-preview-page"><p className="eyebrow">{previewMode === "phone" ? "Phone preview" : "Desktop preview"}</p><h2>{previewTitle}</h2><p className="poem-meta">By {authorName}</p><div className="poem-text" lang={previewLanguage}><RichPoem document={editor.getJSON() as RichDocument} /></div><p className="legal-note">© {authorName}. All rights reserved.</p></article></section> : null}
     <details className="writing-outline"><summary>Document outline{outline.length ? ` · ${outline.length}` : ""}</summary>{outline.length ? <ol>{outline.map((item, index) => <li key={`${item.position}:${index}`} style={{ marginInlineStart: `${Math.max(0, item.level - 1) * 12}px` }}><button type="button" onClick={() => editor.chain().focus().setTextSelection(item.position + 1).scrollIntoView().run()}>{item.title}</button></li>)}</ol> : <p>Add a heading to create an outline.</p>}</details>
     <div className="writing-status"><span>{stats.words} words</span><span>{stats.characters} characters</span><span>{stats.stanzas} {stats.stanzas === 1 ? "stanza" : "stanzas"}</span><span>{stats.readingMinutes ? `About ${stats.readingMinutes} min reading` : "No reading time yet"}</span><ActiveWritingDuration lastEditAt={lastEditAt} /><span>Active time pauses when this tab is hidden or unchanged for 60 seconds.</span><span>Formatting is stored as structured text; original poems remain readable.</span></div>

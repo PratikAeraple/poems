@@ -17,6 +17,16 @@ A public access/correction/deletion request workflow and private administrator r
 
 # Poems project status
 
+## Current UI and taxonomy cleanup — 2027-01-02
+
+- Replaced category/tag editing taxonomy with Collections for new and edited poems. The additive migration copies category metadata and poem links into matching/new collections, retains all historical category records and links, preserves existing destination titles/order on slug collisions, and makes a merged destination hidden if either source was hidden. A guarded synthetic `poems_test` migration test covers collision and new-slug paths; CI runs it after migrations.
+- Removed Tags, Guestbook, and Saved from navigation, public poem controls, sitemap, live admin queues, server actions, and obsolete submission/favourites APIs. Historical guestbook, tag/category and saved-reader database records remain untouched. Old URLs redirect to supported destinations; category URLs resolve to same-slug collections.
+- `/poems` is a reading-focused archive. Search and advanced filters live at `/search` with reset, sorting, counts, Toronto-year filtering, and pagination.
+- New/edit writing now uses an inline manuscript title and canvas, collapsible details, compact sticky actions, searchable font previews, visible common typography controls, grouped advanced tools, contextual table controls, and fullscreen focus mode. Existing structured content, local recovery, revisions/conflict detection, Unicode/RTL, collection selection, and safe rendering remain in place.
+- Responsive rules and Playwright coverage include 320–3840px and desktop writing at 1366×768. Automated screenshots are configured for public/admin/editor views in CI; visual review for this exact revision remains pending isolated browser CI. No physical-device claim is made.
+- Local verification: lint, typecheck, 132 unit tests, Prisma validation, optimized production build, dependency audit (0 high-severity vulnerabilities), shell syntax, and repository secret scan pass. Compose validation could not read `/opt/poems/config/app.env`; Docker API access is denied, so local browser/database migration and production deployment were not run. CI is the next isolated migration/browser/runtime gate.
+- Production state is unchanged and unverified for this source revision. Deploy only after exact-revision GitHub Actions succeeds, using the documented owner-run `./scripts/release.sh` flow and its verified backup/migration checks.
+
 ## Current source checkpoint — 2027-01-02
 
 Completed PWA icon and home-screen metadata for the public site: the web manifest and page metadata reference generated 192px/512px PNG icons and a 180px Apple touch icon derived from the local SVG mark, plus an editable application name and Apple capable/title tags. Added an icon regeneration script and E2E coverage for metadata, MIME types, and raster dimensions. Local lint, typecheck, 132 unit tests, production build, high-severity audit, shell syntax, and `git diff --check` pass for the icon batch; exact CI is pending. Production deployment remains owner-run.

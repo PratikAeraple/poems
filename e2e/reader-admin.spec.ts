@@ -41,33 +41,31 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("heading", { name: "Selected collections" })).toBeVisible();
   await expect(page.getByRole("link", { name: "A Synthetic Test Collection" })).toHaveAttribute("href", "/collections/synthetic-test-collection");
   const libraryYear = new Date().getFullYear();
-  await page.goto(`/poems?q=Synthetic&language=en&type=poem&category=synthetic-test-category&tag=synthetic-test-tag&year=${libraryYear}&sort=title`);
-  await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
+  await page.goto(`/search?q=Synthetic&language=en&type=poem&collection=synthetic-test-collection&year=${libraryYear}&sort=title`);
+  await expect(page.getByRole("heading", { name: "Search the library" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Results" })).toBeVisible();
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Private draft sitemap fixture" })).toHaveCount(0);
-  await page.getByLabel("Language").selectOption("");
-  await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await page.goto("/poems?q=must&tag=old-topic");
+  await expect(page.getByRole("heading", { name: "Poems & writing" })).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
   await page.goto("/categories/synthetic-test-category");
-  await expect(page.getByRole("heading", { name: "Synthetic Test Category" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page).toHaveURL(/\/collections\/synthetic-test-category$/);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/tags");
-  await expect(page.getByRole("heading", { name: "Writing by topic" })).toBeVisible();
+  await expect(page).toHaveURL(/\/poems$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-tags-390.png`, fullPage: true });
   await page.goto("/tags/synthetic-test-tag");
-  await expect(page.getByRole("heading", { name: "#Synthetic Test Tag" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page).toHaveURL(/\/poems$/);
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("heading", { name: "A Synthetic Test Poem" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Synthetic Test Category" })).toHaveAttribute("href", "/categories/synthetic-test-category");
-  await expect(page.getByRole("link", { name: "#Synthetic Test Tag" })).toHaveAttribute("href", "/poems?tag=synthetic-test-tag");
+  await expect(page.locator(".poem-taxonomy-links")).toHaveCount(0);
   const sitemap = await page.request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const sitemapXml = await sitemap.text();
   expect(sitemapXml).toContain("/poems/test-poem-synthetic");
-  expect(sitemapXml).toContain("/tags/synthetic-test-tag");
+  expect(sitemapXml).not.toContain("/tags/");
+  expect(sitemapXml).not.toContain("/categories/");
   expect(sitemapXml).not.toContain("/poems/test-poem-private-draft");
   await expect(page.getByRole("progressbar", { name: "Page reading progress" })).toBeVisible();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
@@ -98,12 +96,9 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "24px");
   await page.getByRole("button", { name: "Decrease text size" }).click();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
-  await page.getByRole("button", { name: "Save this poem" }).click();
-  await expect(page.getByRole("button", { name: "Remove from saved poems" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /save this poem|saved poems/i })).toHaveCount(0);
   await page.goto("/saved");
-  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
-  await page.getByRole("button", { name: "Remove A Synthetic Test Poem from saved poems" }).click();
-  await expect(page.getByRole("heading", { name: "Your list is quiet for now." })).toBeVisible();
+  await expect(page).toHaveURL(/\/account\/login$/);
   await page.goto("/poems/test-poem-synthetic");
   await expect(page.getByRole("button", { name: /appreciate this poem/i })).toBeVisible();
   if (test.info().project.name === "chromium") {
@@ -128,7 +123,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.locator(".mobile-menu summary").click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Search" })).toBeVisible();
   await page.locator(".mobile-menu summary").click();
-  for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
+  for (const width of [320, 375, 390, 430, 600, 768, 820, 1024, 1366, 1440, 1920, 2560, 3840]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     if (width <= 960) {
@@ -147,7 +142,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
       return { viewport, scroll: document.documentElement.scrollWidth, overflow };
     });
     expect(size.scroll, `public horizontal overflow at ${width}px: ${JSON.stringify(size.overflow)}`).toBeLessThanOrEqual(size.viewport + 1);
-    if ([390, 768, 1440, 2560].includes(width)) {
+    if ([390, 768, 1024, 1366, 1920, 3840].includes(width)) {
       await mkdir("artifacts/visual", { recursive: true });
       await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-public-${width}.png`, fullPage: true });
     }
@@ -637,10 +632,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-1440.png`, fullPage: true });
   await expect(page.locator(".admin-sidebar")).toBeVisible();
   await expect(page.locator(".mobile-admin-nav")).toBeHidden();
-  for (const width of [375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
+  for (const width of [320, 375, 390, 430, 600, 768, 820, 1024, 1366, 1440, 1920, 2560, 3840]) {
     await page.setViewportSize({ width, height: width >= 1280 ? 900 : 820 });
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-    if (width === 390) await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-390.png`, fullPage: true });
+    if ([390, 768, 1024, 1366, 1920, 3840].includes(width)) await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-admin-${width}.png`, fullPage: true });
     const size = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const scroll = document.documentElement.scrollWidth;
@@ -659,57 +654,40 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByLabel("Description").fill("A synthetic collection used in CI.");
   await page.getByRole("button", { name: "Create collection" }).click();
   await expect(page.getByRole("heading", { name: collectionName })).toBeVisible();
-  const categoryName = `A test category ${projectName}`;
-  const categorySlug = `a-test-category-${projectName}`;
   await page.goto("/admin/categories");
-  const categoryCreateForm = page.locator("section").filter({ has: page.getByRole("heading", { name: "Create a category" }) }).locator("form");
-  await categoryCreateForm.getByLabel("Name").fill(categoryName);
-  await categoryCreateForm.getByLabel("Web address").fill(categorySlug);
-  await categoryCreateForm.getByLabel("Description").fill("An isolated browser category fixture.");
-  await categoryCreateForm.getByRole("button", { name: "Create category" }).click();
-  await expect(page.getByRole("heading", { name: categoryName })).toBeVisible();
-  const categoryCard = page.getByRole("heading", { name: categoryName }).locator("xpath=../..");
-  await categoryCard.getByLabel("Description").fill("Updated category description in an isolated browser test.");
-  await categoryCard.getByRole("button", { name: "Save category" }).click();
-  await expect(page.getByRole("status").getByText("Category details saved.")).toBeVisible();
-  const tagName = `A test tag ${projectName}`;
-  const tagSlug = `a-test-tag-${projectName}`;
+  await expect(page).toHaveURL(/\/admin\/collections$/);
+  await expect(page.getByRole("heading", { name: "Collections" })).toBeVisible();
   await page.goto("/admin/tags");
-  const tagCreateForm = page.locator("section").filter({ has: page.getByRole("heading", { name: "Create a tag" }) }).locator("form");
-  await tagCreateForm.getByLabel("Name").fill(tagName);
-  await tagCreateForm.getByLabel("Web address").fill(tagSlug);
-  await tagCreateForm.getByRole("button", { name: "Create tag" }).click();
-  await expect(page.getByRole("heading", { name: tagName })).toBeVisible();
-  const tagCard = page.getByRole("heading", { name: tagName }).locator("xpath=../..");
-  await tagCard.getByLabel("Web address").fill(tagSlug + "-edited");
-  await tagCard.getByRole("button", { name: "Save tag" }).click();
-  await expect(page.getByRole("status").getByText("Tag details saved.")).toBeVisible();
-  await page.goto("/admin/categories");
-  const seededCategory = page.getByRole("heading", { name: "Synthetic Test Category" }).locator("xpath=../..");
-  if (await seededCategory.getByRole("button", { name: "Show" }).isVisible().catch(() => false)) {
-    await seededCategory.getByRole("button", { name: "Show" }).click();
-    await expect(seededCategory.getByRole("button", { name: "Hide" })).toBeVisible();
-  }
-  await seededCategory.getByRole("button", { name: "Hide" }).click();
-  await expect(seededCategory.getByRole("button", { name: "Show" })).toBeVisible();
-  const hiddenCategoryResponse = await page.request.get("/categories/synthetic-test-category");
-  const hiddenCategoryBody = await hiddenCategoryResponse.text();
-  expect(hiddenCategoryBody).not.toContain("Synthetic Test Category");
-  expect(hiddenCategoryBody).toContain("That page is not here.");
-  await seededCategory.getByRole("button", { name: "Show" }).click();
-  await expect(seededCategory.getByRole("button", { name: "Hide" })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/collections$/);
   await page.goto("/admin/poems/new");
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1440.png`, fullPage: true });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(page.getByRole("link", { name: "Back to poems" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save draft" }).first()).toBeVisible();
+  await expect(page.locator(".writing-details")).not.toHaveAttribute("open", "");
+  const manuscriptBox = await page.locator(".writing-studio-content").boundingBox();
+  expect(manuscriptBox?.height ?? 0).toBeGreaterThanOrEqual(430);
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1366x768-light.png` });
+  await page.evaluate(() => { localStorage.setItem("poems-theme", "light"); document.documentElement.dataset.theme = "light"; });
+  await page.locator(".admin-header").getByRole("button", { name: "Toggle light and dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1366x768-dark.png` });
+  await page.locator(".admin-header").getByRole("button", { name: "Toggle light and dark theme" }).click();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-390.png`, fullPage: true });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-390-light.png`, fullPage: true });
+  await page.locator(".admin-header").getByRole("button", { name: "Toggle light and dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-390-dark.png`, fullPage: true });
+  await page.locator(".admin-header").getByRole("button", { name: "Toggle light and dark theme" }).click();
   await expect(page.getByRole("button", { name: "Formatting tools" })).toBeVisible();
   await expect(page.getByRole("toolbar", { name: "Writing format" })).toBeHidden();
-  await page.getByRole("button", { name: "Formatting tools" }).click();
-  await expect(page.getByRole("toolbar", { name: "Writing format" })).toBeVisible();
+  await expect(page.getByText("Format · Insert · More")).toBeHidden();
   await page.getByLabel("Title", { exact: true }).fill(draftTitle);
+  await page.getByText("Details", { exact: true }).click();
   await page.getByLabel("Web address").fill(draftSlug);
   await page.getByLabel("Language").selectOption("pa");
+  await page.getByText("Details", { exact: true }).click();
   const editor = page.locator(".writing-studio-content");
   await editor.fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ\n\nਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ");
   await expect(page.locator(".writing-status")).toContainText("Active writing this session");
@@ -722,7 +700,9 @@ test("administrator authentication, responsive shell and draft publishing workfl
   // Verify the compact disclosure, then close it so the sticky toolbar cannot
   // cover controls farther down the mobile writing studio.
   await page.getByRole("button", { name: "Formatting tools" }).click();
+  await expect(page.getByRole("toolbar", { name: "Writing format" })).toBeVisible();
   await page.getByRole("button", { name: "Formatting tools" }).click();
+  await expect(page.getByRole("toolbar", { name: "Writing format" })).toBeHidden();
   const phonePreview = page.getByRole("button", { name: "Phone", exact: true });
   await phonePreview.scrollIntoViewIfNeeded();
   await expect(phonePreview).toBeVisible();
@@ -737,6 +717,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".writing-status")).toContainText("2 stanzas");
   await page.locator(".writing-mobile-toolbar-toggle").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Formatting tools" }).click();
+  const advancedTools = page.locator(".writing-advanced-tools");
+  if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByRole("button", { name: "Find and replace" }).click();
   await page.getByLabel("Find in writing").fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ");
   await page.getByLabel("Replace writing text").fill("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ");
@@ -750,8 +732,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await finalVerse.click();
   await finalVerse.press("End");
   await page.getByRole("button", { name: "Formatting tools" }).click();
+  if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await finalVerse.evaluate((element) => { const range = document.createRange(); range.selectNodeContents(element); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); });
-  await page.getByLabel("Font family").selectOption("Lora");
+  await page.getByLabel("Search fonts").fill("Lora");
+  await page.getByRole("option", { name: "Lora" }).click();
   await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-family:\s*Lora/);
   await page.getByLabel("Font size preset").selectOption("24px");
   await expect(editor.locator("p span").last()).toHaveAttribute("style", /font-size:\s*24px/);
@@ -802,6 +786,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   // The writing tools are intentionally collapsed on mobile. Reopen the
   // disclosure before testing the table, special-character, and emoji tools.
   await page.getByRole("button", { name: "Formatting tools" }).click();
+  if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByRole("button", { name: "Insert table" }).click();
   await expect(editor.locator("table")).toHaveCount(1);
   await expect(editor.locator("table tr")).toHaveCount(2);
@@ -829,9 +814,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
+  await page.getByText("Details", { exact: true }).click();
   await page.getByLabel(collectionName).check();
-  await page.getByLabel(categoryName).check();
-  await page.getByLabel(tagName).check();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
   await expect(page.getByLabel("Web address")).toHaveValue(draftSlug);
   const submittedDocument = JSON.parse(await page.locator('input[name="contentJson"]').inputValue()) as unknown;
@@ -846,8 +830,6 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
   await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
   await page.getByRole("link", { name: "Edit" }).click();
-  await expect(page.getByLabel(categoryName)).toBeChecked();
-  await expect(page.getByLabel(tagName)).toBeChecked();
   await page.getByRole("link", { name: "Cancel" }).click();
   await expect(page.locator(".admin-page-title .eyebrow")).toContainText("draft");
   const draftUrl = page.url();

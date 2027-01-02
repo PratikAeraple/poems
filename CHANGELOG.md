@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — 2027-01-02 (UI and feature cleanup)
+
+- Reshape new/edit writing around an inline manuscript canvas and compact sticky actions, with searchable font previews, grouped advanced formatting, selection preservation, contextual table controls, and fullscreen focus mode.
+- Move poem search and advanced filters to `/search`; keep `/poems` as a clean reading archive.
+- Merge legacy categories into Collections through an additive, collision-safe data migration that preserves historical category/link rows; redirect old category URLs to matching collections.
+- Remove Tags, Guestbook, and Saved from public/admin navigation, sitemap, controls, server actions, and submission APIs while retaining historical database records.
+- Add a guarded migration regression fixture and responsive browser coverage through 3840px.
+
 ## Unreleased — 2027-01-02
 
 - Complete PWA icon metadata with local 192px/512px install icons and a 180px Apple touch icon, a reproducible generation script, and browser regression coverage.

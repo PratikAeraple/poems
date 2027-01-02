@@ -41,6 +41,7 @@ jobs:
       - run: npm run security:scan
       - run: npm run test:unit
       - run: npx prisma migrate deploy
+      - run: npx tsx scripts/test-category-collection-migration.ts
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit

@@ -1,5 +1,18 @@
 # Overnight development progress — Words by Simran
 
+## Final UI and taxonomy cleanup — 2027-01-02
+
+| Requirement | Status | Evidence / remaining |
+|---|---|---|
+| Collections-only taxonomy and additive category merge | IMPLEMENTED | SQL migration preserves source records/relations and tests duplicate/new slugs in isolated CI |
+| Remove Tags, Guestbook, Saved from active product surfaces | IMPLEMENTED | Navigation, forms, controls, live actions, APIs and sitemap cleaned; historical records retained |
+| Clean `/poems`, advanced `/search` | IMPLEMENTED | Filter/reset/sort/count/year/pagination source added |
+| Writing studio redesign | IMPLEMENTED | Manuscript canvas, compact action bar, searchable font preview, advanced groups, table context, focus mode |
+| Responsive test matrix and screenshots | IMPLEMENTED | Playwright viewports 320–3840px; screenshot artifacts include public/admin/editor. Exact-revision visual review pending CI |
+| Local checks | TESTED | lint, typecheck, 132 unit tests, Prisma validation, build, audit, shell syntax, secret scan |
+| Isolated migration/browser/runtime tests | TODO | Local database and Docker API unavailable; CI owns these gates |
+| Push, exact CI, production release | TODO | Source review/commit/push pending; production is unchanged until successful CI and owner-run release |
+
 ## Active checkpoint — 2027-01-02 (source-only)
 
 - [TESTED — LOCAL] Added saved manuscript preface, acknowledgements, and custom copyright notice across an additive `BookProject` migration, create/edit/duplicate forms, private preview, and plain text/Markdown/EPUB/DOCX/PDF exports. Export tests cover Unicode, XHTML escaping, and front-matter presence. Local lint, typecheck, 132 unit tests, Prisma validate/generate, optimized build, dependency audit, shell syntax, and repository secret scan pass. Exact GitHub Actions migration/browser/runtime-image verification is pending.

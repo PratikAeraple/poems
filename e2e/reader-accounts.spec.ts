@@ -5,13 +5,13 @@ import { PrismaClient } from "@prisma/client";
 import sharp from "sharp";
 import { hashToken } from "@/lib/crypto";
 
-test("reader account login, saved favourites, logout, and email-disabled signup stay private", async ({ page }) => {
+test("reader account login, profile, logout, and email-disabled signup stay private", async ({ page }) => {
   await page.goto("/");
   const origin = new URL(page.url()).origin;
   const crossOrigin = await page.request.post("/api/readers/login", { headers: { origin: "https://attacker.invalid" }, data: { email: "reader-test@example.invalid", password: "test-reader-password-123!" } });
   expect(crossOrigin.status()).toBe(403);
-  const anonymousSave = await page.request.post("/api/readers/favourites/test-poem-synthetic", { headers: { origin } });
-  expect(anonymousSave.status()).toBe(401);
+  const removedSaveApi = await page.request.post("/api/readers/favourites/test-poem-synthetic", { headers: { origin } });
+  expect(removedSaveApi.status()).toBe(404);
   expect((await page.request.get("/api/readers/me/avatar")).status()).toBe(401);
   expect((await page.request.get("/api/readers/me/export")).status()).toBe(401);
   expect((await page.request.post("/api/readers/me/avatar", { headers: { origin: "https://attacker.invalid" }, multipart: { file: { name: "avatar.png", mimeType: "image/png", buffer: Buffer.from("not-an-image") } } })).status()).toBe(403);
@@ -99,20 +99,15 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await page.getByRole("button", { name: "Remove photo" }).click();
   await expect(page.locator(".reader-avatar-controls [role=status]")).toContainText("Profile photo removed");
   await expect(page.locator(".reader-avatar-preview")).toHaveCount(0);
-  await page.goto("/poems/test-poem-synthetic");
-  const favouriteButton = page.locator(".reader-favourite-control button");
-  if (await favouriteButton.getAttribute("aria-pressed") === "true") await favouriteButton.click();
-  await favouriteButton.click();
-  await expect(page.getByRole("button", { name: "Remove from reading list" })).toBeVisible();
   await page.goto("/account");
-  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Download my account data" })).toBeVisible();
   const accountExport = await page.request.get("/api/readers/me/export");
   expect(accountExport.status()).toBe(200);
   expect(accountExport.headers()["cache-control"]).toContain("no-store");
   const accountData = await accountExport.json();
   expect(accountData.account).toMatchObject({ email: "reader-test@example.invalid", displayName: updatedName });
-  expect(accountData.savedPublicPoems).toContainEqual(expect.objectContaining({ slug: "test-poem-synthetic" }));
+  expect(accountData).not.toHaveProperty("savedPublicPoems");
   expect(accountData.linkedAnalytics.visitors).toHaveLength(0);
   expect(accountData).not.toHaveProperty("passwordHash");
   expect(accountData).not.toHaveProperty("readerSessions");
@@ -125,13 +120,12 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { name: "Hello, Other Synthetic Reader." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toHaveCount(0);
   const otherAccountExport = await page.request.get("/api/readers/me/export");
   expect(otherAccountExport.status()).toBe(200);
-  expect((await otherAccountExport.json()).savedPublicPoems).toEqual([]);
+  expect(await otherAccountExport.json()).not.toHaveProperty("savedPublicPoems");
 });
 
-test("reader can permanently delete their account and saved list", async ({ page }) => {
+test("reader can permanently delete their account without exposing private list data", async ({ page }) => {
   const db = new PrismaClient();
   const email = `reader-delete-${randomUUID()}@example.invalid`;
   const password = "temporary-reader-account-password-123!";

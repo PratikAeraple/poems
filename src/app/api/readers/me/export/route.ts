@@ -5,7 +5,6 @@ import { publicPoemWhere } from "@/lib/poems";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store, max-age=0", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
-const MAX_FAVOURITES = 1000;
 const MAX_VISITORS = 100;
 const MAX_SESSIONS = 2000;
 const MAX_PAGES = 10_000;
@@ -22,11 +21,8 @@ export async function GET() {
   });
   if (!reader) return NextResponse.json({ error: "reader_sign_in_required" }, { status: 401, headers });
 
-  const [favourites, visitors] = await Promise.all([
-    db.readerFavourite.findMany({ where: { readerId: session.id, poem: publicPoemWhere }, orderBy: { createdAt: "asc" }, take: MAX_FAVOURITES + 1, select: { createdAt: true, poem: { select: { title: true, slug: true } } } }),
-    db.analyticsVisitor.findMany({ where: { readerId: session.id, withdrawnAt: null }, orderBy: { firstSeenAt: "asc" }, take: MAX_VISITORS + 1, select: { id: true, reference: true, consentedAt: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, timezone: true, deviceType: true, browser: true, operatingSystem: true, screenWidth: true, screenHeight: true, viewportWidth: true, viewportHeight: true, colourScheme: true } }),
-  ]);
-  if (favourites.length > MAX_FAVOURITES || visitors.length > MAX_VISITORS) return tooLarge();
+  const visitors = await db.analyticsVisitor.findMany({ where: { readerId: session.id, withdrawnAt: null }, orderBy: { firstSeenAt: "asc" }, take: MAX_VISITORS + 1, select: { id: true, reference: true, consentedAt: true, firstSeenAt: true, lastSeenAt: true, countryCode: true, timezone: true, deviceType: true, browser: true, operatingSystem: true, screenWidth: true, screenHeight: true, viewportWidth: true, viewportHeight: true, colourScheme: true } });
+  if (visitors.length > MAX_VISITORS) return tooLarge();
 
   const visitorIds = visitors.map((visitor) => visitor.id);
   const sessions = visitorIds.length ? await db.analyticsSession.findMany({ where: { visitorId: { in: visitorIds } }, orderBy: { startedAt: "asc" }, take: MAX_SESSIONS + 1, select: { id: true, reference: true, visitorId: true, startedAt: true, lastActiveAt: true, endedAt: true, entryPath: true, exitPath: true, referrerDomain: true, source: true, medium: true, campaign: true, activeSeconds: true, pageViews: true } }) : [];
@@ -47,7 +43,6 @@ export async function GET() {
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
     account: { email: reader.email, displayName: reader.displayName, createdAt: reader.createdAt, verifiedAt: reader.verifiedAt, hasProfilePhoto: Boolean(reader.avatarStoredName) },
-    savedPublicPoems: favourites.map((item) => ({ title: item.poem.title, slug: item.poem.slug, savedAt: item.createdAt })),
     linkedAnalytics: {
       note: "Only browsers you explicitly linked to this reader profile are included. This export contains no IP address; location and network collection are disabled.",
       visitors: visitors.map((item) => ({ reference: item.reference, consentedAt: item.consentedAt, firstSeenAt: item.firstSeenAt, lastSeenAt: item.lastSeenAt, countryCode: item.countryCode, timezone: item.timezone, deviceType: item.deviceType, browser: item.browser, operatingSystem: item.operatingSystem, screenWidth: item.screenWidth, screenHeight: item.screenHeight, viewportWidth: item.viewportWidth, viewportHeight: item.viewportHeight, colourScheme: item.colourScheme })),
