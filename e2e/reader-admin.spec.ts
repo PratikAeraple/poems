@@ -832,7 +832,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Link", { exact: true }).click();
   await page.getByLabel("Link URL").fill("/poems/test-poem-synthetic");
   await page.getByRole("button", { name: "Apply link" }).click();
-  const safeLink = editor.locator('a[href="/poems/test-poem-synthetic"]');
+  const safeLink = editor.locator('a[href="/poems/test-poem-synthetic"]').filter({ hasText: "WORDS BY SIMRAN" }).last();
   await expect(safeLink).toContainText("WORDS BY SIMRAN");
   await page.getByLabel("Link URL").fill("javascript:alert(1)");
   await page.getByRole("button", { name: "Apply link" }).click();
