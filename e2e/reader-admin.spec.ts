@@ -410,6 +410,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("status")).toContainText("Campaign saved");
   await page.reload();
   await expect(page.getByText(campaignName, { exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: new RegExp(`Campaign sessions.*${campaignName}: [0-9]+`) })).toBeVisible();
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("page views");
   await expect(page.locator(".campaign-saved-row").filter({ hasText: campaignName })).toContainText("average active session");
   await page.goto("/admin/analytics/devices");
