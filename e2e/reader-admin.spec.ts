@@ -321,6 +321,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: "Internal navigation flows" })).toBeVisible();
   await page.goto("/admin/analytics/geography");
   await expect(page.getByText(/Location collection is disabled until an authenticated trusted-proxy boundary is available/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Local geographic database status" })).toBeVisible();
+  await expect(page.getByText("Location collection", { exact: true }).locator("..")).toContainText("Disabled · trusted origin boundary unavailable");
   await page.goto("/admin/analytics");
   const chartPoint = page.locator(".analytics-trend-point").first();
   await expect(chartPoint).toBeVisible();

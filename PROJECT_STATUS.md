@@ -6,6 +6,9 @@ Updated: 2027-01-01 (America/Toronto)
 
 - This goal covers source development only; production deployment is intentionally owner-run and is not a development blocker.
 - Latest pushed revision: `30051ba` (`main`); CI `53227195691` is running. The campaign-session chart and 390px no-overflow screenshot/assertion are pushed; earlier source batch passes 103 unit tests, lint, typecheck, optimized build, audit, and shell checks. CI `53226214106` passed the category/media E2E corrections; cohort and campaign browser verification remains pending. Production is unchanged.
+- Local geography preparation now has MaxMind City/ASN lookup support that refuses an unverified origin, status and stale-file reporting, read-only Compose mounts, and a restricted optional updater/timer. Analytics ingestion still does not call the lookup. Lint, typecheck, shell checks, and 105/105 unit tests pass locally; production Docker is not run.
+- Optimized build, `npm audit --audit-level=high` (0 vulnerabilities), and Compose config validation pass; Compose was validated with `POEMS_APP_ENV_FILE=/dev/null` so no protected host environment file was read.
+- New updater shell and systemd service/timer validation pass; no timer has been installed or enabled.
 - Local campaign-chart follow-up passes lint, typecheck, 103 unit tests and optimized build; browser validation will run in the next GitHub Actions workflow. Saved campaign counts remain retention-bounded and consent-based.
 - The campaign workflow now also captures a 390px screenshot and asserts no document overflow around the chart and saved campaign rows; this awaits Actions.
 - Latest pushed revision: `f150262` (`main`); CI `53226214106` is running after two isolated E2E synchronization/selector corrections. Local follow-up adds 7-day and 30-day retention-rate charts from mature opt-in cohorts only; 103/103 unit tests and lint/typecheck pass, with the chart E2E and full CI pending. No production operations were performed.

@@ -73,9 +73,12 @@ services:
     volumes:
       - /opt/poems/run:/run/poems:ro
       - /opt/poems/media:/app/media:rw
+      - /opt/poems/geoip:/app/geoip:ro
     environment:
       POEMS_RELEASE_REVISION: ${POEMS_RELEASE_REVISION:-unknown}
       POEMS_MEDIA_ROOT: /app/media
+      POEMS_GEOLITE_CITY_DB: /app/geoip/GeoLite2-City.mmdb
+      POEMS_GEOLITE_ASN_DB: /app/geoip/GeoLite2-ASN.mmdb
     logging:
       driver: local
       options: { max-size: 10m, max-file: "3" }

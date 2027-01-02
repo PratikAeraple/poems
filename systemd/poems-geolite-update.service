@@ -1,0 +1,27 @@
+[Unit]
+Description=Update local Words by Simran GeoLite databases
+ConditionPathExists=/opt/poems/config/GeoIP.conf
+ConditionPathIsDirectory=/opt/poems/geoip
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/bash /opt/poems/current/scripts/update-geolite.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectClock=true
+LockPersonality=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=CAP_CHOWN CAP_FOWNER
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/opt/poems/config/GeoIP.conf
+ReadWritePaths=/opt/poems/geoip

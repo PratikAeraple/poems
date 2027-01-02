@@ -200,6 +200,7 @@
 
 
 ### Added
+- Added local GeoLite database status and a server-only MaxMind lookup helper gated by an explicit verified-origin prerequisite. Compose mounts optional City/ASN files read-only; a credential-safe, restricted daily updater is supplied but stays inactive until its owner-managed configuration and service are installed. Analytics still records no IP or location through shared Tunnel ingress.
 - Added chronological 7-day and 30-day returning-reader cohort rate charts, calculated only for cohorts mature enough to complete each period and backed by the existing complete-count table.
 - Added an accessible retained-session comparison chart for saved campaign links on the campaign builder, alongside each campaign's existing page-view and active-time figures.
 - Added private, non-destructive media derivatives with centered framing presets, bounded resize options, metadata-stripping processing, and audit records.

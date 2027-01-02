@@ -13,6 +13,8 @@ coverage
 *.dump
 *.sql.gz
 *.backup
+*.mmdb
+GeoIP.conf
 media
 uploads
 data
