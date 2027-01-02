@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildInternalJourney } from "../src/lib/analytics-journey";
+import { buildInternalFlows, buildInternalJourney } from "../src/lib/analytics-journey";
 
 test("internal journey links adjacent consented pages without inventing external navigation", () => {
   const records = [
@@ -15,4 +15,20 @@ test("internal journey links adjacent consented pages without inventing external
     { order: 3, path: "/collections/letters", previousPath: "/poems/quiet", nextPath: null },
   ]);
   assert.deepEqual(buildInternalJourney([]), []);
+});
+
+test("aggregate internal flows count only adjacent same-session page opens and bound results", () => {
+  const records = [
+    { sessionId: "s1", path: "/", arrivedAt: new Date("2027-01-01T00:00:00Z") },
+    { sessionId: "s1", path: "/poems/a", arrivedAt: new Date("2027-01-01T00:01:00Z") },
+    { sessionId: "s1", path: "/about", arrivedAt: new Date("2027-01-01T00:02:00Z") },
+    { sessionId: "s2", path: "/", arrivedAt: new Date("2027-01-01T00:00:00Z") },
+    { sessionId: "s2", path: "/poems/a", arrivedAt: new Date("2027-01-01T00:03:00Z") },
+    { sessionId: "s2", path: "https://outside.example/", arrivedAt: new Date("2027-01-01T00:04:00Z") },
+  ];
+  assert.deepEqual(buildInternalFlows(records), [
+    { fromPath: "/", toPath: "/poems/a", visits: 2 },
+    { fromPath: "/poems/a", toPath: "/about", visits: 1 },
+  ]);
+  assert.equal(buildInternalFlows(records, 1).length, 1);
 });

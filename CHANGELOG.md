@@ -200,6 +200,7 @@
 
 
 ### Added
+- Added an aggregate internal navigation flow chart and route table to page analytics, based only on adjacent consented page views in the selected period.
 - Bounded watermark color, font size, and independent repeat spacing settings with live global/per-poem previews. Session-reference preview uses a fixed non-reader sample only, and browser assertions check computed spacing and repeated samples.
 - Optional consent-gated pseudonymous session reference in public poem watermarks, with per-poem settings, cache prevention, withdrawal clearing, and browser regression coverage.
 - Narrowed a WebKit-only cancelled admin route-prefetch diagnostic so real navigations and other request failures remain covered.
