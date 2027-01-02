@@ -760,11 +760,17 @@ test("administrator authentication, responsive shell and draft publishing workfl
   if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByRole("button", { name: "Apply format" }).click();
   await expect(firstVerse.locator("span")).toHaveAttribute("style", /font-family:\s*Lora/);
-  const formattedVerse = editor.locator("p").last();
-  await page.getByRole("button", { name: /formatting tools/i }).click();
-  await formattedVerse.click();
-  await formattedVerse.press("Home");
-  await formattedVerse.press("Shift+End");
+  const formattedVerse = editor.locator("p").filter({ hasText: "ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਹੈ" }).last();
+  // Select the exact stanza text. On mobile, clicking a wrapped ProseMirror
+  // paragraph and using Home/End can select the visual line or a stale prior
+  // range, depending on the emulated browser's caret placement.
+  await formattedVerse.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  });
   await page.getByRole("button", { name: /formatting tools/i }).click();
   if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByLabel("Paragraph style").selectOption("6");
