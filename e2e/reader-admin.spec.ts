@@ -74,6 +74,17 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "24px");
   await page.getByLabel("Line spacing").selectOption("2.1");
   await expect(page.locator(".reading-experience")).toHaveAttribute("style", /--reading-line-height:\s*2\.1/);
+  await page.getByLabel("Reading theme").selectOption("night");
+  await expect(page.locator(".reading-experience")).toHaveAttribute("data-reading-theme", "night");
+  await expect(page.locator(".reading-experience")).toHaveCSS("background-color", "rgb(23, 22, 20)");
+  await page.getByRole("button", { name: "Focus reading" }).click();
+  await expect(page.locator(".reading-experience")).toHaveClass(/is-focused/);
+  await page.getByRole("button", { name: "Exit focus" }).click();
+  await expect(page.locator(".reading-experience")).not.toHaveClass(/is-focused/);
+  await page.reload();
+  await expect(page.getByLabel("Reading theme")).toHaveValue("night");
+  await expect(page.getByLabel("Line spacing")).toHaveValue("2.1");
+  await expect(page.locator(".poem-text")).toHaveCSS("font-size", "24px");
   await page.getByRole("button", { name: "Decrease text size" }).click();
   await expect(page.locator(".poem-text")).toHaveCSS("font-size", "22px");
   await page.getByRole("button", { name: "Save this poem" }).click();

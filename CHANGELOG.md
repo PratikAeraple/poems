@@ -2,6 +2,8 @@
 
 ## Unreleased — 2027-01-01
 
+- Added reader-local warm paper and night themes, persisted reading size and line spacing, and distraction-free/fullscreen reading controls with accessible touch targets. Automated cross-browser coverage checks theme rendering, preference restoration, and focus-mode exit.
+
 - Website identity settings now include up to eight validated HTTPS social links, rendered in an accessible footer navigation with safe new-tab attributes; existing branding records default to no social links.
 - Added an admin poem-comparison view for selected poems with actual retained and archived opens, active reading totals, measured engagement, normalized per-open figures, and accessible charts/tables.
 - Expanded appearance settings with self-hosted literary reading and interface font choices and accurate live theme previews.

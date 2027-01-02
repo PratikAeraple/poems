@@ -138,6 +138,13 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - [IN PROGRESS] The poem comparison browser flow now saves actual 1440px and 390px screenshots in CI and checks the phone viewport for page-level horizontal overflow; review is pending in the same new E2E matrix.
 - [BLOCKED] Production verification awaits one owner-run deployment after the source release is fully tested.
 
+## Current source-only checkpoint — 2027-01-01
+
+- [IMPLEMENTED — CI PENDING] Public poem readers can choose follow-site, warm-paper, or night reading themes, adjust font size and line spacing, and enter a distraction-free focused view or browser fullscreen. Preferences are bounded and stored only in browser-local storage; no analytics identifier or event is created. Mobile controls retain touch-sized targets. Cross-browser E2E covers theme colors, persistence after reload, spacing, and focus entry/exit.
+- Local checks for the focused reading controls: ESLint, TypeScript, and `git diff --check` pass; 117/117 unit tests pass. The optimized build is running. No migration or production action.
+- Latest pushed revision before this batch: `97ca007`. CI `53233710951` (reader OAuth/migration) and `53234082907` (homepage collections) were still running at this checkpoint; prior full CI runs `53232271400`, `53232540997`, and `53232784882` passed. The next verified push will include the reader controls and current E2E checks.
+- Production deployment remains owner-run and is not part of this source goal.
+
 ## Change log for this assignment
 
 - 2027-01-01: Refreshed this checklist against source tip `11f33aa`; production remains untouched.
