@@ -142,7 +142,7 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 
 - [IMPLEMENTED — CI PENDING] Public poem readers can choose follow-site, warm-paper, or night reading themes, adjust font size and line spacing, and enter a distraction-free focused view or browser fullscreen. Preferences are bounded and stored only in browser-local storage; no analytics identifier or event is created. Mobile controls retain touch-sized targets. Cross-browser E2E covers theme colors, persistence after reload, spacing, focus entry/exit, and saves a 390px night-mode screenshot artifact for review.
 - [TESTED LOCALLY] Reader controls pass ESLint, TypeScript, 117/117 unit tests, optimized production build, and `git diff --check`. No migration or production action.
-- Latest pushed revision: `88f8eb5`. OAuth CI `53233710951` passed. Homepage collection CI `53234082907` and reader-control CI `53234616085` are running. Production remains owner-operated.
+- Latest pushed revision at this checkpoint: `9b86ff6`. OAuth CI `53233710951` passed; full CI `53236140833` is validating the privacy correction, the 390px viewport sequence, and earlier browser work. Production remains owner-operated.
 
 ## Source follow-up — mobile comparison and homepage settings
 
@@ -152,6 +152,8 @@ Statuses describe repository implementation; **TESTED** means a test exists and 
 - Follow-up commit `bc2c942` adds explicit browser assertions that narrow layouts show metric cards and hide the wide table. GitHub CI `53235495039` is validating this assertion; `53235418312` is validating the underlying homepage layout and phone-card implementation. `53234082907` and `53234746827` failed/are still running on older source where the 390px table overflow remained, so they do not validate the fix.
 - CI `53235495039` confirms the mobile metric-card layout removes the comparison overflow, then exposed an E2E viewport sequencing issue: the same workflow kept its 390px viewport for the visitor screen while asserting a desktop-only table. The browser test now switches back to 1440px before checking table columns. Chromium fullscreen entry/Escape assertions are in commit `aee62d9`; CI `53235742535` is still running that earlier revision. The current follow-up has local lint/type/diff checks and awaits a fresh full CI matrix.
 - Updated the public privacy explanation so email verification/password recovery are clearly SMTP-dependent while Google sign-in remains separately optional; the E2E browser flow checks the message. No runtime credentials or reader data are included.
+- Visually inspected CI's 390px comparison screenshot at `/tmp/poems-ci-compare-fixed/chromium-poem-compare-390.png`: the mobile cards are readable, remain within the viewport, and present all recorded values; wide tables stay in desktop layouts.
+- [IMPLEMENTED — CI PENDING] Added axe-core WCAG 2.2 AA automated browser scans for public home, poem, privacy, admin sign-in, dashboard, analytics, appearance settings, and writing studio. The protected checks use the existing isolated test admin fixture only. The added dependency passes `npm audit --audit-level=high`; local lint, typecheck, 118 unit tests and production build pass. Cross-browser axe findings will be reviewed and corrected in CI before marking this tested.
 - Production deployment remains owner-run and is not part of this source goal.
 
 ## Change log for this assignment

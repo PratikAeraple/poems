@@ -6,6 +6,8 @@ Updated: 2027-01-01 (America/Toronto)
 
 Source-only reader controls provide persisted warm-paper/night/site themes, bounded type size and line spacing, focused mode, and browser fullscreen. Appearance settings choose a backward-compatible database-backed homepage section order, and poem comparison uses mobile metric cards. The 390px CI screenshot was visually inspected at `/tmp/poems-ci-compare-fixed/chromium-poem-compare-390.png`; it shows the intended stacked metrics without clipping. CI exposed a stale viewport assertion, now reset to desktop before checking desktop table headers. Public privacy copy distinguishes SMTP-dependent verification/reset from optional configured Google reader sign-in. Local lint/typecheck, 118 unit tests, optimized build, audit, and placeholder-only Compose validation pass. Latest pushed source is `9b86ff6`; full CI `53236140833` is running. OAuth CI `53233710951` passed. No production data or runtime was touched. The owner-run deployment boundary remains in force.
 
+The next local source batch adds axe-core WCAG 2.2 AA Playwright scans for the public home, poem and privacy views plus admin login, overview, analytics, appearance and writing studio using the isolated CI fixture. Lint, TypeScript, 118 unit tests, build and dependency audit pass locally. Accessibility browser results are pending CI; no production account or database is used.
+
 ## Active source-only goal checkpoint — 2027-01-01
 
 - This goal covers source development only; production deployment is intentionally owner-run and is not a development blocker.

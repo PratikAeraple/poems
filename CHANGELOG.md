@@ -5,6 +5,7 @@
 - Added reader-local warm paper and night themes, persisted reading size and line spacing, and distraction-free/fullscreen reading controls with accessible touch targets. Automated cross-browser coverage checks theme rendering, preference restoration, and focus-mode exit.
 - Added a backward-compatible, database-backed homepage section-order preference with three curated orders and public render assertions. Poem comparison now uses stacked metric cards on phone widths rather than forcing a wide ten-column table across the page.
 - Clarified the public privacy notice to distinguish SMTP-dependent verification/reset from optional Google reader sign-in, which appears only with owner-managed OAuth configuration.
+- Added axe-core WCAG 2.2 AA browser scans for public reading and authenticated administration in the isolated Playwright environment.
 
 - Website identity settings now include up to eight validated HTTPS social links, rendered in an accessible footer navigation with safe new-tab attributes; existing branding records default to no social links.
 - Added an admin poem-comparison view for selected poems with actual retained and archived opens, active reading totals, measured engagement, normalized per-open figures, and accessible charts/tables.
