@@ -2,6 +2,8 @@
 
 ## Active checkpoint — 2027-01-02
 
+- CI `53245465919` passed the manuscript ordering, media multi-upload, and private inbox browser flows, but found the profile-photo browser locator ambiguity. The test now targets `#reader-avatar-file`; local lint, typecheck, 128 unit tests, shell syntax, secret scan, high-severity npm audit, optimized build, and diff checks pass. This exact test fix and media batch await a fresh CI run.
+
 - Source tip before this uncommitted batch is `1f6fa0e` on `main`. Runs through `53242798889` exercised the manuscript preview across browser projects; that run found one real accessibility defect: the appearance preview’s sample chip combined arbitrary editable accent foreground/background colours. Its foreground now uses the theme’s primary text colour.
 - Local source check before the latest one-line contrast correction passed: secret scan, lint, TypeScript, 127/127 unit tests, shell syntax, optimized build, high-severity audit, and `git diff --check`. Rerun lint/typecheck and diff validation on the combined batch before committing.
 - Manuscript print preview remains an authenticated, snapshot-based browser print layout, with documented browser pagination limits. Playwright captures synthetic 1280px and 390px artifacts and checks phone overflow.
@@ -12,6 +14,7 @@
 - [IMPLEMENTED — LOCAL] Private inbox records now offer an authenticated, same-origin email reply form only when the existing protected SMTP configuration validates. The server uses the stored recipient, sanitizes the reply subject, bounds the plain-text body, and audits success/failure without body or email address. SMTP failure remains closed with a generic page message; E2E checks the unconfigured path without sending mail.
 - [IMPLEMENTED — LOCAL] Reader accounts now support an optional private profile photo: additive nullable unique filename field, verified image signatures, square optimized output, same-origin upload/delete, authenticated no-store retrieval, concurrency checks, and cleanup on account deletion. E2E covers anonymous/cross-origin denial and signed-in upload/read/remove; migration and browser CI are pending.
 - CI `53244734580` found another strict-mode collision in the copied manuscript preview after the project kept two snapshots of the same source poem. The browser check now expects two poem blocks and checks the first. The avatar migration and this fixture correction are both in the current source batch.
+- [TESTED — CI 53245465919] The bounded media uploader accepts up to 10 selected/dropped images per batch (32 MiB total, 8 MiB each), sequentially validates each through the existing server endpoint, and preserves failed/unattempted files for retry. Chromium uploaded two images and removed the unused fixture. The same CI run found an ambiguous profile-photo input test locator (the preview placeholder shares its accessible label); the test now targets the input ID directly and is queued for exact-revision CI.
 
 ## Current live checkpoint — 2027-01-01
 

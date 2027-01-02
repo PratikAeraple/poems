@@ -19,10 +19,16 @@ test("admin image uploads are validated and private media stays private", async 
   await page.goto("/admin/media");
   const name = "e2e-" + test.info().project.name + "-" + Date.now() + ".png";
   const png = await sharp({ create: { width: 2, height: 2, channels: 4, background: { r: 20, g: 30, b: 40, alpha: 1 } } }).png().toBuffer();
-  await page.getByLabel("Image file").setInputFiles({ name, mimeType: "image/png", buffer: png });
-  await page.getByRole("button", { name: "Upload image" }).click();
+  const secondName = name.replace(/\.png$/, "-second.png");
+  await page.getByLabel("Choose images or drop them here").setInputFiles([{ name, mimeType: "image/png", buffer: png }, { name: secondName, mimeType: "image/png", buffer: png }]);
+  await page.getByRole("button", { name: "Upload 2 images" }).click();
   const card = page.locator(".media-card").filter({ hasText: name });
   await expect(card).toBeVisible();
+  const secondCard = page.locator(".media-card").filter({ hasText: secondName });
+  await expect(secondCard).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await secondCard.getByRole("button", { name: "Delete unused image" }).click();
+  await expect(page.locator(".media-card").filter({ hasText: secondName })).toHaveCount(0);
   const url = await card.locator("code").textContent();
   expect(url).toMatch(/^\/api\/media\/[-a-z0-9]+$/);
   await card.getByLabel("Media crop preset").selectOption("square");
@@ -86,7 +92,7 @@ test("admin image uploads are validated and private media stays private", async 
   await expect(page.locator(".form-error")).toContainText("Make each inserted image public");
   await page.goto("/admin/media");
   const unusedName = "unused-" + Date.now() + ".png";
-  await page.getByLabel("Image file").setInputFiles({ name: unusedName, mimeType: "image/png", buffer: png });
+  await page.getByLabel("Choose images or drop them here").setInputFiles({ name: unusedName, mimeType: "image/png", buffer: png });
   await page.getByRole("button", { name: "Upload image" }).click();
   const unusedCard = page.locator(".media-card").filter({ hasText: unusedName });
   await expect(unusedCard).toBeVisible();

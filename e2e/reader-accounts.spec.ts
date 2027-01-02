@@ -83,7 +83,7 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await page.getByRole("button", { name: "Save display name" }).click();
   await expect(page.locator(".account-profile").first().getByRole("status")).toContainText("display name was updated");
   await expect(page.getByRole("heading", { name: `Hello, ${updatedName}.` })).toBeVisible();
-  const avatar = page.getByLabel("Profile photo");
+  const avatar = page.locator("#reader-avatar-file");
   await avatar.setInputFiles({ name: "reader-avatar.png", mimeType: "image/png", buffer: await sharp({ create: { width: 24, height: 16, channels: 3, background: "#765" } }).png().toBuffer() });
   await page.getByRole("button", { name: "Save photo" }).click();
   await expect(page.locator(".reader-avatar-controls [role=status]")).toContainText("Profile photo updated");
