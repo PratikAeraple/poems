@@ -4,6 +4,7 @@
 
 - Add verified reader email changes with an additive schema update; the new address is activated only after one-use confirmation and all reader sessions are revoked. SMTP-off requests fail closed.
 - Fix configurable-homepage browser coverage and WCAG issues in reading controls, admin navigation labels, and poem tag links.
+- Add a sample-qualified historical reading-window note to analytics heatmaps, using observed active session time and avoiding unsupported recommendations for sparse periods.
 
 ## Unreleased — 2027-01-01
 

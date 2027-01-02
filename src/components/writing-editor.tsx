@@ -310,7 +310,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
       </div>
       <div className="writing-tools-group" aria-label="Formatting">
         {button("Copy formatting", false, copyFormatting)}
-        <button className="writing-tool" type="button" title="Apply copied formatting" aria-label="Apply copied formatting" disabled={!formatSnapshot} onMouseDown={(event) => event.preventDefault()} onClick={applyFormatting}>Apply format</button>
+        <button className="writing-tool" type="button" title="Apply format" aria-label="Apply format" disabled={!formatSnapshot} onMouseDown={(event) => event.preventDefault()} onClick={applyFormatting}>Apply format</button>
         {button("Bold", editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), "Ctrl/⌘ B")}
         {button("Italic", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "Ctrl/⌘ I")}
         {button("Underline", editor.isActive("underline"), () => editor.chain().focus().toggleUnderline().run(), "Ctrl/⌘ U")}

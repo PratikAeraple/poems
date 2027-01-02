@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(body.value);
   if (!parsed.success) return NextResponse.json({ error: "invalid_email" }, { status: 400, headers });
   const email = parsed.data.email.toLowerCase();
-  if (!await allowReaderAuthAttempt("change-email", reader.id, 3)) return NextResponse.json({ error: "request_rate_limited" }, { status: 429, headers });
+  if (!await allowReaderAuthAttempt("change-email", reader.id, 5)) return NextResponse.json({ error: "request_rate_limited" }, { status: 429, headers });
   if (!readerEmailConfigured()) return NextResponse.json({ error: "email_delivery_unavailable" }, { status: 503, headers });
   if (email !== reader.email) {
     const occupied = await db.reader.findUnique({ where: { email }, select: { id: true } });

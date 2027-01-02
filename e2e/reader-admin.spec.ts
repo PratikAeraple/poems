@@ -117,7 +117,7 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await page.goto("/poems/test-poem-scheduled");
   await expect(page.getByRole("heading", { name: "A Due Scheduled Test Piece" })).toBeVisible();
   await page.goto("/privacy");
-  await expect(page.getByText(/Email replies and account verification or password reset require the owner’s protected SMTP configuration/)).toBeVisible();
+  await expect(page.getByText(/Email replies, account verification, password reset, and reader email changes require the owner’s protected SMTP configuration/)).toBeVisible();
   await page.goto("/search?q=Synthetic");
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
   await page.goto("/search?q=must");

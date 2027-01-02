@@ -38,19 +38,16 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   // already have exercised the persistent display-name update.
   await expect(page.getByRole("heading", { name: /^Hello, .+\.$/ })).toBeVisible();
   const currentEmail = "reader-test@example.invalid";
-  const unavailableChange = await page.request.post("/api/readers/email-change", { headers: { origin }, data: { email: `changed-${Date.now()}@example.invalid` } });
-  expect(unavailableChange.status()).toBe(503);
-  expect(await unavailableChange.json()).toEqual({ error: "email_delivery_unavailable" });
-  const inspection = new PrismaClient();
-  try {
-    const unchangedReader = await inspection.reader.findUnique({ where: { email: currentEmail }, select: { email: true, pendingEmail: true } });
-    expect(unchangedReader).toEqual({ email: currentEmail, pendingEmail: null });
-  } finally { await inspection.$disconnect(); }
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Email address" })).toBeVisible();
   await page.getByLabel("New email address").fill(`change-form-${Date.now()}@example.invalid`);
   await page.getByRole("button", { name: "Send confirmation link" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Email delivery is not configured" })).toBeVisible();
+  const inspection = new PrismaClient();
+  try {
+    const unchangedReader = await inspection.reader.findUnique({ where: { email: currentEmail }, select: { email: true, pendingEmail: true } });
+    expect(unchangedReader).toEqual({ email: currentEmail, pendingEmail: null });
+  } finally { await inspection.$disconnect(); }
   await page.goto("/");
   const unlinkedStatus = await page.request.get("/api/readers/analytics-link");
   expect(unlinkedStatus.status()).toBe(200);

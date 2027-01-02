@@ -42,8 +42,10 @@ export async function POST(request: Request) {
       const token = await tx.readerToken.findUnique({ where: { tokenHash }, select: { id: true, readerId: true, kind: true } });
       if (!token || token.kind !== "CHANGE_EMAIL") return;
       const reader = await tx.reader.findUnique({ where: { id: token.readerId }, select: { pendingEmail: true } });
-      await tx.readerToken.updateMany({ where: { id: token.id, usedAt: null }, data: { usedAt: new Date() } });
-      if (reader?.pendingEmail) await tx.reader.updateMany({ where: { id: token.readerId, pendingEmail: reader.pendingEmail }, data: { pendingEmail: null } });
+      const invalidated = await tx.readerToken.updateMany({ where: { id: token.id, usedAt: null }, data: { usedAt: new Date() } });
+      // An older concurrent token must not clear the pending address belonging
+      // to a newer request after it has already been invalidated.
+      if (invalidated.count === 1 && reader?.pendingEmail) await tx.reader.updateMany({ where: { id: token.readerId, pendingEmail: reader.pendingEmail }, data: { pendingEmail: null } });
     }).catch(() => undefined);
     return NextResponse.json({ error: "invalid_or_expired_link" }, { status: 400, headers });
   }
