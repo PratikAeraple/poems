@@ -368,7 +368,7 @@ export function WritingEditor({ initialText = "", initialDocument, authorName = 
         {button("Increase font size", false, () => { const size = adjustEditorFontSize(editor.getAttributes("textStyle").fontSize, 1); selectedEditorChain()?.setMark("textStyle", { fontSize: `${size}px` }).run(); })}
         {button("Reset font size", false, () => { selectedEditorChain()?.setMark("textStyle", { fontSize: null }).removeEmptyTextStyle().run(); })}
       </div>
-      <details className="writing-advanced-tools"><summary>Format · Insert · More</summary><div className="writing-advanced-body">
+      <details className="writing-advanced-tools"><summary>Format · Insert · More</summary><div className="writing-advanced-body"><button className="writing-advanced-close" type="button" onMouseDown={(event) => event.preventDefault()} onClick={(event) => { const menu = event.currentTarget.closest("details"); if (menu instanceof HTMLDetailsElement) menu.open = false; }}>Close advanced formatting</button>
       <div className="writing-tools-group" aria-label="Formatting">
         {button("Copy formatting", false, copyFormatting)}
         <button className="writing-tool" type="button" title="Apply format" aria-label="Apply format" disabled={!formatSnapshot} onMouseDown={(event) => event.preventDefault()} onClick={applyFormatting}>Apply format</button>
