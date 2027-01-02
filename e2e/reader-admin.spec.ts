@@ -610,7 +610,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     });
     await expect(page.locator(".appearance-preview-grid section").first().locator("small")).toHaveCSS("color", "rgb(34, 102, 204)");
     await page.getByRole("button", { name: "Save appearance" }).click();
-    await expect(page.getByRole("status")).toContainText("Appearance saved");
+    await expect(page.getByRole("status").filter({ hasText: "Appearance saved" })).toBeVisible();
     await page.reload();
     await expect(page.locator('input[name="light.accent"]')).toHaveValue("#2266cc");
     await expect(page.getByLabel("Editorial heading typeface")).toHaveValue("Playfair Display");

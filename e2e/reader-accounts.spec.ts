@@ -187,3 +187,50 @@ test("verified email change consumes one token and revokes reader sessions", asy
     await db.$disconnect();
   }
 });
+
+test("reader password change verifies the current credential and revokes every session", async ({ page }) => {
+  const db = new PrismaClient();
+  const email = `reader-password-${randomUUID()}@example.invalid`;
+  const currentPassword = "temporary-current-reader-password-123!";
+  const newPassword = "temporary-new-reader-password-456!";
+  let readerId: string | undefined;
+  try {
+    const reader = await db.reader.create({ data: { email, displayName: "Password Change Reader", passwordHash: await argon2.hash(currentPassword, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 }), verifiedAt: new Date() } });
+    readerId = reader.id;
+    const otherDeviceToken = randomBytes(32).toString("base64url");
+    await db.readerSession.create({ data: { readerId, tokenHash: hashToken(otherDeviceToken), expiresAt: new Date(Date.now() + 60_000) } });
+    await page.goto("/");
+    const origin = new URL(page.url()).origin;
+    expect((await page.request.post("/api/readers/password", { headers: { origin: "https://attacker.invalid" }, data: { currentPassword, newPassword } })).status()).toBe(403);
+    await page.goto("/account/login");
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password").fill(currentPassword);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/account$/);
+    const incorrect = await page.request.post("/api/readers/password", { headers: { origin }, data: { currentPassword: "incorrect-current-password", newPassword } });
+    expect(incorrect.status()).toBe(400);
+    expect(await incorrect.json()).toEqual({ error: "current_password_incorrect" });
+    await page.getByLabel("Current password").fill(currentPassword);
+    await page.getByLabel("New password", { exact: true }).fill(newPassword);
+    await page.getByLabel("Confirm new password", { exact: true }).fill(`${newPassword}mismatch`);
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect(page.locator(".account-profile").nth(2).getByRole("status")).toContainText("do not match");
+    await page.getByLabel("Confirm new password", { exact: true }).fill(newPassword);
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect(page).toHaveURL(/\/account\/login\?password=changed/);
+    const sessions = await db.readerSession.findMany({ where: { readerId }, select: { revokedAt: true } });
+    expect(sessions).toHaveLength(2);
+    expect(sessions.every((session) => session.revokedAt !== null)).toBe(true);
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password").fill(currentPassword);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.locator(".account-feedback").filter({ hasText: "could not be completed" })).toBeVisible();
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password").fill(newPassword);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/account$/);
+  } finally {
+    if (readerId) await db.reader.delete({ where: { id: readerId } }).catch(() => undefined);
+    await db.$disconnect();
+  }
+});

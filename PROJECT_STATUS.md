@@ -1,6 +1,10 @@
 
 ## Current source checkpoint — 2027-01-02
 
+Reader account settings now provide an authenticated password change for accounts with a local password: verify the current Argon2id credential, rate-limit attempts, update via compare-and-set, and revoke all sessions. Password login rechecks the credential hash under a row lock so a stale concurrent login cannot survive that revocation. Google-only accounts without a password fail with a clear unavailable state. E2E coverage is in the next exact-revision CI; production is unchanged.
+
+## Current source checkpoint — 2027-01-02
+
 Book projects now persist editable preface, acknowledgements, and a custom copyright-page notice. The fields are carried through create, update, duplicate, private preview, plain text, Markdown, EPUB, DOCX, and print-PDF exports; empty notices use the author and current year. The additive migration is `20270102110000_book_front_matter`. Local lint, typecheck, 132 unit tests, Prisma validation/client generation, optimized build, dependency audit, shell checks, and secret scan pass. CI is pending after correcting a strict-mode browser assertion surfaced by the preceding run. This is source-only; production migration/deployment remains owner-run.
 
 ## Current source checkpoint — 2027-01-02

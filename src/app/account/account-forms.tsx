@@ -114,6 +114,42 @@ export function ReaderEmailChangeForm({ currentEmail }: { currentEmail: string }
   return <form className="account-form" onSubmit={submit}><p>Current address: <strong>{currentEmail}</strong></p><label htmlFor="readerNewEmail">New email address<input id="readerNewEmail" type="email" name="email" autoComplete="email" maxLength={254} required /></label><p className="account-help">We send a one-time confirmation link to the new address. Your sign-in sessions are ended after confirmation.</p><button className="button secondary" type="submit" disabled={busy}>{busy ? "Sending…" : "Send confirmation link"}</button><p role="status">{message}</p></form>;
 }
 
+export function ReaderPasswordChangeForm() {
+  const router = useRouter();
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const currentPassword = String(values.get("currentPassword") ?? "");
+    const newPassword = String(values.get("newPassword") ?? "");
+    const confirmPassword = String(values.get("confirmPassword") ?? "");
+    if (newPassword !== confirmPassword) { setMessage("The new passwords do not match."); return; }
+    if (newPassword === currentPassword) { setMessage("Choose a password different from your current password."); return; }
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/readers/password", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentPassword, newPassword }) });
+      const body = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) {
+        const messages: Record<string, string> = {
+          current_password_incorrect: "The current password was not accepted.",
+          invalid_password_change: "Choose a different password with at least 12 characters.",
+          password_change_unavailable: "This account uses Google sign-in and has no local password to change.",
+          password_changed_elsewhere: "Your password changed in another request. Sign in again with the latest password.",
+          request_rate_limited: "Too many attempts. Please wait before trying again.",
+        };
+        setMessage(messages[body.error ?? ""] ?? "The password could not be changed. Please sign in again and retry.");
+        return;
+      }
+      form.reset();
+      router.push("/account/login?password=changed");
+    } catch { setMessage("The request could not reach the site. Please try again."); }
+    finally { setBusy(false); }
+  }
+  return <form className="account-form" onSubmit={submit}><label htmlFor="readerCurrentPassword">Current password<input id="readerCurrentPassword" type="password" name="currentPassword" autoComplete="current-password" minLength={1} maxLength={128} required /></label><label htmlFor="readerNewPassword">New password<input id="readerNewPassword" type="password" name="newPassword" autoComplete="new-password" minLength={12} maxLength={128} required /></label><label htmlFor="readerConfirmPassword">Confirm new password<input id="readerConfirmPassword" type="password" name="confirmPassword" autoComplete="new-password" minLength={12} maxLength={128} required /></label><p className="account-help">Changing your password signs out every reader session on every device.</p><button className="button secondary" type="submit" disabled={busy}>{busy ? "Changing password…" : "Change password"}</button><p role="status">{message}</p></form>;
+}
+
 export function CompleteEmailChange() {
   const router = useRouter();
   const started = useRef(false);
