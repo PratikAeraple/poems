@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { contentProtectionPreset, defaultContentProtection, effectivePoemProtection, parseContentProtection } from "../src/lib/content-protection";
+import { contentProtectionPreset, defaultContentProtection, effectivePoemProtection, parseContentProtection, parsePoemProtectionOverride } from "../src/lib/content-protection";
 
 test("maximum protection defaults to bounded public-content deterrence", () => {
   assert.equal(defaultContentProtection.preset, "maximum");
@@ -8,6 +8,8 @@ test("maximum protection defaults to bounded public-content deterrence", () => {
   assert.equal(defaultContentProtection.blockCopy, true);
   assert.equal(defaultContentProtection.restrictPrinting, true);
   assert.equal(defaultContentProtection.watermarkOpacity, 0.07);
+  assert.equal(defaultContentProtection.watermarkColor, "#806452");
+  assert.equal(defaultContentProtection.watermarkFontSize, 16);
   assert.equal(defaultContentProtection.concealWhenHidden, false);
   assert.equal(defaultContentProtection.sessionWatermarkEnabled, false);
   assert.equal(defaultContentProtection.logProtectionEvents, true);
@@ -22,13 +24,17 @@ test("standard and strict presets resolve consistently", () => {
   assert.equal(strict.concealWhenHidden, false);
 });
 
-test("protection settings reject unsafe opacity, rotation and oversized watermark text", () => {
+test("protection settings reject unsafe opacity, rotation, watermark styling and oversized text", () => {
   const invalidOpacity = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkOpacity: 0.8 });
   const invalidRotation = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkRotation: 120 });
   const invalidText = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkText: "x".repeat(161) });
+  const invalidColor = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkColor: "red; background:url(x)" });
+  const invalidFontSize = parseContentProtection({ ...defaultContentProtection, preset: "custom", watermarkFontSize: 37 });
   assert.equal(invalidOpacity.success, false);
   assert.equal(invalidRotation.success, false);
   assert.equal(invalidText.success, false);
+  assert.equal(invalidColor.success, false);
+  assert.equal(invalidFontSize.success, false);
 });
 
 test("maximum preset cannot be weakened by submitted checkbox values", () => {
@@ -59,6 +65,8 @@ test("older stored protection settings retain custom values and receive the even
     assert.equal(parsed.data.logProtectionEvents, true);
     assert.equal(parsed.data.sessionWatermarkEnabled, false);
     assert.equal(parsed.data.watermarkText, "© {author} · personal site");
+    assert.equal(parsed.data.watermarkColor, "#806452");
+    assert.equal(parsed.data.watermarkFontSize, 16);
   }
 });
 
@@ -82,6 +90,7 @@ test("poem-level protection inherits site policy until a valid per-poem override
     blockDrag: true, restrictPrinting: true, restrictBrowserSave: true,
     watermarkEnabled: true, repeatedWatermark: false, concealWhenHidden: false,
     watermarkText: "© {author} · selected poem", watermarkOpacity: 0.11, watermarkRotation: -20,
+    watermarkColor: "#733d46", watermarkFontSize: 20,
     warningMessage: "Please share this poem's original link.",
   });
   assert.equal(overridden.preset, "custom");
@@ -90,7 +99,11 @@ test("poem-level protection inherits site policy until a valid per-poem override
   assert.equal(overridden.watermarkText, "© {author} · selected poem");
   assert.equal(overridden.watermarkOpacity, 0.11);
   assert.equal(overridden.watermarkRotation, -20);
+  assert.equal(overridden.watermarkColor, "#733d46");
+  assert.equal(overridden.watermarkFontSize, 20);
   assert.equal(overridden.warningMessage, "Please share this poem's original link.");
   assert.equal(effectivePoemProtection(defaultContentProtection, { enabled: true, watermarkOpacity: 0.9 }), defaultContentProtection);
   assert.equal(effectivePoemProtection(defaultContentProtection, { enabled: "yes" }), defaultContentProtection);
+  const invalidOverride = parsePoemProtectionOverride({ enabled: true, disableSelection: true, blockContextMenu: true, blockCopy: true, blockDrag: true, restrictPrinting: true, restrictBrowserSave: true, watermarkEnabled: true, repeatedWatermark: true, concealWhenHidden: false, watermarkColor: "rgb(0 0 0)", watermarkFontSize: 40 });
+  assert.equal(invalidOverride.success, false);
 });

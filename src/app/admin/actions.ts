@@ -553,6 +553,8 @@ export async function updateContentProtectionAction(formData: FormData) {
     watermarkText: formData.get("watermarkText"),
     watermarkOpacity: Number(formData.get("watermarkOpacity")),
     watermarkRotation: Number(formData.get("watermarkRotation")),
+    watermarkColor: formData.get("watermarkColor"),
+    watermarkFontSize: Number(formData.get("watermarkFontSize")),
     warningMessage: formData.get("warningMessage"),
   });
   if (!parsed.success) redirect("/admin/settings/content-protection?error=invalid");
@@ -587,6 +589,8 @@ export async function updatePoemProtectionOverrideAction(formData: FormData) {
     watermarkText: String(formData.get("watermarkText") ?? "").trim(),
     watermarkOpacity: Number(formData.get("watermarkOpacity")),
     watermarkRotation: Number(formData.get("watermarkRotation")),
+    watermarkColor: String(formData.get("watermarkColor") ?? ""),
+    watermarkFontSize: Number(formData.get("watermarkFontSize")),
     warningMessage: String(formData.get("warningMessage") ?? "").trim(),
     concealWhenHidden: formData.get("concealWhenHidden") === "true",
     sessionWatermarkEnabled: formData.get("sessionWatermarkEnabled") === "true",

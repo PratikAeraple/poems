@@ -18,6 +18,8 @@ const schema = z.object({
   watermarkText: z.string().trim().min(1).max(160),
   watermarkOpacity: z.number().min(0.03).max(0.25),
   watermarkRotation: z.number().min(-60).max(60),
+  watermarkColor: z.string().regex(/^#[0-9a-f]{6}$/i).default("#806452"),
+  watermarkFontSize: z.number().int().min(8).max(36).default(16),
   warningMessage: z.string().trim().min(1).max(180),
 });
 
@@ -34,6 +36,8 @@ const poemOverrideSchema = z.object({
   watermarkText: z.string().trim().min(1).max(160).optional(),
   watermarkOpacity: z.number().min(0.03).max(0.25).optional(),
   watermarkRotation: z.number().min(-60).max(60).optional(),
+  watermarkColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  watermarkFontSize: z.number().int().min(8).max(36).optional(),
   warningMessage: z.string().trim().min(1).max(180).optional(),
   concealWhenHidden: z.boolean(),
   sessionWatermarkEnabled: z.boolean().optional(),
@@ -59,6 +63,8 @@ export const defaultContentProtection: ContentProtectionSettings = {
   watermarkText: "© {author} · poems.brutehack.com",
   watermarkOpacity: 0.07,
   watermarkRotation: -30,
+  watermarkColor: "#806452",
+  watermarkFontSize: 16,
   warningMessage: "Some words are meant to be felt, not copied.",
 };
 
