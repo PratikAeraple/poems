@@ -78,6 +78,6 @@ export function ProtectedPoem({ children, title, language, authorName = "Simran"
       {active && settings.restrictPrinting ? <div className="print-only" aria-hidden="true"><h2>{title}</h2><p>This literary work is protected by copyright.</p><p>© {year} {authorName}. All rights reserved.</p><p>Unauthorized reproduction, publication or redistribution is prohibited except where permitted by applicable law.</p><p>Read the original work at: {canonicalUrl}</p></div> : null}
     </article>
     <button className="text-link share-link" type="button" onClick={share}>{copied ? "Link copied" : "Share this page"}</button>
-    {notice ? <div className="poem-notice" role="status">{settings.warningMessage}<small>© {authorName}. All rights reserved. Please share the original link.</small><button type="button" onClick={share}>Share link</button></div> : null}
+    {notice ? <div className="poem-notice" role="status"><button className="poem-notice-close" type="button" aria-label="Close copyright notice" onClick={() => setNotice(false)}>Close</button><strong>{settings.warningMessage}</strong><small>© {authorName}. All rights reserved. Please share the original link.</small><button type="button" onClick={share}>Share link</button></div> : null}
   </>;
 }

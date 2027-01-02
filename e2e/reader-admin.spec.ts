@@ -274,6 +274,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await expect(page.locator(".watermark-tile")).toHaveCSS("row-gap", "50px");
     await page.locator(".protected-writing").dispatchEvent("copy");
     await expect(page.locator(".poem-notice")).toContainText("Please share this poem's original link.");
+  await page.getByRole("button", { name: "Close copyright notice" }).click();
+  await expect(page.locator(".poem-notice")).toHaveCount(0);
     await page.goto("/admin/poems");
     await page.getByRole("link", { name: `Synthetic protection fixture ${test.info().project.name}` }).click();
     await page.getByRole("link", { name: "Edit" }).click();
