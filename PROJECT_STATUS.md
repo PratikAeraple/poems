@@ -5,7 +5,7 @@ Updated: 2027-01-01 (America/Toronto)
 ## Active source-only goal checkpoint — 2027-01-01
 
 - This goal covers source development only; production deployment is intentionally owner-run and is not a development blocker.
-- Latest pushed revision: `ce0cfc4` (`main`); CI `53226570937` is running. Campaign-session chart source and an isolated browser assertion are now added locally, using retained consented counts only. The cohort chart batch passes 103 unit tests, lint, typecheck, and optimized build; CI `53226214106` is still checking the preceding E2E corrections. Production is unchanged.
+- Latest pushed revision: `30051ba` (`main`); CI `53227195691` is running. The campaign-session chart and 390px no-overflow screenshot/assertion are pushed; earlier source batch passes 103 unit tests, lint, typecheck, optimized build, audit, and shell checks. CI `53226214106` passed the category/media E2E corrections; cohort and campaign browser verification remains pending. Production is unchanged.
 - Local campaign-chart follow-up passes lint, typecheck, 103 unit tests and optimized build; browser validation will run in the next GitHub Actions workflow. Saved campaign counts remain retention-bounded and consent-based.
 - The campaign workflow now also captures a 390px screenshot and asserts no document overflow around the chart and saved campaign rows; this awaits Actions.
 - Latest pushed revision: `f150262` (`main`); CI `53226214106` is running after two isolated E2E synchronization/selector corrections. Local follow-up adds 7-day and 30-day retention-rate charts from mature opt-in cohorts only; 103/103 unit tests and lint/typecheck pass, with the chart E2E and full CI pending. No production operations were performed.
