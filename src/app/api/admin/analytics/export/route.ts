@@ -115,7 +115,7 @@ export async function GET(request: Request) {
         ]);
         const previousByType = new Map(previousEvents.map((item) => [item.type, item._count._all]));
         const compared = [...currentEvents.map((item) => ({ label: item.type, current: item._count._all, previous: previousByType.get(item.type) ?? 0 })), { label: "poem_likes", current: currentLikes, previous: previousLikes }, { label: "approved_comments", current: currentComments, previous: previousComments }];
-        rows.push(["Period comparison · engagement actions", "Current / previous equal-length period / change", "Retained-detail comparison"]);
+        rows.push(["Period comparison · engagement actions", "Current / Previous equal-length period / change", "Retained-detail comparison"]);
         for (const item of compared) rows.push([item.label, `${item.current} / ${item.previous} / ${percentChange(item.current, item.previous)}`, "Recorded metric; see collection note above"]);
       }
     } else {

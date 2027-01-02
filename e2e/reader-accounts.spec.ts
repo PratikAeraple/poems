@@ -13,6 +13,7 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   const anonymousSave = await page.request.post("/api/readers/favourites/test-poem-synthetic", { headers: { origin } });
   expect(anonymousSave.status()).toBe(401);
   expect((await page.request.get("/api/readers/me/avatar")).status()).toBe(401);
+  expect((await page.request.get("/api/readers/me/export")).status()).toBe(401);
   expect((await page.request.post("/api/readers/me/avatar", { headers: { origin: "https://attacker.invalid" }, multipart: { file: { name: "avatar.png", mimeType: "image/png", buffer: Buffer.from("not-an-image") } } })).status()).toBe(403);
   const registration = await page.request.post("/api/readers/register", { headers: { origin }, data: { email: `reader-${Date.now()}@example.invalid`, displayName: "Synthetic Reader", password: "test-reader-password-123!" } });
   expect(registration.status()).toBe(503);
@@ -105,6 +106,15 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await expect(page.getByRole("button", { name: "Remove from reading list" })).toBeVisible();
   await page.goto("/account");
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download my account data" })).toBeVisible();
+  const accountExport = await page.request.get("/api/readers/me/export");
+  expect(accountExport.status()).toBe(200);
+  expect(accountExport.headers()["cache-control"]).toContain("no-store");
+  const accountData = await accountExport.json();
+  expect(accountData.account).toMatchObject({ email: "reader-test@example.invalid", displayName: updatedName });
+  expect(accountData.savedPublicPoems).toContainEqual(expect.objectContaining({ slug: "test-poem-synthetic" }));
+  expect(accountData).not.toHaveProperty("passwordHash");
+  expect(accountData).not.toHaveProperty("readerSessions");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/account");

@@ -2,7 +2,11 @@
 
 ## Current source checkpoint — 2027-01-02
 
-Analytics traffic-source and engagement views now show equal-length previous-period comparisons when both periods remain inside the configured detail-retention window. Engagement CSV/XLSX/PDF export tables include retained-period comparisons for measured events, likes, and approved comments. Device/browser comparison is explicitly unavailable because historical session snapshots for those fields are not stored; the UI avoids comparing a visitor's current profile against old periods. Comparison views do not attribute archived aggregate totals to dimensions the archive does not retain. CI exposed a strict-mode source-table locator ambiguity; the E2E assertion is now scoped to the comparison panel and awaits exact-revision CI. Local lint, typecheck, 129 unit tests, optimized Next build, repository secret scan, and diff check pass. No production deployment was attempted.
+Readers now have an authenticated no-store JSON account export for account metadata, currently public saved poems, and only explicitly linked consented analytics. It omits password/session/token secrets and unrelated visitors, and returns an explicit over-limit response rather than silently truncating. Reader account browser coverage includes signed-out denial, ownership, saved poem output, and no-store headers. This batch is locally validated; cross-browser CI is pending.
+
+## Current source checkpoint — 2027-01-02
+
+Analytics traffic-source and engagement views now show equal-length previous-period comparisons when both periods remain inside the configured detail-retention window. Engagement CSV/XLSX/PDF export tables include retained-period comparisons for measured events, likes, and approved comments. Device/browser comparison is explicitly unavailable because historical session snapshots for those fields are not stored; the UI avoids comparing a visitor's current profile against old periods. Comparison views do not attribute archived aggregate totals to dimensions the archive does not retain. CI exposed and received fixes for a strict-mode source-table locator ambiguity and a case-sensitive CSV expectation; new exact-revision CI is pending. Local lint, typecheck, 129 unit tests, optimized Next build, repository secret scan, and diff check pass. No production deployment was attempted.
 
 ## Current source checkpoint — 2027-01-02
 
