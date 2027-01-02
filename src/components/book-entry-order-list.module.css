@@ -1,0 +1,11 @@
+.list :global(.book-entry-drag-handle) {
+  cursor: grab;
+  touch-action: none;
+}
+.list :global(.book-entry-drag-handle:active) {
+  cursor: grabbing;
+}
+.list :global(li[data-book-entry-id]:focus-within) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}

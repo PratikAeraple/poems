@@ -40,6 +40,15 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.getByRole("button", { name: "Move chapter Letters to remember up" }).click();
   await expect(page.locator(".book-section h4").first()).toHaveText("Letters to remember");
   const chapterOne = page.locator(".book-section").filter({ has: page.getByRole("heading", { name: "Chapter 1" }) });
+  const chapterTwo = page.locator(".book-section").filter({ has: page.getByRole("heading", { name: "Letters to remember" }) });
+  await chapterTwo.getByLabel("Add a poem snapshot").selectOption(poemId!);
+  await chapterTwo.getByRole("button", { name: "Add snapshot" }).click();
+  await expect(page).toHaveURL(/entry=added/);
+  const beforeDrag = await chapterTwo.locator("li[data-book-entry-id]").evaluateAll((items) => items.map((item) => item.getAttribute("data-book-entry-id")));
+  expect(beforeDrag).toHaveLength(2);
+  await chapterTwo.locator(`li[data-book-entry-id="${beforeDrag[1]}"] .book-entry-drag-handle`).dragTo(chapterTwo.locator(`li[data-book-entry-id="${beforeDrag[0]}"]`));
+  await expect(page).toHaveURL(/order=saved/);
+  await expect.poll(() => chapterTwo.locator("li[data-book-entry-id]").evaluateAll((items) => items.map((item) => item.getAttribute("data-book-entry-id")))).toEqual([beforeDrag[1], beforeDrag[0]]);
   await chapterOne.getByLabel("Add a poem snapshot").selectOption(poemId!);
   await chapterOne.getByRole("button", { name: "Add snapshot" }).click();
   await expect(page).toHaveURL(/entry=added/);

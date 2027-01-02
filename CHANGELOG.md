@@ -15,6 +15,7 @@
 - Correct the reader-account capability summary to distinguish implemented self-service deletion from SMTP-dependent email delivery.
 - Add an authenticated book-project print preview that renders saved snapshot content and respects manuscript trim and poem page-break settings.
 - Improve administrator notification summary labeling and avatar text contrast after the WCAG browser scan identified both issues.
+- Add audited drag-and-drop ordering for poem snapshots within manuscript chapters while retaining keyboard-accessible move controls.
 
 ## Unreleased — 2027-01-01
 
@@ -241,3 +242,9 @@
 - Optional consent-gated pseudonymous session reference in public poem watermarks, with per-poem settings, cache prevention, withdrawal clearing, and browser regression coverage.
 - Narrowed a WebKit-only cancelled admin route-prefetch diagnostic so real navigations and other request failures remain covered.
 - Added a current-session active writing timer that pauses while the tab is hidden or idle, with unit and browser assertions.
+### Fixed
+- Kept the live appearance preview’s sample accent chip readable when an administrator chooses low-contrast accent colours; the chip now uses the selected theme’s primary text colour.
+
+### Added
+- Added drag-handle poem ordering to private book chapters with transactional server persistence and existing keyboard/touch movement controls retained.
+- Added browser coverage for dragging snapshots, checking saved order, and narrow manuscript print-preview layout.

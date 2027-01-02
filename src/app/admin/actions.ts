@@ -866,6 +866,40 @@ export async function moveBookEntryAction(formData: FormData) {
   redirect(`/admin/publishing/books/${projectId}`);
 }
 
+export async function reorderBookEntryAction(formData: FormData) {
+  await requireSameOrigin();
+  const admin = await requireAdmin();
+  const entryId = z.string().min(1).max(32).safeParse(formData.get("entryId"));
+  const targetEntryId = z.string().min(1).max(32).safeParse(formData.get("targetEntryId"));
+  if (!entryId.success || !targetEntryId.success || entryId.data === targetEntryId.data) redirect("/admin/publishing/books");
+  const projectId = await db.$transaction(async (tx) => {
+    const initial = await tx.bookEntry.findUnique({ where: { id: entryId.data }, select: { section: { select: { projectId: true } } } });
+    if (!initial) return null;
+    await tx.$queryRaw`SELECT id FROM "BookProject" WHERE id = ${initial.section.projectId} FOR UPDATE`;
+    const [entry, target] = await Promise.all([
+      tx.bookEntry.findUnique({ where: { id: entryId.data }, select: { id: true, sectionId: true, section: { select: { projectId: true } } } }),
+      tx.bookEntry.findUnique({ where: { id: targetEntryId.data }, select: { id: true, sectionId: true } }),
+    ]);
+    if (!entry || entry.section.projectId !== initial.section.projectId || !target || target.sectionId !== entry.sectionId) return null;
+    const entries = await tx.bookEntry.findMany({ where: { sectionId: entry.sectionId }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { id: true } });
+    if (entries.length > 500) return null;
+    const sourceIndex = entries.findIndex((item) => item.id === entry.id);
+    const targetIndex = entries.findIndex((item) => item.id === target.id);
+    if (sourceIndex < 0 || targetIndex < 0) return null;
+    const [moving] = entries.splice(sourceIndex, 1);
+    entries.splice(targetIndex, 0, moving);
+    for (const [sortOrder, item] of entries.entries()) {
+      await tx.bookEntry.update({ where: { id: item.id }, data: { sortOrder } });
+    }
+    await tx.bookProject.update({ where: { id: initial.section.projectId }, data: { updatedAt: new Date() } });
+    await tx.auditEvent.create({ data: { adminId: admin.id, action: "book.entry_reorder", resource: "book_project", resourceId: initial.section.projectId, details: { entries: entries.length, method: "drag" } } });
+    return initial.section.projectId;
+  });
+  if (!projectId) redirect("/admin/publishing/books?error=order");
+  revalidatePath(`/admin/publishing/books/${projectId}`);
+  redirect(`/admin/publishing/books/${projectId}?order=saved`);
+}
+
 export async function moveBookEntryToSectionAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
