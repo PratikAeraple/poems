@@ -819,6 +819,8 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#writing-toolbar details[open]")).toHaveCount(0);
   await page.locator(".writing-details > summary").click();
   await page.getByLabel(collectionName).check();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue(draftTitle);
