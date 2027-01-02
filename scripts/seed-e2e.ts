@@ -34,6 +34,8 @@ async function main() {
   const tag = await db.tag.upsert({ where: { slug: "synthetic-test-tag" }, update: {}, create: { title: "Synthetic Test Tag", slug: "synthetic-test-tag" } });
   await db.poemCategory.upsert({ where: { poemId_categoryId: { poemId: poem.id, categoryId: category.id } }, update: {}, create: { poemId: poem.id, categoryId: category.id } });
   await db.poemTag.upsert({ where: { poemId_tagId: { poemId: poem.id, tagId: tag.id } }, update: {}, create: { poemId: poem.id, tagId: tag.id } });
+  const collection = await db.collection.upsert({ where: { slug: "synthetic-test-collection" }, update: { isVisible: true, description: "A collection for isolated browser checks." }, create: { title: "A Synthetic Test Collection", slug: "synthetic-test-collection", description: "A collection for isolated browser checks.", isVisible: true } });
+  await db.poemCollection.upsert({ where: { poemId_collectionId: { poemId: poem.id, collectionId: collection.id } }, update: { sortOrder: 0 }, create: { poemId: poem.id, collectionId: collection.id, sortOrder: 0 } });
   for (const project of ["chromium", "firefox", "webkit"]) {
     const slug = `test-poem-protection-${project}`;
     await db.poem.upsert({ where: { slug }, update: { protectionOverride: Prisma.DbNull }, create: { title: `Synthetic protection fixture ${project}`, slug, content: "This synthetic poem checks its own protection override.", status: "PUBLISHED", visibility: "PUBLIC", publishedAt: new Date(), language: "en", writingType: "poem" } });

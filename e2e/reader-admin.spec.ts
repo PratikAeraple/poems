@@ -37,6 +37,8 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.getByRole("heading", { name: /some things are easier to write than to say/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /read the poems/i })).toBeVisible();
   await expect(page.locator(".section-head").last().locator("p")).toHaveText(/^\d+ published pieces?$/);
+  await expect(page.getByRole("heading", { name: "Selected collections" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "A Synthetic Test Collection" })).toHaveAttribute("href", "/collections/synthetic-test-collection");
   const libraryYear = new Date().getFullYear();
   await page.goto(`/poems?q=Synthetic&language=en&type=poem&category=synthetic-test-category&tag=synthetic-test-tag&year=${libraryYear}&sort=title`);
   await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
@@ -336,6 +338,12 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(page.getByRole("heading", { name: "Compare poem performance" })).toBeVisible();
   await expect(page.getByRole("rowheader", { name: "A Synthetic Test Poem" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recorded opens" })).toBeVisible();
+  await mkdir("artifacts/visual", { recursive: true });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-poem-compare-1440.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const comparisonWidths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(comparisonWidths.scroll, `poem comparison overflows at 390px`).toBeLessThanOrEqual(comparisonWidths.viewport + 1);
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-poem-compare-390.png`, fullPage: true });
   await page.goto("/admin/analytics/pages?range=30d");
   await expect(page.getByRole("heading", { name: "Internal navigation flows" })).toBeVisible();
   await page.goto("/admin/analytics/geography");
