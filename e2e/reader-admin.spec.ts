@@ -212,7 +212,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     await page.getByLabel("Horizontal repeat spacing").fill("72");
     await page.getByLabel("Vertical repeat spacing").fill("54");
     const siteWatermarkPreview = page.getByRole("img", { name: /Watermark preview:/ });
-    await expect(siteWatermarkPreview.locator("span")).toHaveAttribute("style", /font-size:\s*18px/);
+    await expect(siteWatermarkPreview.locator("span").first()).toHaveAttribute("style", /font-size:\s*18px/);
     await expect(siteWatermarkPreview).toHaveAttribute("style", /column-gap:\s*72px/);
     await expect(siteWatermarkPreview).toHaveAttribute("style", /row-gap:\s*54px/);
     await page.getByLabel("Record consented protection interactions").uncheck();

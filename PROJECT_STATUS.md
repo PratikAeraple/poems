@@ -4,6 +4,10 @@ Updated: 2027-01-01 (America/Toronto)
 
 ## Active source-only goal checkpoint — 2027-01-01
 
+- This goal covers source development only; production deployment is intentionally owner-run and is not a development blocker.
+- CI `53222603624` isolated a test locator issue in the repeated watermark preview (six expected spans). The E2E assertion now targets the first sample. The focused local browser server timed out before `/api/healthz`; the corrected full CI run will provide the isolated browser/runtime check.
+- Local working tree also updates content-protection documentation to describe color, size, spacing, live previews and consent-gated pseudonymous references accurately.
+
 - Recent commits `125451d` (WebKit canceled-prefetch E2E correction, CI `53219149042` pass) and `f85bd9c` (visible/recent-activity active writing timer, CI `53219492811` pass) are verified.
 - Local follow-up adds an accessible responsive donut chart for actual filtered device/source analytics, alongside existing chart and table views. Browser coverage includes keyboard operation and table disclosure. Local lint, typecheck, 99 unit tests, and optimized production build pass; CI is pending after push.
 - No production operations were performed. Geography remains intentionally disabled because no authenticated trusted-proxy boundary or local geo database is configured.
