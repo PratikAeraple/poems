@@ -397,6 +397,14 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(visitorHeaders.nth(5)).toHaveText("Browser");
   await page.reload();
   await expect(page.getByRole("table").getByRole("columnheader").nth(5)).toHaveText("Browser");
+  await page.getByRole("table").getByRole("link", { name: "Sort visitor by Country" }).click();
+  await expect(page).toHaveURL(/sort=countryCode&direction=asc/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileVisitorSort = page.getByRole("navigation", { name: "Sort visitor records" });
+  await expect(mobileVisitorSort).toBeVisible();
+  await mobileVisitorSort.getByRole("link", { name: "Sort visitor by Browser" }).click();
+  await expect(page).toHaveURL(/sort=browser&direction=asc/);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/admin/analytics/sources");
   const sourceChart = page.getByRole("group", { name: /Recorded traffic sessions/ });
   await expect(sourceChart).toBeVisible();
@@ -427,9 +435,11 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await expect(savedCampaignRow).toBeVisible();
   const campaignUrl = await savedCampaignRow.getByRole("link").getAttribute("href");
   expect(campaignUrl).toBeTruthy();
+  const configuredCampaignUrl = new URL(campaignUrl!);
+  const isolatedCampaignUrl = new URL(`${configuredCampaignUrl.pathname}${configuredCampaignUrl.search}`, page.url());
   const anonymousContext = await page.context().browser()!.newContext();
   const anonymousPage = await anonymousContext.newPage();
-  await anonymousPage.goto(campaignUrl!);
+  await anonymousPage.goto(isolatedCampaignUrl.toString());
   await anonymousPage.getByRole("button", { name: "Accept analytics" }).click();
   const attributedVisit = anonymousPage.waitForResponse((response) => {
     if (!response.url().endsWith("/api/analytics/events") || response.request().method() !== "POST") return false;
