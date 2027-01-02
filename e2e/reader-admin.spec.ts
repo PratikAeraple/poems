@@ -823,21 +823,21 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.getByText("Emoji", { exact: true }).click();
   await page.getByRole("button", { name: "Insert Moon emoji" }).click();
   await expect(editor).toContainText("🌙");
-  const linkVerse = editor.locator("p").filter({ hasText: "WORDS BY SIMRAN" }).last();
   await page.getByRole("button", { name: /formatting tools/i }).click();
-  await linkVerse.click();
-  await linkVerse.press("Home");
-  await linkVerse.press("Shift+End");
+  // The final paragraph inherits RTL direction from the previous heading;
+  // native document selection avoids browser-specific Home/End semantics.
+  await editor.press("Control+a");
   await page.getByRole("button", { name: /formatting tools/i }).click();
   if (!(await advancedTools.evaluate((element) => (element as HTMLDetailsElement).open))) await page.getByText("Format · Insert · More", { exact: true }).click();
   await page.getByText("Link", { exact: true }).click();
   await page.getByLabel("Link URL").fill("/poems/test-poem-synthetic");
   await page.getByRole("button", { name: "Apply link" }).click();
-  await expect(linkVerse.locator("a")).toHaveAttribute("href", "/poems/test-poem-synthetic");
+  const safeLink = editor.locator('a[href="/poems/test-poem-synthetic"]');
+  await expect(safeLink).toContainText("WORDS BY SIMRAN");
   await page.getByLabel("Link URL").fill("javascript:alert(1)");
   await page.getByRole("button", { name: "Apply link" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Use an HTTPS address" })).toBeVisible();
-  await expect(linkVerse.locator("a")).toHaveAttribute("href", "/poems/test-poem-synthetic");
+  await expect(safeLink).toContainText("WORDS BY SIMRAN");
   await editor.press("Control+a");
   await editor.press("Control+b");
   await expect.poll(() => editor.locator("strong").count()).toBeGreaterThan(0);
