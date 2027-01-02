@@ -221,10 +221,8 @@ test("reader password change verifies the current credential and revokes every s
     const sessions = await db.readerSession.findMany({ where: { readerId }, select: { revokedAt: true } });
     expect(sessions).toHaveLength(2);
     expect(sessions.every((session) => session.revokedAt !== null)).toBe(true);
-    await page.getByLabel("Email address").fill(email);
-    await page.getByLabel("Password").fill(currentPassword);
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.locator(".account-feedback").filter({ hasText: "could not be completed" })).toBeVisible();
+    const rejectedOldPassword = await page.request.post("/api/readers/login", { headers: { origin }, data: { email, password: currentPassword } });
+    expect(rejectedOldPassword.status()).toBe(401);
     await page.getByLabel("Email address").fill(email);
     await page.getByLabel("Password").fill(newPassword);
     await page.getByRole("button", { name: "Sign in" }).click();
