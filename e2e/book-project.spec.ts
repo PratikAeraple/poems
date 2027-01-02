@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import * as OTPAuth from "otpauth";
+import { mkdir } from "node:fs/promises";
 
 test("administrator can snapshot, chapter, order and export a private book project", async ({ page }) => {
   const title = `CI book ${test.info().project.name}-${Date.now()}`;
@@ -75,6 +76,13 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await expect(page.getByRole("heading", { level: 2, name: `${title} revised (copy)` })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Contents" })).toBeVisible();
   await expect(page.locator(".poem-text")).toContainText("Only a fixture");
+  await mkdir("artifacts/visual", { recursive: true });
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-book-preview-1280.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const previewWidths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(previewWidths.scroll, "manuscript preview overflows at 390px").toBeLessThanOrEqual(previewWidths.viewport + 1);
+  await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-book-preview-390.png`, fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: "Print preview" })).toBeHidden();
   await page.emulateMedia({ media: "screen" });

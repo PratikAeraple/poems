@@ -10,6 +10,7 @@
 - CI run `53241095166` validated book duplication in Chromium and Firefox but failed its admin-overview WCAG scan on insufficient avatar contrast and a notification summary label mismatch; it also recorded one retry-passed Firefox transport flake. The avatar now uses the high-contrast theme text colour; the summary retains its visible “Notifications” name and exposes the unread count as screen-reader text. These fixes await exact-revision CI.
 - Run `53241596248` completed with the same two accessibility findings, confirming they still reproduce on `c2f35f9`; they are addressed in the later local source. Run `53242045790` is validating `65f4020`, including the new print preview and those accessibility fixes.
 - Run `53242045790` found the preview rendered the saved fixture snapshot correctly but its new E2E expected a different fixture sentence. The assertion now checks the actual synthetic snapshot text; no production content or preview code was changed for this mismatch. The run also covers pre-accessibility-fix revision `65f4020`; later CI validates `0ddb71a` and the corrected assertion.
+- The manuscript-preview E2E now captures synthetic 1280px and 390px visual artifacts and asserts no horizontal overflow on mobile; CI uploads these sanitized screenshots for review.
 - Next: verify current browser/runtime workflows in GitHub Actions, fix any actual failures, and continue the remaining source backlog. Do not stop at this checkpoint.
 
 ## Current live checkpoint — 2027-01-01
