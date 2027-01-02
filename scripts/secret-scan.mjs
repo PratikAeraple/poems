@@ -33,7 +33,7 @@ for (const file of files) {
     for (const [label, pattern] of patterns) {
       const match = lines[index].match(pattern);
       if (!match) continue;
-      if (label === "long credential assignment" && /(?:placeholder|example|change[-_ ]?me|test[-_ ]|your[-_ ]|replace[-_ ]|\$\{|\bbuild:build\b)/i.test(match[1])) continue;
+      if (label === "long credential assignment" && /(?:^|[/:])(?:placeholder|example|change[-_ ]?me|test[-_ ]only|your[-_ ]|replace[-_ ]with|build:build)(?:[-_/:@][^\s]*|$)|^\$\{/i.test(match[1])) continue;
       findings.push(`${file}:${index + 1}: ${label}`);
     }
   }
