@@ -115,6 +115,8 @@ test("public reading and owner dashboard remain legible across viewport classes"
   await expect(page.locator(".print-only")).toHaveCSS("display", "none");
   await page.goto("/poems/test-poem-scheduled");
   await expect(page.getByRole("heading", { name: "A Due Scheduled Test Piece" })).toBeVisible();
+  await page.goto("/privacy");
+  await expect(page.getByText(/Email replies and account verification or password reset require the owner’s protected SMTP configuration/)).toBeVisible();
   await page.goto("/search?q=Synthetic");
   await expect(page.getByRole("link", { name: "A Synthetic Test Poem" })).toBeVisible();
   await page.goto("/search?q=must");
@@ -420,6 +422,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await page.goto("/admin/analytics/visitors");
   await expect(page.locator(".admin-header h1")).toHaveText("All visitors");
+  await page.setViewportSize({ width: 1440, height: 1000 });
   const visitorTable = page.getByRole("table");
   await expect(visitorTable.getByRole("columnheader", { name: "Browser" })).toBeVisible();
   await page.getByText("Choose and order table columns").click();
