@@ -33,7 +33,14 @@ export async function generateMetadata(): Promise<Metadata> {
   title: { default: `${branding.siteName} — ${branding.tagline}`, template: `%s · ${branding.siteName}` },
   description: branding.introduction,
   robots: { index: true, follow: true },
-  icons: { icon: "/poems-mark.svg", apple: "/poems-mark.svg" },
+  icons: {
+    icon: [
+      { url: "/poems-mark.svg", type: "image/svg+xml", sizes: "any" },
+      { url: "/poems-icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/poems-icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   manifest: "/manifest.webmanifest",
   alternates: { types: { "application/rss+xml": "/feed.xml" } },
   };

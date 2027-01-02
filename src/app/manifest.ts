@@ -13,6 +13,10 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     display: "standalone",
     background_color: "#f8f5ef",
     theme_color: "#f8f5ef",
-    icons: [{ src: "/poems-mark.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+    icons: [
+      { src: "/poems-mark.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/poems-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/poems-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+    ],
   };
 }

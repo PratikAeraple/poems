@@ -1,5 +1,7 @@
 # Poems — Words by Simran
 
+The installable public site uses locally generated 192px and 512px PNG icons plus a 180px Apple touch icon. Regenerate these assets from the repository's original SVG mark with `npm run icons:generate`; no external asset service is required.
+
 A self-hosted literary publishing platform for Simran’s original writing. Pratik Aeraple maintains the source and infrastructure. The production site is served at [poems.brutehack.com](https://poems.brutehack.com); production poems, database contents, environment files, backup archives, and visitor data never belong in Git.
 
 ## Current product slice

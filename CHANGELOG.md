@@ -2,6 +2,7 @@
 
 ## Unreleased — 2027-01-02
 
+- Complete PWA icon metadata with local 192px/512px install icons and a 180px Apple touch icon, a reproducible generation script, and browser regression coverage.
 - Let a signed-in reader with a local password change it after verifying the current credential; revoke all sessions and guard against stale login session creation after concurrent password or email changes. Hide the local-password form for Google-only accounts. Add browser coverage for denial, validation, revocation, and reauthentication.
 - Fix another strict-mode browser test ambiguity by targeting the appearance save notice rather than an empty live-status element.
 - Add editable manuscript preface, acknowledgements, and copyright-page notice to saved book projects, preserving them through duplication, private preview, and text, Markdown, EPUB, DOCX, and PDF exports via an additive migration.

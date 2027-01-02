@@ -19,6 +19,10 @@ A public access/correction/deletion request workflow and private administrator r
 
 ## Current source checkpoint — 2027-01-02
 
+Completed PWA icon metadata for the public site: the web manifest and page metadata reference generated 192px/512px PNG icons and a 180px Apple touch icon derived from the local SVG mark. Added an icon regeneration script and E2E coverage for manifest fields, MIME types, and raster dimensions. Local lint, typecheck, 132 unit tests, production build, high-severity audit, shell syntax, and `git diff --check` pass. Exact CI is pending; production deployment remains owner-run.
+
+## Current source checkpoint — 2027-01-02
+
 Readers now have an authenticated no-store JSON account export for account metadata, currently public saved poems, and only explicitly linked consented analytics. It omits password/session/token secrets and unrelated visitors, and returns an explicit over-limit response rather than silently truncating. A separate public privacy-request form now enters an admin-only, audited access/correction/deletion review queue; the server requires identity review and verification before marking completion, and completed/declined requests are removed after 180 days. Account export and request browser tests include a duplicate-submission throttle check. An initial CI browser failure revealed the review status redirect reset to the default tab; this is corrected, and exact CI is pending.
 
 ## Current source checkpoint — 2027-01-02
