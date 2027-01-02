@@ -668,7 +668,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-writing-1440.png`, fullPage: true });
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect(page.getByRole("link", { name: "Back to poems" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save draft" }).first()).toBeVisible();
+  await expect(page.locator(".writing-actionbar").getByRole("button", { name: "Save draft" })).toBeVisible();
   await expect(page.locator(".writing-details")).not.toHaveAttribute("open", "");
   const manuscriptBox = await page.locator(".writing-studio-content").boundingBox();
   expect(manuscriptBox?.height ?? 0).toBeGreaterThanOrEqual(430);
@@ -829,7 +829,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
     return { type: node.type, attrs: node.attrs, marks: Array.isArray(node.marks) ? node.marks.map((mark) => (mark as { type?: unknown; attrs?: unknown }).type) : undefined, content: Array.isArray(node.content) ? node.content.map(safeShape) : undefined };
   };
   expect(parseRichDocument(submittedDocument), `The editor produced a document rejected by the server allowlist: ${JSON.stringify(safeShape(submittedDocument))}`).not.toBeNull();
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.locator(".writing-actionbar").getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(/\/admin\/poems\/[a-z0-9]{20,30}$/);
   await expect(page.locator(".admin-page-title h2")).toHaveText(draftTitle);
   await expect(page.getByRole("link", { name: "View public page" })).toHaveCount(0);
@@ -861,10 +861,10 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await staleEditor.goto(`/admin/poems/${poemId}/edit`);
   await page.goto(`/admin/poems/${poemId}/edit`);
   await page.getByLabel("Short excerpt").fill("Saved from the current editing session.");
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.locator(".writing-actionbar").getByRole("button", { name: "Save draft" }).click();
   await expect(page).toHaveURL(`/admin/poems/${poemId}`);
   await staleEditor.getByLabel("Title", { exact: true }).fill(`${draftTitle} stale overwrite`);
-  await staleEditor.getByRole("button", { name: "Save draft" }).click();
+  await staleEditor.locator(".writing-actionbar").getByRole("button", { name: "Save draft" }).click();
   await expect(staleEditor.locator(".edit-conflict-alert")).toContainText("changed in another session");
   await expect(staleEditor.getByLabel("Title", { exact: true })).toHaveValue(`${draftTitle} stale overwrite`);
   await staleEditor.close();
@@ -873,7 +873,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await page.locator(".writing-studio-content").press("Control+End");
   await page.locator(".writing-studio-content").press("Enter");
   await page.locator(".writing-studio-content").pressSequentially("A later version");
-  await page.getByRole("button", { name: "Save and publish" }).click();
+  await page.locator(".writing-actionbar").getByRole("button", { name: "Publish" }).click();
   await expect(page.locator(".admin-page-title .eyebrow")).toContainText("published");
   await expect(page.getByText("2 saved versions")).toBeVisible();
   await page.getByRole("link", { name: "Compare / restore" }).last().click();

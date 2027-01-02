@@ -87,7 +87,7 @@ test("admin image uploads are validated and private media stays private", async 
   await expect(page.locator(".writing-studio-content figure[data-poem-image]")).toBeVisible();
   await expect(page.locator('input[name="contentJson"]')).toHaveValue(/"type":"poemImage"/);
   await expect(page.locator('textarea[name="content"]')).toHaveValue(/^\[Image\]\s*$/);
-  await page.getByRole("button", { name: "Save draft" }).click();
+  await page.locator(".writing-actionbar").getByRole("button", { name: "Save draft" }).click();
   await page.waitForURL((url) => /^\/admin\/poems\/[a-z0-9]+$/.test(url.pathname) && !url.pathname.endsWith("/new"));
   const draftUrl = page.url();
   await page.goto("/admin/media");
