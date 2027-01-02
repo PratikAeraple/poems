@@ -4,11 +4,16 @@ import { requireAdmin } from "@/lib/auth";
 import { formatSocialLinks, getSiteBranding } from "@/lib/branding";
 import { getSiteAppearance } from "@/lib/appearance";
 import { AppearanceEditor } from "@/components/appearance-editor";
+import { AdminEmailNotificationPreference } from "@/components/admin-email-notification-preference";
+import { db } from "@/lib/db";
+import { readerEmailConfigured } from "@/lib/reader-mail";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppearanceSettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; appearanceError?: string; appearanceSaved?: string }> }) {
   const [admin, branding, appearance, query] = await Promise.all([requireAdmin(), getSiteBranding(), getSiteAppearance(), searchParams]);
+  const notificationPreference = await db.admin.findUnique({ where: { id: admin.id }, select: { emailNotificationsEnabled: true } });
+  const emailDeliveryAvailable = readerEmailConfigured();
   return <AdminShell title="Website settings" admin={admin}>
     <div className="admin-page-title"><div><p className="eyebrow">Appearance and identity</p><h2>Website branding</h2><p>These values appear on public pages and in the reader-facing copyright line.</p></div></div>
     {query.error ? <p className="form-error" role="alert">Review the fields and try again.</p> : null}
@@ -28,5 +33,6 @@ export default async function AppearanceSettingsPage({ searchParams }: { searchP
       </form>
     </section>
     <section className="panel appearance-settings-panel"><div className="panel-title-row"><div><h3>Theme and reading layout</h3><p>Preview both palettes, tune reading width, and choose a first-visit theme.</p></div></div><AppearanceEditor appearance={appearance} /></section>
+    <AdminEmailNotificationPreference initialEnabled={notificationPreference?.emailNotificationsEnabled ?? false} deliveryAvailable={emailDeliveryAvailable} />
   </AdminShell>;
 }

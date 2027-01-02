@@ -2,6 +2,7 @@
 
 ## Unreleased — 2027-01-02
 
+- Add per-administrator opt-in email notices through protected SMTP, with generic content-free delivery, server-side configuration gating, bounded background retries, and an additive notification migration.
 - Add private access/correction/deletion request intake and an audited administrator review queue; require identity verification before completion and expire closed request records after 180 days.
 - Add a bounded, authenticated reader JSON export for account metadata, currently public saved poems, and explicitly linked consented analytics; exclude authentication secrets and refuse oversized exports instead of truncating.
 - Add retained-window previous-period comparisons to traffic-source and engagement analytics, including aggregate engagement exports; comparisons outside configured detail retention are unavailable, and device/browser comparisons are withheld because historical session snapshots are not stored.

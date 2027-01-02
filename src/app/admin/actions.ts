@@ -591,7 +591,7 @@ export async function setPrivacyRequestStatusAction(formData: FormData) {
   });
   if (result !== "updated") redirect(`/admin/privacy-requests?error=${result}`);
   revalidatePath("/admin/privacy-requests");
-  redirect("/admin/privacy-requests?updated=1");
+  redirect(`/admin/privacy-requests?status=${status.data}&updated=1`);
 }
 
 export async function updatePoemProtectionOverrideAction(formData: FormData) {

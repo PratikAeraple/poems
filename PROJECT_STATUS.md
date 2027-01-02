@@ -1,3 +1,8 @@
+
+## Current source checkpoint — 2027-01-02
+
+Optional administrator email notices are now per-admin opt-in and gated by the existing protected SMTP configuration. The scheduler processes generic, content-free dashboard notices with bounded retries; no reader message or submission details are included. SMTP-unavailable state is shown in settings and server-side enabling is rejected. Additive migration and browser coverage are included; lint, typecheck, unit tests, schema validation, build, audit, and secret scan pass locally. Exact CI is pending.
+
 ## Current source checkpoint — 2027-01-02
 
 A public access/correction/deletion request workflow and private administrator review queue are implemented with an additive migration. Identity-check progression is enforced on the server, completion is rejected until identity is marked verified, every status change is audited, request notifications contain no contact data, and closed requests expire after 180 days. The queue does not perform data disclosure or deletion automatically. Browser coverage exercises cross-origin rejection, submission, review transitions, and completion. Local validation and exact CI are pending. Production has not been accessed.
@@ -6,7 +11,7 @@ A public access/correction/deletion request workflow and private administrator r
 
 ## Current source checkpoint — 2027-01-02
 
-Readers now have an authenticated no-store JSON account export for account metadata, currently public saved poems, and only explicitly linked consented analytics. It omits password/session/token secrets and unrelated visitors, and returns an explicit over-limit response rather than silently truncating. A separate public privacy-request form now enters an admin-only, audited access/correction/deletion review queue; the server requires identity review and verification before marking completion, and completed/declined requests are removed after 180 days. Account export and request browser tests include a duplicate-submission throttle check; exact CI is pending.
+Readers now have an authenticated no-store JSON account export for account metadata, currently public saved poems, and only explicitly linked consented analytics. It omits password/session/token secrets and unrelated visitors, and returns an explicit over-limit response rather than silently truncating. A separate public privacy-request form now enters an admin-only, audited access/correction/deletion review queue; the server requires identity review and verification before marking completion, and completed/declined requests are removed after 180 days. Account export and request browser tests include a duplicate-submission throttle check. An initial CI browser failure revealed the review status redirect reset to the default tab; this is corrected, and exact CI is pending.
 
 ## Current source checkpoint — 2027-01-02
 
