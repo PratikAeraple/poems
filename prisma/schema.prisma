@@ -103,6 +103,7 @@ model SchedulerRun {
 model Reader {
   id                String             @id @default(cuid())
   email             String             @unique @db.VarChar(254)
+  avatarStoredName  String?            @unique @db.VarChar(41)
   pendingEmail      String?            @unique @db.VarChar(254)
   displayName       String             @db.VarChar(80)
   passwordHash      String?

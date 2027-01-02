@@ -5,6 +5,7 @@ import { currentReader, readerSessionCookieName, readerSessionCookieOptions } fr
 import { db } from "@/lib/db";
 import { readBoundedJson } from "@/lib/bounded-json";
 import { z } from "zod";
+import { removeStoredReaderAvatar } from "@/lib/reader-avatar";
 
 export const dynamic = "force-dynamic";
 const responseHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -28,7 +29,9 @@ export async function DELETE() {
   try { await requireSameOrigin(); } catch { return NextResponse.json({ error: "same_origin_required" }, { status: 403, headers: responseHeaders }); }
   const reader = await currentReader();
   if (!reader) return NextResponse.json({ error: "reader_sign_in_required" }, { status: 401, headers: responseHeaders });
+  const account = await db.reader.findUnique({ where: { id: reader.id }, select: { avatarStoredName: true } });
   await db.reader.delete({ where: { id: reader.id } });
+  await removeStoredReaderAvatar(account?.avatarStoredName);
   const host = (await headers()).get("host")?.toLowerCase();
   const response = NextResponse.json({ deleted: true }, { headers: responseHeaders });
   response.cookies.set(readerSessionCookieName, "", { ...readerSessionCookieOptions(new Date(0), process.env.NODE_ENV, process.env.POEMS_TEST_MODE, host), maxAge: 0 });

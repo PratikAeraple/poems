@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import argon2 from "argon2";
 import { randomBytes, randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
+import sharp from "sharp";
 import { hashToken } from "@/lib/crypto";
 
 test("reader account login, saved favourites, logout, and email-disabled signup stay private", async ({ page }) => {
@@ -11,6 +12,8 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   expect(crossOrigin.status()).toBe(403);
   const anonymousSave = await page.request.post("/api/readers/favourites/test-poem-synthetic", { headers: { origin } });
   expect(anonymousSave.status()).toBe(401);
+  expect((await page.request.get("/api/readers/me/avatar")).status()).toBe(401);
+  expect((await page.request.post("/api/readers/me/avatar", { headers: { origin: "https://attacker.invalid" }, multipart: { file: { name: "avatar.png", mimeType: "image/png", buffer: Buffer.from("not-an-image") } } })).status()).toBe(403);
   const registration = await page.request.post("/api/readers/register", { headers: { origin }, data: { email: `reader-${Date.now()}@example.invalid`, displayName: "Synthetic Reader", password: "test-reader-password-123!" } });
   expect(registration.status()).toBe(503);
   expect(await registration.json()).toMatchObject({ error: "reader_registration_unavailable" });
@@ -80,6 +83,21 @@ test("reader account login, saved favourites, logout, and email-disabled signup 
   await page.getByRole("button", { name: "Save display name" }).click();
   await expect(page.locator(".account-profile").first().getByRole("status")).toContainText("display name was updated");
   await expect(page.getByRole("heading", { name: `Hello, ${updatedName}.` })).toBeVisible();
+  const avatar = page.getByLabel("Profile photo");
+  await avatar.setInputFiles({ name: "reader-avatar.png", mimeType: "image/png", buffer: await sharp({ create: { width: 24, height: 16, channels: 3, background: "#765" } }).png().toBuffer() });
+  await page.getByRole("button", { name: "Save photo" }).click();
+  await expect(page.locator(".reader-avatar-controls [role=status]")).toContainText("Profile photo updated");
+  const avatarImage = page.locator(".reader-avatar-preview");
+  await expect(avatarImage).toBeVisible();
+  const avatarUrl = await avatarImage.getAttribute("src");
+  const avatarResponse = await page.request.get(new URL(avatarUrl!, origin).toString());
+  expect(avatarResponse.status()).toBe(200);
+  expect(avatarResponse.headers()["cache-control"]).toContain("no-store");
+  expect(avatarResponse.headers()["content-type"]).toBe("image/png");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  await expect(page.locator(".reader-avatar-controls [role=status]")).toContainText("Profile photo removed");
+  await expect(page.locator(".reader-avatar-preview")).toHaveCount(0);
   await page.goto("/poems/test-poem-synthetic");
   const favouriteButton = page.locator(".reader-favourite-control button");
   if (await favouriteButton.getAttribute("aria-pressed") === "true") await favouriteButton.click();

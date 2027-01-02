@@ -250,3 +250,4 @@
 - Added browser coverage for dragging snapshots, checking saved order, and narrow manuscript print-preview layout.
 - Added adjacent previous-period comparisons to poem detail reports for active reading, completion estimates, likes, approved comments, and consented shares; the share delta is withheld when its comparison period exceeds configured detail retention.
 - Added a private inbox reply action that uses validated protected SMTP configuration, confirms success or unavailable delivery, and records content-free reply audit events.
+- Added optional private reader profile photos with an additive migration, signature-checked square image optimization, authenticated no-store retrieval, same-origin updates, and deletion cleanup.

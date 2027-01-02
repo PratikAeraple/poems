@@ -84,7 +84,8 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.goto(`/admin/publishing/books/${copiedProjectId}/preview`);
   await expect(page.getByRole("heading", { level: 2, name: `${title} revised (copy)` })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Contents" })).toBeVisible();
-  await expect(page.locator(".poem-text")).toContainText("Only a fixture");
+  await expect(page.locator(".poem-text")).toHaveCount(2);
+  await expect(page.locator(".poem-text").first()).toContainText("Only a fixture");
   await mkdir("artifacts/visual", { recursive: true });
   await page.screenshot({ path: `artifacts/visual/${test.info().project.name}-book-preview-1280.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
