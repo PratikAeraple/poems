@@ -10,6 +10,9 @@ export type Manuscript = {
   subtitle: string;
   authorName: string;
   dedication: string;
+  preface: string;
+  acknowledgements: string;
+  copyrightNotice: string;
   biography: string;
   trimSize: string;
   sections: ManuscriptSection[];
@@ -24,23 +27,27 @@ const safeHtml = (value: string) => escapeXml(value).replaceAll("\r\n", "\n").re
 const epubLanguage = (language: string) => language === "hinglish" ? "hi-Latn" : language === "other" ? "und" : /^[a-z]{2,3}(?:-[A-Z]{2})?$/u.test(language) ? language : "und";
 
 export function manuscriptPlainText(book: Manuscript) {
-  const parts = [book.title, ...(book.subtitle ? [book.subtitle] : []), `By ${book.authorName}`];
+  const parts = [book.title, ...(book.subtitle ? [book.subtitle] : []), `By ${book.authorName}`, book.copyrightNotice.trim() || `© ${new Date().getFullYear()} ${book.authorName}. All rights reserved.`];
   if (book.dedication.trim()) parts.push(`Dedication\n${book.dedication.trim()}`);
+  if (book.preface.trim()) parts.push(`Preface\n${book.preface.trim()}`);
   for (const section of book.sections) {
     parts.push(`\n${section.title}`);
     for (const entry of section.entries) parts.push(`\n${entry.title}\n\n${entry.content}`);
   }
+  if (book.acknowledgements.trim()) parts.push(`Acknowledgements\n${book.acknowledgements.trim()}`);
   if (book.biography.trim()) parts.push(`\nAbout the author\n${book.biography.trim()}`);
   return `${parts.join("\n\n")}\n`;
 }
 
 export function manuscriptMarkdown(book: Manuscript) {
-  const parts = [`# ${book.title}`, ...(book.subtitle ? [`## ${book.subtitle}`] : []), `By ${book.authorName}`];
+  const parts = [`# ${book.title}`, ...(book.subtitle ? [`## ${book.subtitle}`] : []), `By ${book.authorName}`, book.copyrightNotice.trim() || `© ${new Date().getFullYear()} ${book.authorName}. All rights reserved.`];
   if (book.dedication.trim()) parts.push(`\n> ${book.dedication.trim().replaceAll("\n", "\n> ")}`);
+  if (book.preface.trim()) parts.push(`\n# Preface\n\n${book.preface.trim()}`);
   for (const section of book.sections) {
     parts.push(`\n# ${section.title}`);
     for (const entry of section.entries) parts.push(`\n## ${entry.title}\n\n${entry.content}`);
   }
+  if (book.acknowledgements.trim()) parts.push(`\n# Acknowledgements\n\n${book.acknowledgements.trim()}`);
   if (book.biography.trim()) parts.push(`\n# About the author\n\n${book.biography.trim()}`);
   return `${parts.join("\n\n")}\n`;
 }
@@ -50,15 +57,19 @@ export async function manuscriptEpub(book: Manuscript, identifier: string): Prom
   const entries = book.sections.flatMap((section) => section.entries.map((entry) => ({ section: section.title, entry })));
   if (!entries.length || entries.length > 500) throw new Error("Book must contain between one and 500 writing entries.");
   const zip = new JSZip();
+  const copyright = book.copyrightNotice.trim() || `© ${new Date().getFullYear()} ${book.authorName}. All rights reserved.`;
   zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
   zip.file("META-INF/container.xml", `<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`);
-  zip.file("OEBPS/titlepage.xhtml", `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><title>${safeHtml(book.title)}</title><link rel="stylesheet" type="text/css" href="print-layout.css"/></head><body><h1 class="title-page">${safeHtml(book.title)}</h1>${book.subtitle ? `<p class="subtitle">${safeHtml(book.subtitle)}</p>` : ""}<p class="author">${safeHtml(book.authorName)}</p>${book.dedication.trim() ? `<blockquote>${safeHtml(book.dedication.trim()).replaceAll("\n", "<br />")}</blockquote>` : ""}${book.biography.trim() ? `<section><h2>About the author</h2><p>${safeHtml(book.biography.trim()).replaceAll("\n", "<br />")}</p></section>` : ""}</body></html>`);
+  zip.file("OEBPS/titlepage.xhtml", `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><title>${safeHtml(book.title)}</title><link rel="stylesheet" type="text/css" href="print-layout.css"/></head><body><h1 class="title-page">${safeHtml(book.title)}</h1>${book.subtitle ? `<p class="subtitle">${safeHtml(book.subtitle)}</p>` : ""}<p class="author">${safeHtml(book.authorName)}</p>${book.dedication.trim() ? `<blockquote>${safeHtml(book.dedication.trim()).replaceAll("\n", "<br />")}</blockquote>` : ""}<section class="copyright"><p>${safeHtml(copyright).replaceAll("\n", "<br />")}</p></section>${book.biography.trim() ? `<section><h2>About the author</h2><p>${safeHtml(book.biography.trim()).replaceAll("\n", "<br />")}</p></section>` : ""}</body></html>`);
+  const hasFrontMatter = Boolean(book.preface.trim() || book.acknowledgements.trim());
+  const frontMatter = `${book.preface.trim() ? `<section><h1>Preface</h1><p>${safeHtml(book.preface.trim()).replaceAll("\n", "<br />")}</p></section>` : ""}${book.acknowledgements.trim() ? `<section><h1>Acknowledgements</h1><p>${safeHtml(book.acknowledgements.trim()).replaceAll("\n", "<br />")}</p></section>` : ""}`;
+  if (hasFrontMatter) zip.file("OEBPS/frontmatter.xhtml", `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><title>Front matter</title><link rel="stylesheet" type="text/css" href="print-layout.css"/></head><body>${frontMatter}</body></html>`);
   const manifest = entries.map((_, index) => `<item id="chapter-${index + 1}" href="text/chapter-${String(index + 1).padStart(4, "0")}.xhtml" media-type="application/xhtml+xml"/>`).join("");
-  const spine = `<itemref idref="titlepage"/>${entries.map((_, index) => `<itemref idref="chapter-${index + 1}"/>`).join("")}`;
+  const spine = `<itemref idref="titlepage"/>${hasFrontMatter ? '<itemref idref="frontmatter"/>' : ""}${entries.map((_, index) => `<itemref idref="chapter-${index + 1}"/>`).join("")}`;
   const nav = entries.map(({ section, entry }, index) => `<li><a href="text/chapter-${String(index + 1).padStart(4, "0")}.xhtml">${safeHtml(section)} — ${safeHtml(entry.title)}</a></li>`).join("");
   zip.file("OEBPS/nav.xhtml", `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en"><head><title>Contents</title></head><body><nav epub:type="toc" id="toc"><h1>Contents</h1><ol>${nav}</ol></nav></body></html>`);
   const languages = [...new Set(entries.map(({ entry }) => epubLanguage(entry.language)))];
-  zip.file("OEBPS/content.opf", `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="book-id">urn:uuid:${escapeXml(identifier)}</dc:identifier><dc:title>${safeHtml(book.title)}</dc:title><dc:creator>${safeHtml(book.authorName)}</dc:creator>${languages.map((language) => `<dc:language>${escapeXml(language)}</dc:language>`).join("")}<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d{3}Z$/, "Z")}</meta></metadata><manifest><item id="titlepage" href="titlepage.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="print-style" href="print-layout.css" media-type="text/css"/>${manifest}</manifest><spine>${spine}</spine></package>`);
+  zip.file("OEBPS/content.opf", `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="book-id">urn:uuid:${escapeXml(identifier)}</dc:identifier><dc:title>${safeHtml(book.title)}</dc:title><dc:creator>${safeHtml(book.authorName)}</dc:creator>${languages.map((language) => `<dc:language>${escapeXml(language)}</dc:language>`).join("")}<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d{3}Z$/, "Z")}</meta></metadata><manifest><item id="titlepage" href="titlepage.xhtml" media-type="application/xhtml+xml"/>${hasFrontMatter ? '<item id="frontmatter" href="frontmatter.xhtml" media-type="application/xhtml+xml"/>' : ""}<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="print-style" href="print-layout.css" media-type="text/css"/>${manifest}</manifest><spine>${spine}</spine></package>`);
   entries.forEach(({ section, entry }, index) => {
     const lines = safeHtml(entry.content).split("\n").map((line) => line ? `<p>${line}</p>` : '<p class="stanza-space"></p>').join("");
     const rtl = entry.language === "ur" ? " dir=\"rtl\"" : "";
@@ -72,7 +83,9 @@ export async function manuscriptEpub(book: Manuscript, identifier: string): Prom
 
 export async function manuscriptDocx(book: Manuscript): Promise<Uint8Array> {
   const paragraph = (text: string, style = "Normal", pageBreak = false) => `<w:p><w:pPr>${style !== "Normal" ? `<w:pStyle w:val="${style}"/>` : ""}${pageBreak ? "<w:pageBreakBefore/>" : ""}</w:pPr><w:r><w:t xml:space="preserve">${safeHtml(text)}</w:t></w:r></w:p>`;
-  const body = [paragraph(book.title, "Title"), ...(book.subtitle ? [paragraph(book.subtitle, "Subtitle")] : []), paragraph(`By ${book.authorName}`), ...(book.dedication.trim() ? [paragraph(book.dedication.trim(), "Subtitle", true)] : [])];
+  const copyright = book.copyrightNotice.trim() || `© ${new Date().getFullYear()} ${book.authorName}. All rights reserved.`;
+  const body = [paragraph(book.title, "Title"), ...(book.subtitle ? [paragraph(book.subtitle, "Subtitle")] : []), paragraph(`By ${book.authorName}`), paragraph(copyright, "Normal", true), ...(book.dedication.trim() ? [paragraph(book.dedication.trim(), "Subtitle", true)] : [])];
+  if (book.preface.trim()) body.push(paragraph("Preface", "Heading1", true), ...book.preface.trim().split(/\r?\n/u).map((line) => paragraph(line)));
   for (const section of book.sections) {
     body.push(paragraph(section.title, "Heading1", true));
     for (const entry of section.entries) {
@@ -80,6 +93,7 @@ export async function manuscriptDocx(book: Manuscript): Promise<Uint8Array> {
       for (const line of entry.content.replaceAll("\r\n", "\n").replaceAll("\r", "\n").split("\n")) body.push(paragraph(line));
     }
   }
+  if (book.acknowledgements.trim()) body.push(paragraph("Acknowledgements", "Heading1", true), ...book.acknowledgements.trim().split(/\r?\n/u).map((line) => paragraph(line)));
   if (book.biography.trim()) body.push(paragraph("About the author", "Heading1", true), ...book.biography.trim().split(/\r?\n/u).map((line) => paragraph(line)));
   const [width, height] = manuscriptTrimDimensions(book.trimSize);
   const zip = new JSZip();
@@ -113,7 +127,10 @@ export async function manuscriptPdf(book: Manuscript): Promise<Uint8Array> {
   document.fillColor("#262421").font("Helvetica-Bold").fontSize(26).text(book.title, { align: "center" });
   if (book.subtitle) document.moveDown(.4).font("Helvetica").fontSize(15).text(book.subtitle, { align: "center" });
   document.moveDown(1).fontSize(13).text(`By ${book.authorName}`, { align: "center" });
+  const copyright = book.copyrightNotice.trim() || `© ${new Date().getFullYear()} ${book.authorName}. All rights reserved.`;
+  document.addPage().font("Helvetica").fontSize(10).text(copyright, { align: "center", lineGap: 4 });
   if (book.dedication.trim()) { document.addPage(); document.moveDown(5).font("Helvetica-Oblique").fontSize(14).text(book.dedication.trim(), { align: "center", lineGap: 5 }); }
+  if (book.preface.trim()) { document.addPage(); document.font("Helvetica-Bold").fontSize(20).text("Preface", { align: "center" }).moveDown(); document.font("Helvetica").fontSize(11).text(book.preface.trim(), { lineGap: 3 }); }
   for (const section of book.sections) {
     if (!section.entries.length) continue;
     document.addPage(); document.moveDown(2).font("Helvetica-Bold").fontSize(22).text(section.title, { align: "center" });
@@ -125,6 +142,7 @@ export async function manuscriptPdf(book: Manuscript): Promise<Uint8Array> {
       }
     }
   }
+  if (book.acknowledgements.trim()) { document.addPage(); document.font("Helvetica-Bold").fontSize(20).text("Acknowledgements", { align: "center" }).moveDown(); document.font("Helvetica").fontSize(11).text(book.acknowledgements.trim(), { lineGap: 3 }); }
   if (book.biography.trim()) { document.addPage(); document.font("Helvetica-Bold").fontSize(20).text("About the author", { align: "center" }).moveDown(); document.font("Helvetica").fontSize(11).text(book.biography.trim(), { lineGap: 3 }); }
   const range = document.bufferedPageRange();
   for (let index = range.start; index < range.start + range.count; index += 1) {

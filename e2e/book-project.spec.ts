@@ -25,6 +25,9 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await expect(page.locator(".admin-page-title h2")).toHaveText(title);
 
   await page.getByRole("textbox", { name: "Title", exact: true }).fill(`${title} revised`);
+  await page.getByLabel("Preface").fill("A short note before this collection.");
+  await page.getByLabel("Acknowledgements").fill("Thank you to every reader.");
+  await page.getByLabel("Copyright page notice").fill("© 2027 Simran. All rights reserved.");
   await page.getByRole("button", { name: "Save book details" }).click();
   await expect(page.locator(".admin-page-title h2")).toHaveText(`${title} revised`);
   await page.getByLabel("Chapter title", { exact: true }).fill("Letters never sent");
@@ -87,6 +90,9 @@ test("administrator can snapshot, chapter, order and export a private book proje
   await page.goto(`/admin/publishing/books/${copiedProjectId}/preview`);
   await expect(page.getByRole("heading", { level: 2, name: `${title} revised (copy)` })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Contents" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Preface" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Acknowledgements" })).toBeVisible();
+  await expect(page.getByText("© 2027 Simran. All rights reserved.", { exact: true })).toBeVisible();
   await expect(page.locator(".poem-text")).toHaveCount(2);
   await expect(page.locator(".poem-text").first()).toContainText("Only a fixture");
   await mkdir("artifacts/visual", { recursive: true });

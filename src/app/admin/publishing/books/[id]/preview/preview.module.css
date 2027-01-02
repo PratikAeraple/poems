@@ -20,8 +20,10 @@
 .subtitle, .author { text-align: center; }
 .subtitle { font-size: 17px; }
 .author { margin-top: 48px; }
-.dedication, .contents, .biography { break-before: page; }
+.dedication, .contents, .biography, .copyright, .frontMatter { break-before: page; }
 .dedication { min-height: 5in; display: grid; align-content: center; text-align: center; white-space: pre-wrap; }
+.copyright { min-height: 5in; display: grid; align-content: center; text-align: center; white-space: pre-wrap; font-size: 13px; }
+.frontMatter { white-space: pre-wrap; }
 .contents ol { padding-inline-start: 24px; }
 .contents ul { margin: 4px 0 14px; color: #514a43; list-style: none; padding: 0; }
 .section { break-before: page; }

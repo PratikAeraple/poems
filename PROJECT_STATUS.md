@@ -1,6 +1,10 @@
 
 ## Current source checkpoint — 2027-01-02
 
+Book projects now persist editable preface, acknowledgements, and a custom copyright-page notice. The fields are carried through create, update, duplicate, private preview, plain text, Markdown, EPUB, DOCX, and print-PDF exports; empty notices use the author and current year. The additive migration is `20270102110000_book_front_matter`. Local lint, typecheck, 132 unit tests, Prisma validation/client generation, optimized build, dependency audit, shell checks, and secret scan pass. CI is pending after correcting a strict-mode browser assertion surfaced by the preceding run. This is source-only; production migration/deployment remains owner-run.
+
+## Current source checkpoint — 2027-01-02
+
 Optional administrator email notices are now per-admin opt-in and gated by the existing protected SMTP configuration. The scheduler processes generic, content-free dashboard notices with bounded retries; no reader message or submission details are included. SMTP-unavailable state is shown in settings and server-side enabling is rejected. Additive migration and browser coverage are included; lint, typecheck, unit tests, schema validation, build, audit, and secret scan pass locally. Exact CI is pending.
 
 ## Current source checkpoint — 2027-01-02

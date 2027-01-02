@@ -715,13 +715,16 @@ const bookProjectSchema = z.object({
   subtitle: z.string().trim().max(240),
   trimSize: z.enum(["5x8", "5.5x8.5", "6x9", "A5"]),
   dedication: z.string().max(4000),
+  preface: z.string().max(12_000),
+  acknowledgements: z.string().max(8_000),
+  copyrightNotice: z.string().max(2_000),
   biography: z.string().max(8000),
 });
 
 export async function createBookProjectAction(formData: FormData) {
   await requireSameOrigin();
   const admin = await requireAdmin();
-  const parsed = bookProjectSchema.safeParse({ title: formData.get("title"), subtitle: formData.get("subtitle") ?? "", trimSize: formData.get("trimSize"), dedication: formData.get("dedication") ?? "", biography: formData.get("biography") ?? "" });
+  const parsed = bookProjectSchema.safeParse({ title: formData.get("title"), subtitle: formData.get("subtitle") ?? "", trimSize: formData.get("trimSize"), dedication: formData.get("dedication") ?? "", preface: formData.get("preface") ?? "", acknowledgements: formData.get("acknowledgements") ?? "", copyrightNotice: formData.get("copyrightNotice") ?? "", biography: formData.get("biography") ?? "" });
   const poemIds = [...new Set(formData.getAll("poemIds").map(String))];
   if (!parsed.success || poemIds.length < 1 || poemIds.length > 100 || poemIds.some((id) => id.length > 32)) redirect("/admin/publishing/books?error=invalid");
   const poems = await db.poem.findMany({ where: { id: { in: poemIds }, status: { not: "TRASH" } }, select: { id: true, title: true, content: true, contentJson: true, language: true }, orderBy: { updatedAt: "desc" } });
@@ -758,7 +761,7 @@ export async function duplicateBookProjectAction(formData: FormData) {
     if (!await lockAndCheckMediaIds(tx, imageIds, false)) return null;
     const created = await tx.bookProject.create({ data: {
       title: duplicateBookProjectTitle(source.title), subtitle: source.subtitle, authorName: source.authorName,
-      trimSize: source.trimSize, dedication: source.dedication, biography: source.biography,
+      trimSize: source.trimSize, dedication: source.dedication, preface: source.preface, acknowledgements: source.acknowledgements, copyrightNotice: source.copyrightNotice, biography: source.biography,
       sections: { create: source.sections.map((section) => ({
         title: section.title, sortOrder: section.sortOrder,
         entries: { create: section.entries.map((entry) => ({
@@ -781,7 +784,7 @@ export async function updateBookProjectAction(formData: FormData) {
   const admin = await requireAdmin();
   const id = z.string().min(1).max(32).safeParse(formData.get("id"));
   const expectedUpdatedAt = new Date(String(formData.get("expectedUpdatedAt") ?? ""));
-  const parsed = bookProjectSchema.safeParse({ title: formData.get("title"), subtitle: formData.get("subtitle") ?? "", trimSize: formData.get("trimSize"), dedication: formData.get("dedication") ?? "", biography: formData.get("biography") ?? "" });
+  const parsed = bookProjectSchema.safeParse({ title: formData.get("title"), subtitle: formData.get("subtitle") ?? "", trimSize: formData.get("trimSize"), dedication: formData.get("dedication") ?? "", preface: formData.get("preface") ?? "", acknowledgements: formData.get("acknowledgements") ?? "", copyrightNotice: formData.get("copyrightNotice") ?? "", biography: formData.get("biography") ?? "" });
   if (!id.success || !parsed.success || Number.isNaN(expectedUpdatedAt.getTime())) redirect("/admin/publishing/books?error=invalid");
   const saved = await db.$transaction(async (tx) => {
     const update = await tx.bookProject.updateMany({ where: { id: id.data, updatedAt: expectedUpdatedAt }, data: parsed.data });

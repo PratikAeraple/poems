@@ -19,6 +19,9 @@ export default async function BooksPage() {
       <label>Book title<input name="title" required maxLength={180} /></label>
       <div className="form-row"><label>Subtitle<input name="subtitle" maxLength={240} /></label><label>Print size<select name="trimSize" defaultValue="6x9">{sizes.map((size) => <option key={size} value={size}>{size === "A5" ? "A5" : `${size} inches`}</option>)}</select></label></div>
       <label>Dedication<textarea name="dedication" maxLength={4000} rows={2} /></label>
+      <label>Preface<textarea name="preface" maxLength={12_000} rows={4} /></label>
+      <label>Acknowledgements<textarea name="acknowledgements" maxLength={8000} rows={3} /></label>
+      <label>Copyright page notice<textarea name="copyrightNotice" maxLength={2000} rows={3} placeholder="Leave blank to use the author and current year automatically." /></label>
       <label>Author biography<textarea name="biography" maxLength={8000} rows={3} /></label>
       <label>Choose writing to snapshot<select name="poemIds" multiple required size={Math.min(8, Math.max(3, poems.length))}>{poems.map((poem) => <option key={poem.id} value={poem.id}>{poem.title} · {poem.status.toLowerCase()} · {poem.language}</option>)}</select><span className="field-help">Use Command-click or Ctrl-click to select multiple pieces. A project can hold up to 100 snapshots.</span></label>
       <button className="button" type="submit">Create manuscript project</button>

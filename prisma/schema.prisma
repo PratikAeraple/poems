@@ -255,17 +255,20 @@ model Poem {
 }
 
 model BookProject {
-  id         String        @id @default(cuid())
-  title      String        @db.VarChar(180)
-  subtitle   String        @default("") @db.VarChar(240)
-  authorName String        @default("Simran") @db.VarChar(120)
-  trimSize   String        @default("6x9") @db.VarChar(20)
-  dedication String        @default("") @db.Text
-  biography  String        @default("") @db.Text
-  archivedAt DateTime?     @db.Timestamptz(3)
-  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime      @updatedAt @db.Timestamptz(3)
-  sections   BookSection[]
+  id               String        @id @default(cuid())
+  title            String        @db.VarChar(180)
+  subtitle         String        @default("") @db.VarChar(240)
+  authorName       String        @default("Simran") @db.VarChar(120)
+  trimSize         String        @default("6x9") @db.VarChar(20)
+  dedication       String        @default("") @db.Text
+  preface          String        @default("") @db.Text
+  acknowledgements String        @default("") @db.Text
+  copyrightNotice  String        @default("") @db.Text
+  biography        String        @default("") @db.Text
+  archivedAt       DateTime?     @db.Timestamptz(3)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+  sections         BookSection[]
 
   @@index([archivedAt, updatedAt])
 }

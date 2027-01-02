@@ -2,6 +2,8 @@
 
 ## Unreleased — 2027-01-02
 
+- Add editable manuscript preface, acknowledgements, and copyright-page notice to saved book projects, preserving them through duplication, private preview, and text, Markdown, EPUB, DOCX, and PDF exports via an additive migration.
+- Correct the administrator branding browser test to uniquely target its save notice when a separate live-status region is also present.
 - Add per-administrator opt-in email notices through protected SMTP, with generic content-free delivery, server-side configuration gating, bounded background retries, and an additive notification migration.
 - Add private access/correction/deletion request intake and an audited administrator review queue; require identity verification before completion and expire closed request records after 180 days.
 - Add a bounded, authenticated reader JSON export for account metadata, currently public saved poems, and explicitly linked consented analytics; exclude authentication secrets and refuse oversized exports instead of truncating.
