@@ -394,7 +394,7 @@ test("administrator authentication, responsive shell and draft publishing workfl
   await sourceBar.focus();
   const sourceChartPanel = page.locator(".analytics-breakdown").filter({ has: sourceChart });
   await expect(sourceChartPanel.locator(".analytics-trend-readout")).toContainText(/recorded sessions/);
-  await expect(page.locator(".analytics-breakdown-chart > g").first()).toHaveAttribute("aria-label", /direct.*[1-9][0-9]*/);
+  await expect(sourceChart.locator(":scope > g").first()).toHaveAttribute("aria-label", /direct.*[1-9][0-9]*/);
   await expect(page.locator(".analytics-breakdown-chart title")).toHaveCount(0);
   const sourceShare = page.locator(".analytics-donut-panel");
   const sourceShareChart = sourceShare.getByRole("group", { name: /Traffic source share/ });
